@@ -13,6 +13,8 @@ await p.evaluate(() => { const ok = [...document.querySelectorAll('button')].fin
 check('the guide is published', await p.evaluate(() => !!(window.FWB.doc('guide_published') || {}).publishedAt));
 await p.evaluate(() => window.FWBViews.ACT.custPreview()); await p.waitForTimeout(3000);
 await p.evaluate(() => window.FWBViews.go('guide')); await p.waitForTimeout(2500);
+// the guide opens on a library of cards (user, 25 Nov 2026, src/guide.js); a module card opens the guide with its module list
+await p.evaluate(() => { const c = document.querySelector('.ll-grid [data-act="guideMod"]:not([data-m="_intro"])'); if (c) c.click(); }); await p.waitForTimeout(2000);
 check('the customer sees the guide with the module list', await p.evaluate(() => !!document.querySelector('.wb-nav') && document.querySelectorAll('.wb-mod').length >= 2), await p.evaluate(() => [...document.querySelectorAll('.wb-mod')].map(x => x.textContent.trim()).join(' | ')));
 if (OUT) await p.screenshot({ path: OUT + '/customer-guide-1.png' });
 await p.evaluate(() => { const m = document.querySelectorAll('.wb-mod')[1]; if (m) m.click(); }); await p.waitForTimeout(2000);

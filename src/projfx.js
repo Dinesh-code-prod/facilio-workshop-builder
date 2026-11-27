@@ -83,10 +83,13 @@
       const form = row.closest(FORM); if (!form || !form.querySelector('input:not([type="checkbox"]):not([type="radio"]), select, textarea')) return;
       if (row.nextElementSibling && row.nextElementSibling.offsetHeight > 0) return;   // only the last row of the form
       row.classList.add('fx-savebar'); const st = d.createElement('span'); st.className = 'fx-sv-st'; st.setAttribute('role', 'status'); st.textContent = btn.disabled ? 'Read only' : 'No unsaved changes'; row.insertBefore(st, row.firstChild);
+      // a section redrawn while its change was saving (the team table redraws when an email is typed) keeps its bar state, so it still ends in Saved (QA 27 Nov 2026)
+      const was = recent.get(keyOf(form)); if (was && Date.now() - was.at < 15000 && /^(dirty|saving)$/.test(was.state)) { const F = root.FWB; if (F && F.hasUnsaved && !F.hasUnsaved()) mark(row, 'saved', 'Saved'); else mark(row, was.state, was.state === 'saving' ? 'Saving…' : 'Unsaved changes'); }
     });
   }
+  const recent = new Map(); const keyOf = el => { for (let n = el; n && n !== d.body; n = n.parentElement) { const h = n.querySelector('h3'); if (h) return h.textContent.trim(); } return ''; };   // the section's heading may sit outside its card
   const barOf = el => { const f = el.closest && el.closest(FORM); return f && f.querySelector(':scope .fx-savebar'); };
-  const mark = (bar, state, text) => { if (!bar) return; bar.setAttribute('data-state', state); const s = bar.querySelector('.fx-sv-st'); if (s) s.textContent = text; };
+  const mark = (bar, state, text) => { if (!bar) return; bar.setAttribute('data-state', state); const s = bar.querySelector('.fx-sv-st'); if (s) s.textContent = text; const k = keyOf(bar.closest(FORM)); if (k) recent.set(k, { state, at: Date.now() }); };
   d.addEventListener('input', e => { if (d.body.classList.contains('in-proj')) mark(barOf(e.target), 'dirty', 'Unsaved changes'); }, true);
   d.addEventListener('change', e => { if (d.body.classList.contains('in-proj')) mark(barOf(e.target), 'dirty', 'Unsaved changes'); }, true);
   // after Save: an error message means "Not saved"; otherwise "Saved" once the request has had time to finish (a re-render replaces the bar anyway)

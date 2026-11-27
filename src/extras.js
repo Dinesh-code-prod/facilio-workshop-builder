@@ -60,12 +60,12 @@
   V.modTabsExtra = m => (cust() ? [] : [['notes', 'Internal notes'], ['process', 'Process']]);
   V.modTabBody = {
     notes: m => { I().load(['note']); if (!I().ready(['note'])) return '<div class="muted">Loading…</div>'; const l = I().list('note').filter(n => n.mod === m.name).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
-      return `<div class="notice" style="margin-bottom:12px"><span>Internal notes are for the Facilio team only. The server never sends them to customers.</span></div>${canEdit() ? `<div class="row" style="margin-bottom:12px"><textarea id="nt_text" rows="2" style="flex:1" maxlength="2000" placeholder="Add a note about ${esc(m.label)}"></textarea><button class="btn primary" data-act="noteAdd" data-m="${esc(m.name)}">Add note</button></div>` : ''}
-        ${l.map(n => `<div class="card" style="margin-bottom:8px"><div class="card-b small">${esc(n.text).replace(/\n/g, '<br>')}<div class="xs muted" style="margin-top:4px">${esc(n.by || '')} · ${esc(V.fmtDate(n.at))}${canEdit() ? ` <button class="btn sm ghost" data-act="noteDel" data-id="${esc(n.id)}">${ico('x')}</button>` : ''}</div></div></div>`).join('') || '<div class="empty small">No notes yet.</div>'}`; },
+      return `<div class="notice" style="margin-bottom:12px"><span>Internal notes are for the Facilio team only. The server never sends them to customers.</span></div>${canEdit() ? `<div class="row" style="margin-bottom:12px"><textarea id="nt_text" rows="2" style="flex:1" maxlength="2000" placeholder="Add a note about ${esc(m.label)}"></textarea><button class="btn primary" data-act="mnoteAdd" data-m="${esc(m.name)}">Add note</button></div>` : ''}
+        ${l.map(n => `<div class="card" style="margin-bottom:8px"><div class="card-b small">${esc(n.text).replace(/\n/g, '<br>')}<div class="xs muted" style="margin-top:4px">${esc(n.by || '')} · ${esc(V.fmtDate(n.at))}${canEdit() ? ` <button class="btn sm ghost" data-act="mnoteDel" data-id="${esc(n.id)}">${ico('x')}</button>` : ''}</div></div></div>`).join('') || '<div class="empty small">No notes yet.</div>'}`; },
     process: m => processTab(m)
   };
-  ACT.noteAdd = a => V.busy(a, async () => { const t = document.getElementById('nt_text').value.trim(); if (!t) { toast('Write the note first'); return; } await I().put('note', I().uid('nt'), { mod: a.getAttribute('data-m'), text: t, by: S.user.name, at: new Date().toISOString() }); });
-  ACT.noteDel = a => V.busy(a, async () => { if (!(await confirmDialog('Delete note', 'Remove this note?', 'Delete', true))) return; await I().del('note', a.getAttribute('data-id')); });
+  ACT.mnoteAdd = a => V.busy(a, async () => { const t = document.getElementById('nt_text').value.trim(); if (!t) { toast('Write the note first'); return; } await I().put('note', I().uid('nt'), { mod: a.getAttribute('data-m'), text: t, by: S.user.name, at: new Date().toISOString() }); });
+  ACT.mnoteDel = a => V.busy(a, async () => { if (!(await confirmDialog('Delete note', 'Remove this note?', 'Delete', true))) return; await I().del('note', a.getAttribute('data-id')); });
 
   // ---------- process swimlane written as text ----------
   // One step per line:  Actor: what happens [Channel] -> Status      (start the text with ? for a decision)

@@ -13,7 +13,7 @@ const as = async email => { await ctx.clearCookies(); if (email) await ctx.addCo
 const api = (m, u, body) => p.evaluate(async ([m, u, body]) => { const r = await fetch('/api/fn/api' + u, { method: m, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, data: await r.json().catch(() => ({})) }; }, [m, u, body]);
 const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); const tag = Date.now().toString(36).slice(-4);
 const home = async () => { await p.goto(BASE + '/'); await p.waitForSelector('[data-act]'); const go = p.getByRole('button', { name: /open workspace/i }).first(); if (await go.count()) { await go.click(); } await p.waitForSelector('.projects-page, .hm-mywork, .proj-grid', { state: 'attached', timeout: 15000 }).catch(() => { }); await p.waitForTimeout(1200); };
-const admin = async () => { await p.evaluate(() => window.FWBViews.ACT.openAdmin()); await p.waitForSelector('.cmd-metrics', { timeout: 15000 }); await p.waitForTimeout(400); };
+const admin = async () => { await p.evaluate(() => window.FWBViews.ACT.openAdmin()); await p.waitForSelector('.adm-nav', { timeout: 15000 }); await p.waitForTimeout(600); };   /* the tabbed admin dashboard replaced the Command center screen (1 Nov 2026) */
 
 await as(null); await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const BL = 'Cmd Blocked ' + tag, QU = 'Cmd Quiet ' + tag;
@@ -30,38 +30,35 @@ check('an empty project is "Insufficient data", with a reason', P(pq).why.length
 check('no history is invented: snapshots start today', c.trends.snapshots.length <= 1 && c.trends.firstSnapshot === day(0), c.trends.firstSnapshot);
 
 await home();
-check('an admin sees the portfolio strip and My work on the projects home', !!(await p.$('.hm-port')) && !!(await p.$('.hm-mywork')));
-check('My work lists my task with its project', /Confirm approval levels/.test(await p.textContent('.hm-mywork')) && (await p.textContent('.hm-mywork')).includes(BL));
+// the Portfolio health and My work panels were taken off the projects home on 1 Nov 2026 (commit 8959f4a); My work is still served by /api/my/work
+check('the projects home no longer shows the portfolio strip or My work panels', !(await p.$('.hm-port')) && !(await p.$('.hm-mywork')));
+const myw = (await api('GET', '/my/work')).data; check('My work lists my task with its project', (myw.items || []).some(x => /Confirm approval levels/.test(x.title) && x.projectName === BL), JSON.stringify((myw.items || []).map(x => x.title)).slice(0, 120));
 await p.screenshot({ path: OUT + '/command-home.png', fullPage: true });
 
-await admin();
-check('the admin console opens on the Command center', /Command center/.test(await p.textContent('.adm-tabs .on, .tabs .on, [aria-selected="true"]').catch(() => '')) || !!(await p.$('.cmd-metrics')));
+// the tabbed admin dashboard replaced the Command center screen on 1 Nov 2026 (commit d4ae2d8); the project drawer is opened from Admin > Project insights > Delivery status (user, 27 Nov 2026)
+await admin(); await p.waitForSelector('.adx', { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(800);
+const dash = await p.textContent('.adx').catch(() => '');
+const att = await p.evaluate(() => { const c = [...document.querySelectorAll('.adx-c')].find(x => /Needs attention first/.test(x.textContent)); return c ? c.textContent : ''; }); check('the admin console opens on the dashboard, and Needs attention first names the blocked project, not the quiet one', att.includes(BL) && !att.includes(QU), att.replace(/s+/g, ' ').slice(0, 140));
 await p.screenshot({ path: OUT + '/command-center.png', fullPage: true });
-await p.click('.cmd-metrics .cmd-m[data-health="blocked"]'); await p.waitForTimeout(400);
-let tbl = await p.textContent('#cmdTable'); check('the Blocked metric filters the portfolio table', tbl.includes(BL) && !tbl.includes(QU));
-await p.click('[data-act="cmdClear"]').catch(() => { }); await p.waitForTimeout(300); tbl = await p.textContent('#cmdTable'); check('clearing the filter shows every project', tbl.includes(BL) && tbl.includes(QU));
-await p.fill('#cmdTable input[type=search], #cmdTable input', 'Quiet ' + tag).catch(() => { }); await p.waitForTimeout(400);
-check('search narrows the table', !(await p.textContent('#cmdTable tbody').catch(() => '')).includes(BL));
-await p.click('[data-act="cmdClear"]').catch(() => { }); await p.waitForTimeout(300);
+const drawerOf = async id => { await p.evaluate(x => window.FWBViews.ACT.admDetail({ getAttribute: () => x }), id); await p.waitForSelector('#drawer [data-act="admDelivery"]', { timeout: 15000 }); await p.click('#drawer [data-act="admDelivery"]'); await p.waitForSelector('#drawer .cmd-ph', { timeout: 15000 }); await p.waitForTimeout(300); };
 
 // project drawer, then the delivery status set by a person
-await p.click(`.cmd-tbl [data-act="cmdProject"][data-id="${pb}"]`); await p.waitForTimeout(400);
+await drawerOf(pb);
 const dr = await p.textContent('.drawer'); check('the project drawer explains the health with the signals', /blocker/i.test(dr) && /certificate/.test(dr));
 await p.selectOption('#cmd_ds', 'on_hold'); await p.fill('#cmd_dn', 'Customer paused for budget'); await p.click('[data-act="cmdSetStatus"]'); await p.waitForTimeout(1200);
 const pj = (await api('GET', '/projects/' + pb)).data.project; check('the owner sets On hold and it is saved', pj.deliveryStatus === 'on_hold', pj.deliveryStatus);
 const c2 = (await api('GET', '/admin/command')).data; check('a manual status wins over the rules; its signals leave the attention list but stay on the project', c2.projects.find(x => x.id === pb).health === 'on_hold' && c2.held.some(g => g.project === pb) && !c2.signals.some(g => g.project === pb));
 const au = (await api('GET', '/projects/' + pb + '/audit').catch(() => ({ data: {} }))).data; check('the change is in the audit log', !au.items || JSON.stringify(au).includes('status'), '');
-await api('PATCH', '/projects/' + pb, { deliveryStatus: 'active' });
-await p.evaluate(() => window.FWBViews.ACT.cmdReload()); await p.waitForSelector('.cmd-metrics'); await p.waitForTimeout(400);
+await api('PATCH', '/projects/' + pb, { deliveryStatus: 'active' }); await p.evaluate(() => window.FWBViews.ACT.cmdReload()); await p.waitForTimeout(800);
 
-// evidence opens the record itself
-await p.click(`.cmd-sig .cmd-ev[data-p="${pb}"][data-v="tasks"] >> nth=0`); await p.waitForTimeout(1800);
+// evidence in the drawer opens the record itself
+await drawerOf(pb); await p.click(`#drawer .cmd-ev[data-p="${pb}"][data-v="tasks"] >> nth=0`); await p.waitForTimeout(1800);
 check('an evidence button opens the project at the task', p.url().includes(`/p/${pb}/tasks`) && /SSO certificate/.test(await p.textContent('.drawer').catch(() => '')), p.url());
 await p.evaluate(() => window.FWBViews.closeDrawer && window.FWBViews.closeDrawer());
 
-// AI briefing
-await admin(); await p.click('[data-act="cmdBrief"]'); await p.waitForFunction(() => /Executive summary|error|could not/i.test((document.getElementById('cmdAi') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => { });
-const ai = await p.textContent('#cmdAi'); check('the AI briefing answers from the evidence and names the provider', /Executive summary/.test(ai) && /\[P1\]|P1/.test(ai) && /DeepSeek|deepseek/i.test(ai), ai.slice(0, 120));
+// AI briefing for the project (Explain with AI in the drawer; same answer route as the old portfolio briefing)
+await admin(); await drawerOf(pb); await p.click('#drawer [data-act="cmdBriefP"]'); await p.waitForFunction(() => /Executive summary|error|could not/i.test((document.getElementById('cmdPAi') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => { });
+const ai = await p.textContent('#cmdPAi').catch(() => ''); check('the AI briefing answers from the evidence and names the provider', /Executive summary/.test(ai) && /\[P1\]|P1/.test(ai) && /DeepSeek|deepseek/i.test(ai), ai.slice(0, 120));
 check('the briefing changes nothing', (await api('GET', '/projects/' + pb)).data.project.deliveryStatus === 'active');
 
 // access: a team member
@@ -70,14 +67,14 @@ const r1 = await api('GET', '/admin/command'), r2 = await api('POST', '/admin/ai
 check('a team member gets 403 from the command center and the briefing', r1.status === 403 && r2.status === 403, r1.status + ' ' + r2.status);
 check('an editor cannot change the delivery status', r3.status === 403, String(r3.status));
 const mw = (await api('GET', '/my/work')).data; check('My work for a member lists only their own tasks', mw.items && mw.items.length === 1 && mw.items[0].id === 't1' && mw.items[0].blocked, JSON.stringify((mw.items || []).map(x => x.id)));
-await home(); check('a member sees My work and no portfolio strip', !(await p.$('.hm-port')) && !!(await p.$('.hm-mywork')));
+await home(); check('a member sees no portfolio strip', !(await p.$('.hm-port')));
 
 // access: a sub-admin sees the portfolio but cannot set a status
 await as(null); await p.goto(BASE + '/'); await p.waitForSelector('[data-act]'); await api('POST', '/admin/access', { email: 'cmd.sub@facilio.com', role: 'sub' });
 await as('cmd.sub@facilio.com'); await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const s1 = await api('GET', '/admin/command'); check('a sub-admin can read the command center', s1.status === 200 && s1.data.me.role === 'sub');
 const s2 = await api('PATCH', '/projects/' + pb, { deliveryStatus: 'cancelled' }); check('a sub-admin cannot change a delivery status', s2.status >= 400 && s2.status < 500, String(s2.status));
-await home(); await admin(); await p.click(`.cmd-tbl [data-act="cmdProject"][data-id="${pb}"]`); await p.waitForTimeout(400);
+await home(); await admin(); await drawerOf(pb);
 check('the sub-admin drawer has no status control', !(await p.$('#cmd_ds')));
 await as(null);
 check('no page errors', errs.length === 0, errs.join(' | '));

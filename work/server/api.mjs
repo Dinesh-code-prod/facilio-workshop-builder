@@ -197,6 +197,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     if (changed) throw new HttpError(403, DECISION_MSG[kind]);
   }
   const BRD_REVIEW = ['intro', 'requirements', 'flows', 'fields', 'apps', 'contract'];   // the parts a person ticks off before a BRD can be approved (src/brdreview.js)
+  const BRD_CONTENT = ['edits', 'inserts', 'hidden', 'figSize', 'figPct'];   // the parts of a BRD record the page locks once it is approved (src/brdview.js; the Word style profile stays changeable)
   const brdApprovals = d => { d = d || {}; const out = { main: d.status || 'draft' }; for (const [k, v] of Object.entries(d.docs && typeof d.docs === 'object' ? d.docs : {})) out[k] = (v && v.status) || 'draft'; return out; };
   function patchProject(pid, fn) { return withLock('proj.' + pid, async () => { const r = await dbGet('projects', pid); if (!r || !r.value) throw new HttpError(404, 'Project not found'); const p = r.value; await fn(p); await saveProject(p); return p; }); }
   function touchProject(pid) { return withLock('proj.' + pid, async () => { const r = await dbGet('projects', pid); const p = r && r.value; if (!p || Date.now() - Date.parse(p.updatedAt || 0) < 30e3) return; await saveProject(p); }); }
@@ -357,7 +358,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     await docWrite(s, id, 'people', { team, stakeholders }, 0);
     await audit(id, s.id, 'project-created', p.name);
     if (SP) { try { await Promise.race([SP.ensure(id), new Promise(r => setTimeout(r, 8000))]); } catch (e) { console.log('project folder failed: ' + (e && e.message)); } }   // Facilio Onboarding / <name> / the eight folders; never blocks the project (Update access in Project Settings makes it later)
-    return ok({ project: projectOut(p, 'owner') }, 201);
+    ADM = null; return ok({ project: projectOut(p, 'owner') }, 201);   // a new project shows on the admin screens at once (they keep a 15 s cache)
   });
   route('GET', '/api/projects/:id', async (b, P) => { const s = await me(); const { project, role } = await projectAccess(s, P.id, 'read'); return ok({ project: projectOut(project, role), members: (project.members || []).map(memberOut) }); });
   route('PATCH', '/api/projects/:id', async (b, P) => {
@@ -417,7 +418,10 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     if (P.section === 'brddoc' && role !== 'owner') { const was = brdApprovals((await docRead(P.id, 'brddoc') || {}).data), now_ = brdApprovals(b.data);
       for (const k of new Set([...Object.keys(was), ...Object.keys(now_)])) if ((was[k] === 'approved') !== (now_[k] === 'approved')) throw new HttpError(403, 'Only a project owner or an admin can approve a BRD or reopen an approved one.'); }
     if (P.section === 'brddoc' && b.data && typeof b.data === 'object') {   // approving a BRD needs every part ticked off by a person, with a name
-      const wasA = brdApprovals((await docRead(P.id, 'brddoc') || {}).data), nowA = brdApprovals(b.data);
+      const prev = (await docRead(P.id, 'brddoc') || {}).data, wasA = brdApprovals(prev), nowA = brdApprovals(b.data);
+      // an approved BRD is locked on the page for everyone; the server keeps it locked too: its text changes only after the owner reopens it (exports, ticks and logos may still change)
+      const recOf = (d, k) => (k === 'main' ? d : (d && d.docs && d.docs[k])) || {}, body = r => JSON.stringify(BRD_CONTENT.map(f => r[f] === undefined ? null : r[f]));
+      for (const k of Object.keys(wasA)) if (wasA[k] === 'approved' && nowA[k] === 'approved' && body(recOf(prev, k)) !== body(recOf(b.data, k))) throw new HttpError(403, 'This BRD is approved and locked. A project owner or an admin can reopen it for editing.');
       for (const k of Object.keys(nowA)) if (nowA[k] === 'approved' && wasA[k] !== 'approved') { const rec = k === 'main' ? b.data : (b.data.docs && b.data.docs[k]) || {}; const rv = (rec && rec.review) || {}; if (BRD_REVIEW.some(id => !(rv[id] && rv[id].by))) throw new HttpError(409, 'Review every part of the BRD (and tick it off) before approving it.'); }
     }
     if (TEAM_DOCS.has(P.section) && role === 'customer') throw new HttpError(403, 'Not permitted');

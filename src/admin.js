@@ -112,7 +112,7 @@
   }
   function dashboard() {
     const bar = V.range.bar('adm', A.rg, { note: A.rg.period === 'all' ? '' : 'Projects with activity or created in this period' });
-    const tabs = `<div class="dtabs" role="tablist" aria-label="Dashboard views">${DTABS.map(([k, l]) => `<button role="tab" aria-selected="${A.dash === k}" class="dtab${A.dash === k ? ' on' : ''}" data-act="admTab" data-t="${k}">${l}</button>`).join('')}</div>`;
+    const tabs = `<div class="dtabs" role="tablist" aria-label="Dashboard views">${DTABS.map(([k, l]) => `<button role="tab" aria-selected="${A.dash === k}" class="dtab${A.dash === k ? ' on' : ''}" data-act="admDash" data-t="${k}">${l}</button>`).join('')}</div>`;
     return tabs + dashBody();
   }
 
@@ -221,7 +221,7 @@
       ${dcard('Storage growth', 'Files added per month, last 6 months', bars(i.storage.map(m => ({ v: Math.round(m.bytes / 1e6 * 10) / 10, l: new Date(m.month + '-01T00:00:00Z').toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' }), tip: m.n + ' files, ' + size(m.bytes) })), null, 'blue') + '<div class="xs muted" style="margin-top:8px">Bar values are megabytes added that month.</div>')}
     </div>`;
   }
-  ACT.admTab = async a => { A.dash = a.getAttribute('data-t'); show(); await lazy(); };
+  ACT.admDash = async a => { A.dash = a.getAttribute('data-t'); show(); await lazy(); };
   ACT.admCust = a => { A.q = a.getAttribute('data-name') || ''; A.sec = 'projects'; A.filter = 'all'; A.stage = 'all'; show(); };
 
   // ---------- projects ----------
@@ -343,7 +343,7 @@
         <h4>Files (${p.files} · ${size(p.bytes)})</h4><ul class="plain">${dd.files.map(f => `<li>${esc(String(f.category).replace(/_/g, ' '))} <span class="xs muted">${f.n} · ${size(f.bytes)}</span></li>`).join('') || '<li class="muted">No files</li>'}</ul></div>
         <div><h4>Recent activity</h4><ul class="plain">${dd.log.map(l => `<li><b>${esc(String(l.action).replace(/[_-]/g, ' '))}</b> <span class="xs muted">${esc(l.who)} · ${ago(l.at)}</span>${l.detail ? `<div class="xs muted">${esc(l.detail)}</div>` : ''}</li>`).join('') || '<li class="muted">No recorded activity</li>'}</ul>
         <div class="xs muted" style="margin-top:10px">Created ${fmt(p.createdAt)} · last activity ${ago(p.lastActivity)} · customer access ${p.customerAccessEnabled ? 'on' : 'off'}</div></div></div>`;
-    const foot = `<button class="btn" data-act="closeDrawer">Close</button>${can('admin') ? `<button class="btn" data-act="admMembers" data-id="${esc(id)}">Manage members</button><button class="btn" data-act="admArchive" data-id="${esc(id)}" data-to="${p.archived ? '0' : '1'}">${p.archived ? 'Restore' : 'Archive'}</button><button class="btn" data-act="admClone" data-id="${esc(id)}" title="Make a copy of this project">Clone</button>${p.archived && can('super') ? `<button class="btn danger" data-act="admDelete" data-id="${esc(id)}">Delete for good</button>` : ''}` : ''}${p.archived ? '' : `<button class="btn primary" data-act="admOpen" data-id="${esc(id)}">${can('admin') ? 'Open project' : 'Open (read-only)'}</button>`}`;
+    const foot = `<button class="btn" data-act="closeDrawer">Close</button><button class="btn" data-act="admDelivery" data-id="${esc(id)}" title="Health, signals and delivery status (Active, On hold, Completed, Cancelled ... with a reason); a sub-admin sees it without the status control">Delivery status</button>${can('admin') ? `<button class="btn" data-act="admMembers" data-id="${esc(id)}">Manage members</button><button class="btn" data-act="admArchive" data-id="${esc(id)}" data-to="${p.archived ? '0' : '1'}">${p.archived ? 'Restore' : 'Archive'}</button><button class="btn" data-act="admClone" data-id="${esc(id)}" title="Make a copy of this project">Clone</button>${p.archived && can('super') ? `<button class="btn danger" data-act="admDelete" data-id="${esc(id)}">Delete for good</button>` : ''}` : ''}${p.archived ? '' : `<button class="btn primary" data-act="admOpen" data-id="${esc(id)}">${can('admin') ? 'Open project' : 'Open (read-only)'}</button>`}`;
     drawer('Project insights', html, foot, { wide: true });
   }
 
@@ -388,15 +388,15 @@
   ACT.admSec = async a => { A.sec = a.getAttribute('data-s'); show(); await lazy(); };
   async function lazy() {
     try {
-      if (A.sec === 'dashboard' && A.dash === 'command' && V.cmd && !V.cmd.ready()) { await V.cmd.load(); show(); }
-      if (A.sec === 'dashboard' && (A.dash === 'usage' || A.dash === 'quality') && !A.ins) { A.ins = await API.get('/api/admin/insights', { noAuthRedirect: true }); show(); }
-      if (A.sec === 'discover' && V.admDiscover && !V.admDiscover.ready()) { await V.admDiscover.load(); show(); }
+      if (A.sec === 'dashboard' && A.dash === 'command' && V.cmd && !V.cmd.ready()) { await V.cmd.load(); V.refreshMode('admin'); }
+      if (A.sec === 'dashboard' && (A.dash === 'usage' || A.dash === 'quality') && !A.ins) { A.ins = await API.get('/api/admin/insights', { noAuthRedirect: true }); V.refreshMode('admin'); }
+      if (A.sec === 'discover' && V.admDiscover && !V.admDiscover.ready()) { await V.admDiscover.load(); V.refreshMode('admin'); }
       if (A.sec === 'assistant' && V.adminAssist && !V.adminAssist.ready()) await V.adminAssist.load();
-      if (A.sec === 'users' && !A.users) { A.users = (await API.get('/api/admin/users', { noAuthRedirect: true })).users; show(); }
-      if (A.sec === 'activity' && !A.audit) { A.audit = (await API.get('/api/admin/audit', { noAuthRedirect: true })).entries; show(); }
-      if (A.sec === 'ai' && !A.ai) { const [st, us, rt] = await Promise.all([API.get('/api/ai/status', { noAuthRedirect: true }), API.get('/api/admin/ai/usage', { noAuthRedirect: true }), API.get('/api/admin/ai-routing', { noAuthRedirect: true }).catch(() => null)]); A.ai = { st, us, rt }; show(); }
-      if (A.sec === 'integrations' && !A.integ) { try { A.integ = await API.get('/api/mail/status', { noAuthRedirect: true }); } catch (e) { A.integ = { error: e.message }; } show(); }
-      if (A.sec === 'access' && !A.access) { A.access = await API.get('/api/admin/access', { noAuthRedirect: true }); show(); }
+      if (A.sec === 'users' && !A.users) { A.users = (await API.get('/api/admin/users', { noAuthRedirect: true })).users; V.refreshMode('admin'); }
+      if (A.sec === 'activity' && !A.audit) { A.audit = (await API.get('/api/admin/audit', { noAuthRedirect: true })).entries; V.refreshMode('admin'); }
+      if (A.sec === 'ai' && !A.ai) { const [st, us, rt] = await Promise.all([API.get('/api/ai/status', { noAuthRedirect: true }), API.get('/api/admin/ai/usage', { noAuthRedirect: true }), API.get('/api/admin/ai-routing', { noAuthRedirect: true }).catch(() => null)]); A.ai = { st, us, rt }; V.refreshMode('admin'); }
+      if (A.sec === 'integrations' && !A.integ) { try { A.integ = await API.get('/api/mail/status', { noAuthRedirect: true }); } catch (e) { A.integ = { error: e.message }; } V.refreshMode('admin'); }
+      if (A.sec === 'access' && !A.access) { A.access = await API.get('/api/admin/access', { noAuthRedirect: true }); V.refreshMode('admin'); }
     } catch (e) { toast(e.message, 4000, true); }
   }
   ACT.admRefresh = async () => { try { pf = 0; await load(); A.users = A.audit = A.access = A.ins = A.ai = A.integ = null; if (V.cmd) V.cmd.reset(); show(); await lazy(); toast('Refreshed'); } catch (e) { toast(e.message, 4000, true); } };
@@ -413,6 +413,8 @@
   ACT.admOpen = a => { closeDrawer(); V.openProject(a.getAttribute('data-id')); };
   // clone and delete for good (the platform owner deletes, and only an archived project)
   const projOf = id => A.data.projects.find(x => x.id === id) || {};
+  // delivery status (user, 27 Nov 2026: "can go to the admin screen"): the project drawer of src/command.js, which nothing opened since the 1 Nov dashboard
+  ACT.admDelivery = async a => { const id = a.getAttribute('data-id'); try { if (!(V.cmd.get() || {}).projects) await V.cmd.load(); } catch (e) { toast(e.message, 4000, true); return; } if (!V.cmd.get().projects.some(p => p.id === id)) { toast('This project has no delivery data yet.', 4000, true); return; } closeDrawer(); ACT.cmdProject({ getAttribute: () => id }); };
   ACT.admClone = a => { const id = a.getAttribute('data-id'); const p = projOf(id); drawer('Clone project', `<p class="small" style="margin-top:0">Makes a new project from <b>${esc(p.name)}</b>: its setup, documents and records (requirements, use cases, plan, BRD, whiteboards and so on). It does <b>not</b> copy tickets, uploaded files, feedback or the activity log. You become the only member; customer access is off.</p><label class="afld">Name of the copy<input id="cl_name" type="text" maxlength="160" value="Copy of ${esc(p.name)}"></label>`, `<button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="admCloneGo" data-id="${esc(id)}">Clone project</button>`); };
   ACT.admCloneGo = async a => { try { const r = await API.post('/api/admin/projects/' + a.getAttribute('data-id') + '/clone', { name: val('cl_name').trim() }); closeDrawer(); await load(); show(); toast('Project cloned (' + (r.copied || 0) + ' records copied). It is in the project list, owned by you.', 7000); } catch (e) { toast(e.message, 5000, true); } };
   ACT.admDelete = a => { const id = a.getAttribute('data-id'); const p = projOf(id); drawer('Delete project for good', `<div class="notice warn" style="margin:0 0 12px"><span>This cannot be undone. All of <b>${esc(p.name)}</b> is removed: documents, records, tickets, files list and activity. Restore from archive stays possible only until you do this.</span></div><label class="afld">Type the project name to confirm<input id="dl_name" type="text" autocomplete="off" placeholder="${esc(p.name)}"></label>`, `<button class="btn" data-act="closeDrawer">Cancel</button><button class="btn danger" data-act="admDeleteGo" data-id="${esc(id)}">Delete for good</button>`); };

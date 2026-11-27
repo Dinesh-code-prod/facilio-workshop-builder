@@ -569,3 +569,7 @@ html body .main .cs-read > .card-b :is(p, li, .small):not(#DS):not(#DS2) { font-
 html body.in-proj .main section.mk :is(.mk-how, .mk-link, p, li) b:not(#DS):not(#DS2) { font-family: inherit !important; font-size: inherit !important; font-weight: 600 !important; line-height: inherit !important; letter-spacing: normal !important; }
 html body.in-proj .main section.mk .mk-ith b:not(#DS):not(#DS2) { font-size: 17px !important; font-weight: 600 !important; line-height: 1.3 !important; letter-spacing: -.01em !important; }
 html body.in-proj .main section.mk .mk-link :is(.mk-vk, .mk-vp):not(#DS):not(#DS2) { width: auto !important; flex: 0 0 auto !important; max-width: 240px; }
+/* phones: Guide me shows as its icon only (its words stay its accessible name), so the top bar fits 390 px and the page does not scroll sideways (QA 27 Nov 2026) */
+@media (max-width: 600px) { html body header.navbar .co-pill:not(#DS) { font-size: 0 !important; gap: 0 !important; padding: 0 8px !important; } html body header.navbar .co-pill:not(#DS) svg { width: 18px !important; height: 18px !important; } }
+/* the BRD and guide paper show table headers as typed, like the Word export; the edit is saved from what is shown, so the page-wide capitals stored "COLUMN 1" (QA 27 Nov 2026) */
+html body .paper th:not(#DS) { text-transform: none !important; }

@@ -115,7 +115,7 @@
     const list = (fl.category ? base.filter(c => c.category === fl.category) : base).slice().sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category) || (a.line || 0) - (b.line || 0));
     const cnt = k => d.candidates.filter(c => k === 'open' ? c.status === 'pending' || c.status === 'clarify' : k === 'all' || c.status === k).length;
     const mods = [...new Set(d.candidates.flatMap(c => c.modules || []))];
-    const fsel = (k, opts, ph) => `<select data-change="trFilter" data-k="${k}" style="width:auto;min-width:150px">${[{ v: '', l: ph }].concat(opts).map(o => `<option value="${esc(o.v)}" ${String(fl[k] || '') === String(o.v) ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>`;
+    const fsel = (k, opts, ph) => `<select data-change="trnFilter" data-k="${k}" style="width:auto;min-width:150px">${[{ v: '', l: ph }].concat(opts).map(o => `<option value="${esc(o.v)}" ${String(fl[k] || '') === String(o.v) ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select>`;
     const cats = ORDER.filter(k => base.some(c => c.category === k));
     if (!d.candidates.length) return `<div class="card empty"><h3>Nothing to review yet</h3><p>Upload a workshop transcript. Each statement that sounds like a requirement, decision, question or open point is listed here for you to accept, clarify or reject.</p>${S.readonly ? '' : `<button class="btn primary" data-act="uploadTranscript">${ico('upl')}Upload transcript</button>`}</div>`;
     return `<div class="notice" style="margin-bottom:12px"><span>Each card is one statement from a transcript. Check the suggested category and modules, then <b>Accept</b> it as a requirement, ask for <b>Clarification</b>, <b>Merge</b> it into an existing requirement or <b>Reject</b> it. Only requirements you confirm reach the BRD.</span></div>
@@ -140,7 +140,7 @@
   }
   ACT.trStatus = a => { S.ui.trFilter = Object.assign({}, S.ui.trFilter, { status: a.getAttribute('data-v') }); V.render(); };
   ACT.trCat = a => { S.ui.trFilter = Object.assign({}, S.ui.trFilter, { category: a.getAttribute('data-v') }); V.render(); };
-  ACT.trFilter = el => { S.ui.trFilter = Object.assign({}, S.ui.trFilter, { [el.getAttribute('data-k')]: el.value }); V.render(); };
+  ACT.trnFilter = el => { S.ui.trFilter = Object.assign({}, S.ui.trFilter, { [el.getAttribute('data-k')]: el.value }); V.render(); };
   const cand = id => T().candidates.find(c => c.id === id);
   const CLASS_OF = { context: 'existing', new: 'change', change: 'change', covered: 'existing', contradiction: 'confirm', missing: 'confirm', unconfirmed: 'confirm', cross: 'change', question: 'confirm', custom: 'custom' };
   ACT.candAccept = a => { const c = cand(a.getAttribute('data-id')); V.newReqFor({ title: c.title, objective: c.text, modules: c.modules || [], classification: CLASS_OF[c.category] || 'change', status: 'Draft', source: { agreedInSession: c.kind === 'confirmed', candidate: c.id, transcript: c.transcriptId, session: c.sessionId, speaker: c.speaker, line: c.line }, sessionId: c.sessionId, fromCandidate: c.id }); };

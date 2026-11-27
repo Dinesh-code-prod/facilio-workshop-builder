@@ -22,7 +22,7 @@ const settle = () => p.waitForTimeout(1200);
 await p.goto(BASE + `/#/p/${pid}/tasks`); await p.reload(); await p.waitForSelector('[data-act="tkView"][data-v="board"]', { timeout: 20000 });
 await p.click('[data-act="tkView"][data-v="board"]'); await p.waitForSelector('.kb-card');
 const ids = await p.$$eval('.kb-card', c => c.map(x => x.getAttribute('data-id')).sort().join());
-check('the board shows every task, one column per status', ids === 'a,b,c,d,q' && (await p.$$('.kb-col')).length === 8, ids);
+check('the board shows every task, one column per status (Cancelled waits behind a toggle, user 23 Nov 2026)', ids === 'a,b,c,d,q' && (await p.$$('.kb-col')).length === 7 && !(await p.$('.kb-col[data-status="Cancelled"]')), ids);
 
 await p.dragAndDrop('.kb-card[data-id="a"]', '.kb-col[data-status="In Progress"] .kb-drop'); await settle();
 check('drag and drop moves a card to another status', (await st('a')) === 'In Progress' && !!(await p.$('.kb-col[data-status="In Progress"] .kb-card[data-id="a"]')));

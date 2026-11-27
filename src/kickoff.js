@@ -261,7 +261,7 @@
   const packRaw = () => { const r = F.doc('kickoff_pack'); return r && Array.isArray(r.rows) && r.rows.length && r.status !== 'discarded' && !ro() && !V.isCustomer() ? r : null; };
   function syncStruct() {
     const raw = packRaw(); if (!raw) return; const d = F.doc('plan_struct') || {}; const own = d.fromPack;
-    if ((d.rows || []).length && (!own || own === raw.builtAt)) return;
+    if ((d.rows || []).length && (!own || own === raw.builtAt || d.editedAt || (d.versions || []).length)) return;   // a plan a person changed is kept when the kick-off is drafted again (before 27 Nov 2026 it was replaced); Checks & validations says the kick-off changed
     setDoc('plan_struct', { rows: raw.rows.map(r => Object.assign({}, r)), versions: d.versions || [], fromPack: raw.builtAt }); F.changed(null, null, { section: 'plan_struct', render: false });
   }
   async function planBook(raw) {
@@ -305,8 +305,9 @@
   // Requirement sessions: made from the pack into planner.sessions (the Requirement Session Planner's own list), only while there are none that a person made.
   function syncSessions() {
     const raw = packRaw(); if (!raw) return; F.doc('planner'); let d = S.docs.planner.data; if (!d || typeof d !== 'object') d = S.docs.planner.data = {}; if (!Array.isArray(d.sessions)) d.sessions = [];
-    const mine = d.sessions.some(x => !x.fromPack); if (mine) return; if (d.sessions.length && d.sessions[0].fromPack === raw.builtAt) return;
-    const was = d.sessions.slice(); const r = L().sessionPlan(raw); d.sessions = r.sessions.map(x => { const o = was.find(y => y && y.no === x.no && y.date); return Object.assign({ id: F.uid('ses'), mode: (d.settings || {}).mode || 'online', notes: '', prep: '', modules: [], fromPack: raw.builtAt }, x, o ? { date: o.date, time: o.time || x.time, start: o.start || x.start } : {}); });   // a session that already had a date keeps it when the pack is rebuilt d.sessionNotes = r.notes; d.sessionPlanNotes = r.planNotes; F.changed(null, null, { section: 'planner', render: false });
+    const mine = d.sessionsEditedAt || d.sessions.some(x => !x.fromPack); if (mine) return;   // sessions a person changed, added, copied or deleted are kept (src/planner.js marks sessionsEditedAt) if (d.sessions.length && d.sessions[0].fromPack === raw.builtAt) return;
+    const was = d.sessions.slice(); const r = L().sessionPlan(raw); if (!r.sessions.length && !was.length && JSON.stringify(d.sessionNotes || []) === JSON.stringify(r.notes || [])) return; /* nothing to save: this runs on every render */ d.sessions = r.sessions.map(x => { const o = was.find(y => y && y.no === x.no && y.date); return Object.assign({ id: F.uid('ses'), mode: (d.settings || {}).mode || 'online', notes: '', prep: '', modules: [], fromPack: raw.builtAt }, x, o ? { date: o.date, time: o.time || x.time, start: o.start || x.start } : {}); });   // a session that already had a date keeps it when the pack is rebuilt
+    d.sessionNotes = r.notes; d.sessionPlanNotes = r.planNotes; F.changed(null, null, { section: 'planner', render: false });   // saved: before 27 Nov 2026 this sat inside the comment above, so the drafted sessions were never saved
   }
   const sessData = () => { const d = F.doc('planner') || {}; const p = L().packOf(F.doc('kickoff_pack')); return { customer: S.project.customer, project: S.project.name, status: p ? p.status : 'draft', sessions: d.sessions || [], planNotes: d.sessionPlanNotes || [], notes: Array.isArray(d.sessionNotes) ? d.sessionNotes : [], fmt: dt, edit: !S.readonly && !V.isCustomer(), fmtTime: t => (V.fmt12 ? V.fmt12(t) : t), durText: n => (V.durText ? V.durText(n) : n + ' min'), modLabel: m => ((F.allModules ? F.allModules().find(x => x.name === m) : null) || {}).label || m }; };
   V.planSessionData = sessData;

@@ -116,7 +116,7 @@
   ACT.admTab = a => { S.ui.admTab = a.getAttribute('data-v'); V.setMode('admin'); };
 
   V.adminBento = function (reports) {
-    const C = V.cmd && V.cmd.get && V.cmd.get(); if (!C) { if (V.cmd && !loading && !V.cmd.ready()) { loading = true; V.cmd.load().finally(() => { loading = false; V.setMode('admin'); }); } return `<div class="adx"><div class="adx-c adx-s12">${V.ui ? V.ui.loading(2) : 'Loading…'}</div></div>`; }
+    const C = V.cmd && V.cmd.get && V.cmd.get(); if (!C) { if (V.cmd && !loading && !V.cmd.ready()) { loading = true; V.cmd.load().finally(() => { loading = false; V.refreshMode('admin'); }); } return `<div class="adx"><div class="adx-c adx-s12">${V.ui ? V.ui.loading(2) : 'Loading…'}</div></div>`; }
     const tab = TABS.some(t => t[0] === S.ui.admTab) ? S.ui.admTab : 'overview';
     const m = C.metrics || {}, today = C.today || V.today(), H = V.ADM_HEALTH || {}, hl = h => (H[h] || [h])[0];
     const ps0 = (C.projects || []).filter(p => p.manual === 'active'), ps = V.dk ? V.dk.filterPortfolio(ps0) : ps0, T = C.trends || {}, W = C.workload || { owners: [], unassigned: [] }, sg = C.signals || [];

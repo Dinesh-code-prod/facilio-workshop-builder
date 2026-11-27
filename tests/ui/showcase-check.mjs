@@ -10,7 +10,8 @@ const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; c
 await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => { const r = await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Showcase test', customer: 'Gulf Towers' }) }); return (await r.json()).project.id; });
 await p.goto(BASE + `/#/p/${pid}/showcase`); await p.reload(); await p.waitForSelector('.page-header h1'); await p.waitForTimeout(1200);
-check('Explore Facilio is in the menu', await p.evaluate(() => window.FWBViews.navFor().some(g => g.items.some(i => i[0] === 'showcase'))));
+// Showcase left the team menu (archive/hidden-tabs/README.md: "Duplicated another tab"); its link still opens it, and customers reach the entries through Discover more
+check('Explore Facilio still opens from its link', await p.evaluate(() => window.FWB.S.ui.view === 'showcase' && /Showcase|Explore Facilio/i.test(document.querySelector('.page-header h1').textContent)), await p.textContent('.page-header h1'));
 check('empty state explains what to do', /No entries yet/.test(await p.textContent('.page-body')));
 // new entry from a module
 await p.click('.page-header [data-act="xfEdit"]'); await p.waitForSelector('#sc_mod');
@@ -37,17 +38,23 @@ await p.evaluate(() => { window.__k = window.FWB.S.user.kind; window.FWB.S.user.
 const custText = await p.evaluate(() => document.querySelector('main').innerText);
 check('the customer sees the published entry and not the draft one', /Mobile inspections/.test(custText) && !/Draft only entry/.test(custText), custText.replace(/\s+/g, ' ').slice(0, 120));
 const teamsOn = await fetch(BASE + '/__teams').then(r => r.ok && /json/.test(r.headers.get('content-type') || ''), () => false); if (teamsOn) await p.evaluate(async () => fetch('/api/fn/api/mail/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ teamsOn: true, teamsChannel: 'delivery-sales' }) }));
-await p.click('[data-act="xfOpen"]'); await p.waitForSelector('#drawer .sc-ul'); check('details show the capabilities, not the internal source', /Offline checklists/.test(await p.textContent('#drawer')) && !/product notes/.test(await p.textContent('#drawer')));
+await p.click('[data-act="scOpen"]'); await p.waitForSelector('#drawer .sc-ul', { timeout: 8000 }).catch(() => { }); const dt = await p.evaluate(() => (document.getElementById('drawer') || {}).textContent || '');
+check('Learn more opens the details: the capabilities, not the internal source', /Offline checklists/.test(dt) && !/product notes/.test(dt), dt ? dt.slice(0, 60) : 'no drawer opened');
+if (!/Offline checklists/.test(dt)) { await p.evaluate(() => { window.FWB.S.user.kind = window.__k; window.FWBViews.render(); }); console.log(`${res.filter(Boolean).length}/${res.length} checks passed (stopped: the rest needs the details drawer)`); await b.close(); process.exit(1); }
 await p.click('#drawer [data-act="xfAsk"]'); await p.waitForSelector('#sc_note'); await p.fill('#sc_note', 'Demo for the maintenance team please'); await p.click('[data-act="xfAskGo"]'); await p.waitForTimeout(800);
-check('after asking, the card says the request was sent', /Request sent/.test(await p.textContent('.sc-card')));
+// the customer sees the entries on Discover more now (Showcase left the menu); opening the entry again says the request was sent instead of offering Ask
+await p.click('[data-act="scOpen"]'); await p.waitForSelector('#drawer .sc-ul', { timeout: 8000 }).catch(() => { });
+check('after asking, the entry says the request was sent', /Request sent/.test(await p.evaluate(() => (document.getElementById('drawer') || {}).textContent || '')) && !(await p.locator('#drawer [data-act="xfAsk"]').count()));
+await p.evaluate(() => window.FWBViews.ACT.closeDrawer());
 await p.screenshot({ path: `${OUT}/showcase-customer.png` });
 await p.evaluate(() => { window.FWB.S.user.kind = window.__k; window.FWBViews.render(); }); await p.waitForTimeout(300);
 const st = await p.evaluate(() => ({ i: window.FWBViews.items.list('interest'), a: window.FWBViews.items.list('action') }));
 check('the request is stored with its author from the session', st.i.length === 1 && st.i[0].by === 'dinesh.r@facilio.com' && st.i[0].status === 'new', JSON.stringify(st.i[0] && { by: st.i[0].by, st: st.i[0].status }));
-if (teamsOn) { const tl = await (await fetch(BASE + '/__teams')).json(); const m = tl.find(x => /Interest in Mobile inspections/.test(x.title)); check('a Teams notice is posted to the channel and the project owners', m && m.channel === 'delivery-sales' && Array.isArray(m.to) && m.to.includes('dinesh.r@facilio.com') && /\/showcase$/.test(m.actions[0].url), m ? m.channel + ' · ' + (m.to || []).join(',') : 'none'); }
+if (teamsOn) { const tl = await (await fetch(BASE + '/__teams')).json(); const m = tl.filter(x => /^INTEREST/.test(x.title || '') && /Mobile inspections/.test(x.text || JSON.stringify(x))).pop(); /* the Teams card layout of 23 Nov: 'INTEREST · <project>', the entry in the text */ check('a Teams notice is posted to the channel and the project owners', m && m.channel === 'delivery-sales' && Array.isArray(m.to) && m.to.includes('dinesh.r@facilio.com') && /\/showcase$/.test(m.actions[0].url), m ? m.channel + ' · ' + (m.to || []).join(',') : 'none'); }
 else console.log('skip Teams notice check (start the preview with FAKE_GRAPH=1 to include it)');
 check('a Facilio follow-up action is opened', st.a.some(a => a.side === 'facilio' && /asked about/.test(a.text) && a.status === 'Open'));
-await p.click('[data-act="xfTab"][data-v="requests"]'); await p.waitForSelector('[data-change="xfReqSt"]'); await p.selectOption('[data-change="xfReqSt"]', 'demo'); await p.waitForTimeout(600);
+await p.evaluate(() => window.FWBViews.go('showcase')); await p.waitForTimeout(800);   // Showcase left the menu; its link still opens it for the team
+await p.click('[data-act="scTab"][data-v="requests"]'); await p.waitForSelector('[data-change="xfReqSt"]'); await p.selectOption('[data-change="xfReqSt"]', 'demo'); await p.waitForTimeout(600);
 check('the team updates the request status', await p.evaluate(() => window.FWBViews.items.list('interest')[0].status === 'demo'));
 await p.screenshot({ path: `${OUT}/showcase-requests.png` });
 const ph = await b.newPage({ viewport: { width: 390, height: 844 } }); await ph.goto(BASE + `/#/p/${pid}/showcase`); await ph.reload(); await ph.waitForSelector('.sc-card', { timeout: 15000 }).catch(() => { });

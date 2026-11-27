@@ -31,7 +31,7 @@ Alongside every stage: **Project control** (tasks, governance and RAID, change r
 ### 2. BRD
 1. Mark modules in scope; confirm requirements; build flows and roles.
 2. BRD Draft assembles the document. The team edits text on the page (bold, italic, underline, headings, lists, tables), adds blocks, hides blocks, imports their own BRD (Word, PDF, text) or starts blank, and can delete any BRD.
-3. Checks and Validations must show no blocking issue before sign-off. The status moves Draft, In review, Approved (only a project owner or admin can approve).
+3. Checks and Validations lists the blocking issues before sign-off; approving is a person's decision (user, 27 Nov 2026): the owner sees the blocking issues and a warning, and may still approve. Every part of the BRD must be reviewed and ticked by a named person first, and an approved BRD is locked until the owner reopens it (both checked on the server). The status moves Draft, In review, Approved (only a project owner or admin can approve).
 4. Export to Word or PDF; each export is saved with the project.
 
 ### 3. AI draft with a person in control

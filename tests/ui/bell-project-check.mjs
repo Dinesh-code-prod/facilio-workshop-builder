@@ -6,7 +6,8 @@ const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }
 const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Bell check', customer: 'Acme' }) })).json()).project.id);
-await p.goto(BASE + `/?nointro#/p/${pid}/projdash`); await p.reload(); await p.waitForTimeout(2500);
+// wait past the first look of the session (4 s): that one pop sums everything up (24 Nov 2026), later ones pop one by one
+await p.goto(BASE + `/?nointro#/p/${pid}/projdash`); await p.reload(); await p.waitForTimeout(5000);
 // a stand-in for the server list: one notice of this project, one of another project
 await p.evaluate(pid => { sessionStorage.removeItem('fwb_notif_popped'); document.querySelectorAll('.nt-pop').forEach(e => e.remove());
   // a pop-up removes itself after 9 s and the bell checks every 15 s, so record each one as it appears

@@ -65,6 +65,8 @@ check('type suggestions are shown for review first', (await tasks()).find(t => t
 await p.click('[data-act="tkClassifyGo"]'); await p.waitForTimeout(800); check('applied suggestions change the type', (await tasks()).find(t => t.id === ppm.id).type === 'Implementation Task');
 
 // sheets: a new view, columns in a chosen order, survives a reload, deleting it deletes no task
+// the Project assistant panel (src/assistant.js, 24-25 Nov 2026) slides over the page by itself when Claude work runs; close it as a person would
+await p.evaluate(() => { const a = window.FWB.S.ui.asst; if (a && a.open) window.FWBViews.ACT.asstToggle(); }); await p.waitForTimeout(300);
 await p.click('[data-act="tkSheetNew"]'); await p.fill('#tks_n', 'Permits'); await p.check('input[name="tks_t"][value="Customer Question"]'); await p.click('#tks_cols li[data-c="eta"] [data-d="-1"]'); await p.click('#tks_cols li[data-c="eta"] [data-d="-1"]'); await p.click('[data-act="tkSheetSave"]'); await p.waitForTimeout(800);
 const heads = await p.$$eval('.pt-grid thead th[data-col]', e => e.map(x => x.getAttribute('data-col')));
 check('a new sheet shows its own filter and column order', heads.indexOf('eta') < heads.indexOf('owner') && (await p.$$('.pt-grid tbody tr')).length === 1, heads.join(','));

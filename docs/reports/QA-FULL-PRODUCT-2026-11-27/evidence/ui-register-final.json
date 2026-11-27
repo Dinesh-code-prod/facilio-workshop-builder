@@ -1,0 +1,397 @@
+{
+ "ai-parts-check": {
+  "code": 0,
+  "secs": 47,
+  "tail": "ok   progress messages shown while it writes  (Business Requirements Document (BRD) · DeepSeek is writing section 2 of 14… | Business Requirements Document (BRD) · DeepSeek is writing section 3 of 14… | Business Requirements Document (BRD) · DeepSeek is writing section 4 of 14…)\nok   the document was written in several short calls  (14 parts)\nok   the draft opens for review with its sections  (14 sections)\nok   the BRD draft follows the project's own BRD outline  (Document Control (Version History; Review and Approval) | 1. Project Information | 2. Introduction (Project Background; Business Objective; Purpose of this Docu)\nok   its sections carry the BRD headings  (## Document Control | ## 1. Project Information | ## 2. Introduction)\nok   Word export is in the Facilio format (cover, document control, numbered sections, header and footer)  (word/header1.xml,word/header2.xml,word/footer1.xml,word/footer2.xml)\nok   no page errors\n7/7 checks passed"
+ },
+ "bell-project-check": {
+  "code": 0,
+  "secs": 24,
+  "tail": "ok   this project's notice pops up  (Done: THIS project jobOpen× | No governance meeting rhythm is set. Pick weekly, fortnightly or monthly so the calendar fills inOpen×)\nok   another project's notice does not pop up here  (Done: THIS project jobOpen× | No governance meeting rhythm is set. Pick weekly, fortnightly or monthly so the calendar fills inOpen×)\nok   another project's notice is still in the bell list\nok   no page errors\n4/4 bell checks passed"
+ },
+ "bigview-mail-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "\nThank you for your mail on \"SLA alert wording\" and the attached sla-v2.pdf. )\nok   Reply on a finished task says it is done and quotes what was done  (Hi Priya,\n\nThank you for your mail on \"SLA alert wording\" and the attached sla-v2.pdf. This is now done: the SLA rule is updated. Please hav)\nok   Forward opens Outlook with a short note, the task and the quoted mail  (https://outlook.office.com/mail/deeplink/compose?subject=Fw: SLA alert wording&body=Hi,\n\nForwarding this mail from Priya Nair for your attention: \"SLA alert wording\". It is the task \"Update the SLA ru)\nok   replying to your own mail goes to the people it was sent to, not back to you  (https://outlook.office.com/mail/deeplink/compose?to=ravi@acme.test&subject=Re: Plan&body=Hi there,\n\nThank you for your mail on \"Plan\". We have received it and a)\nok   Esc closes the big mail view\nok   no page errors\n12/12 checks passed"
+ },
+ "brd-figsize-check": {
+  "code": 0,
+  "secs": 13,
+  "tail": "ok   each BRD diagram has a size choice for the export\nok   choosing \"Landscape page\" is shown on the page\nok   Word: the diagram sits on a landscape page of its own, the rest stays portrait  (1 landscape, 3 sections)\nFAIL Word: the landscape diagram is wider than a portrait page allows  (864 px wide)\nok   Word: diagrams are rendered sharp enough to enlarge (about 3× print resolution)  (3920 px)\nok   PDF exports with the full-page diagram  (152 KB)\nok   − makes the diagram smaller on the BRD page  (80%)\nok   dragging the corner resizes it  (60%)\nFAIL the smaller size is used in the Word export  (374 px wide)\nok   + makes it bigger again\nok   back to page width\nok   no page errors\n10/12 checks passed"
+ },
+ "brd-import-pictures-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "ok   the heading and the text are imported  ([\"h\",\"figure\",\"p\",\"p\"])\nok   the PNG picture becomes a figure block holding the picture  (<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"200\" height=\"120\" viewBox=\"0 0)\nok   its alt text is the caption  (Work order flow QZFLOW)\nok   the EMF picture becomes a note, not a broken picture  ([\"The supervisor closes the job QZTEXT.\",\"[A picture from the imported BRD could not be shown here (EMF). Open the origina\"])\nok   the picture is drawn on the BRD page  (width 642)\nok   the picture survives the Word/PDF export drawing step (blue pixels found)  (blue pixels 7021)\nok   no page errors\n7/7 BRD picture checks passed"
+ },
+ "brd-sessions-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "ok   the unanswered Must question is in Open Questions & Items to Be Confirmed, marked Must\nok   the answered questions are listed with the client response\nok   an answered question is not also listed as open\nok   Checks & validations shows the unanswered Must question and the answer without a requirement  (1 must-ask question not answered | 1 answer without a requirement | Work Order | Planner)\nok   a Draft solution is written into the BRD marked as draft, an Agreed one is not  (1 draft marks)\nok   Checks & validations says how many solution areas are still Draft  (1 solution area is still Draft)\nok   the module heading of the BRD has a Draft with AI button  (1 found)\nok   the AI was asked for exactly this area  ({\"key\":\"module:workorder\"})\nok   the draft is shown for review (overview, rows, an Open question row, Accept)\nok   nothing is in the solution before it is accepted\nok   after Accept the solution holds the draft and the BRD carries it\nok   the BRD lists the data each module needs from the customer, with its status  (15. Data Migration & Onboarding [[[\"Work Order\",\"Work Order Types\",\"Not started\"]]])\nok   no page errors\n16/16 checks passed"
+ },
+ "brd-word-check": {
+  "code": 0,
+  "secs": 20,
+  "tail": "ok   toolbar is short: at most 6 visible buttons in the top row\nok   typed paragraph with bold is kept\nFAIL added paragraph, heading, table and cell text survive a reload\nok   Word export has the new text, bold, heading and table text\nok   imported Word file shows as its own BRD tab with its text\nok   imported text can be edited\nok   blank BRD can be created\nok   deleting a BRD removes its tab\nok   Main BRD can be deleted when others exist; edits are gone\nok   deleting the last BRD recreates a fresh Main BRD\nok   no page errors\n10/11 checks passed"
+ },
+ "button-colour-audit": {
+  "code": 0,
+  "secs": 52,
+  "tail": "   1 rgb(232, 241, 254) | rgb(13, 91, 215) | h36 | r10                      onboarding | ob-nav-i on \"What we need from you\"\n   1 rgba(0, 0, 0, 0) | rgb(51, 51, 61) | h36 | r10                         onboarding | ob-nav-i \"Check a filled workbook\"\n   1 rgb(234, 242, 255) | rgb(29, 29, 31) | h95 | r12                       workshop | ws-chip on \"∞All questionsEvery sess\"\n   1 rgb(255, 255, 255) | rgb(29, 29, 31) | h28 | r10                       flow | btn link \"Record review\"\n   1 rgb(255, 255, 255) | rgb(15, 23, 42) | h28 | r10                       roles | btn link \"Record review\"\n   1 rgb(255, 255, 255) | rgb(10, 10, 10) | h32 | r8                        delivery | on \"Build & Test\"\n   1 rgba(0, 0, 0, 0) | rgb(64, 64, 64) | h32 | r8                          delivery |  \"UAT\"\n   1 rgba(0, 0, 0, 0) | rgb(15, 23, 42) | h23 | r8                          tasks | btn sm icon ghost \"\"\n   1 rgb(255, 255, 255) | rgb(24, 73, 169) | h34 | r8                       tasks | on \"List\"\n   1 rgba(0, 0, 0, 0) | rgb(21, 112, 239) | h28 | r0                        trace | rv-n on \"0 all\"\n   1 rgb(21, 112, 239) | rgb(255, 255, 255) | h30 | rpill                   explore | dx-btn \"Back to the modules→\"\n   1 gradient | rgb(255, 255, 255) | h385 | r14                             teamhelp | fp-poster \"Watch · 2:22Set up Claud\"\n   1 gradient | rgb(255, 255, 255) | h487 | r14                             claudesetup | fp-poster \"Watch · 2:22Watch: set u\"\n   1 rgba(0, 0, 0, 0) | rgb(29, 29, 31) | h40 | r10                         workspace | tl-gsel \"Home\""
+ },
+ "cfg-diagram-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   confirmed lines are solid, proposed lines are dashed  (confirmed:false,manual:true,package:true)\nok   the tooltip names both modules, the type, the status and the trigger\nok   a module that is not in the module list is marked and listed\nok   a relationship with an empty end is reported, not drawn\nok   legend and the text list are shown\nok   the diagram is read only (no drag handles or click targets) and is labelled for screen readers\nok   at 390 px the page does not scroll sideways; the diagram scrolls inside its own box  ({\"pageW\":390,\"vw\":390,\"boxRight\":355,\"scrolls\":true,\"overflow\":\"auto\"})\nok   drawing the diagram changed no record\nok   Handover shows the register: custom modules, relationships, apps and tabs  (Configuration register for support2 custom modules · 4 relationships · 1 app, 2 tabsCopy registerOpen Configuration InputsFrom Configuration Inputs, read only. )\nok   …with integration behaviour, known limits and open points\nok   …and statuses so proposed items are not read as fact\nok   nothing above changed a record\nok   no page errors\n17/17 checks passed"
+ },
+ "chat-understand-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   \"pending tasks\" lists the open tasks, not the finished one  (15 open tasks: / 15 open task records)\nok   \"tasks on high priority\" is a different answer: only the high-priority open task  (I read this as: open tasks with high priority. | 4 open tasks with high priority: | - T-1 Confirm approval cover (dinesh.r · due 19 Nov 2026 · High · To Do))\nok   a follow-up (\"which of those are overdue\") keeps high priority and adds overdue  (I read this as: open tasks with high priority that are overdue.)\nok   low priority reads its own level\nok   a count of finished tasks  (3 finished tasks.)\nok   a word in the title filters the list\nok   a request to write something is left for the AI (no canned list)\nok   a \"why\" question is left for the AI\nok   requirements (kept in the project document) are answered with the filter read  (I read this as: confirmed requirements. | 3 confirmed requirements:)\nok   open questions are answered too  (I read this as: open questions. | 3 open questions:)\nok   the AI gets the same reading as a hint  (open tasks with high priority)\nok   no page errors\n12/12 checks passed"
+ },
+ "claude-handoff-check": {
+  "code": 0,
+  "secs": 10,
+  "tail": "ok   one Claude button: the box shows Draw it here and Let Claude draw it; Ask my own Claude and Add from Claude are hidden  (Cancel | Draw it here | Let Claude draw it)\nok   the Open in Claude panel shows the three open buttons and the reply box\nok   by default (connector not turned off) Open Claude Web sends the short prompt that tells Claude to use the connector and fetch everything itself  (741)\nok   Open Claude Web opens claude.ai and, as the prompt is too long for a link, copies it and says so\nok   Open Claude Desktop opens a claude:// link  (https://claude.ai/new | NAV claude://claude.ai/new)\nok   Copy Prompt and Open Claude puts the whole prompt on the clipboard and opens claude.ai  (10599 chars)\nok   with the connector added, Open Claude Web puts a short connector prompt in the link  (https://claude.ai/new?q=Delivery Studio hand-off: Process from a description\nProject: Handoff · opened from: Process Whi)\nok   Claude's reply (with prose and a code fence around it) comes back as a checked preview\nok   no page errors\n9/9 checks passed"
+ },
+ "claude-settings-check": {
+  "code": 0,
+  "secs": 5,
+  "tail": "ok   shows the project id and the connector address\nok   shows the Claude Code line\nok   Copy puts the project id on the clipboard\nok   no page errors\n4/4 checks passed"
+ },
+ "client-mockup-check": {
+  "code": 0,
+  "secs": 2,
+  "tail": "MENU: Portfolio | Site | Assets | Asset | Operations | Work Order\n1 opens on the first module: Site + New Name Region Site #1001 Region sample 1 Site #1002 Region sample 2 Site #1003 Region sample 3\n2 list: Work Order + New 1 agreed requirement for this module. Name Status Priority Cost Notes Work Order #1001 New Low 100 Notes sample 1 Work Order #1002 Approved High 200 Notes sample 2 Work Order #1003 New Low 300 Notes sample 3\n3 record: ‹ Work Order Work Order #1001 New Approve New Approved Done Details Process Apps History Priority Low Cost 100 Notes Notes sample 1 Agreed requirements WO-1 Weekly report\n4 after Approve, ribbon: New Approved Done | title: Work Order #1001 Approved\n5 toast: Create asset: a record was created in Asset\n6 connected app: Tool kit Pick tools It shows: tool list A connected app opens from the button of Work Order. Close\n7 asset list now holds the created record: Asset #1001 Asset #1002 Asset #1003 Asset #1004 (from Work Order #1001)\n8 rows after New and Save: 4\nerrors: none"
+ },
+ "clutter-audit": {
+  "code": 0,
+  "secs": 178,
+  "tail": "customer governance 150\ncustomer changes 151\ncustomer delivery 153\ncustomer uatrun 154\nadmin Dashboard\nadmin Assistant\nadmin Projects\nadmin Users\nadmin Access\nadmin AI provider\nadmin Integrations\nadmin Discover more\nadmin Activity\nscreens measured 169 -> tests/ui/out/clutter"
+ },
+ "command-check": {
+  "code": 1,
+  "secs": 20,
+  "tail": "    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 15000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.cmd-metrics') to be visible\u001b[22m\r\n\r\n    at admin (D:\\facilio\\fwb-qa\\tests\\ui\\command-check.mjs:16:94)\r\n    at async file:///D:/facilio/fwb-qa/tests/ui/command-check.mjs:39:1 {\r\n  log: [ \"  - waiting for locator('.cmd-metrics') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "contract-intake-check": {
+  "code": 0,
+  "secs": 13,
+  "tail": "ok   four steps are shown: add, analyse, review the kick-off, questions and solutions  (✓Add the contract documents1 added | 2Analyse contractsout of date | 3Review the kick-off | ✓Questions and solutions3 questions)\nok   documents changed since the last analysis: the page says so and offers Analyse contracts (nothing re-reads by itself)  (md-an stale | Analyse contracts)\nok   pressing it asks first and says what will be read (documents and pages)\nok   after \"Analyse\" the analysis is stamped with who and when, for exactly these documents  ({\"at\":\"2026-11-27T12:04:48.248Z\",\"by\":\"Dinesh R\",\"fingerprint\":\"d1:Test MSA.pdf:105\"})\nok   the old Questions link opens the Workshop room  (workshop)\nok   the bank questions are there, grouped by module: the two work order ones together (a planned session shows only its own modules, so the contract-wide one is not asserted)  ([\"Work Orders 5\",\"Work Order 2\"])\nok   Solution: Connected lists only the Integrations and Connected apps areas  (Modules,Integrations,Connected apps,Templates and PDFs,KPIs and SLA,Notifications and roles -> Integrations,Connected apps)\nok   Core hides them  (Modules,Templates and PDFs,KPIs and SLA,Notifications and roles)\nok   no page errors\n9/9 checks passed"
+ },
+ "csp-libs": {
+  "code": 0,
+  "secs": 4,
+  "tail": "{\n \"pdfmake+pdfjs\": \"1 page: CSP check page\",\n \"exceljs\": \"ok\",\n \"docx+mammoth\": \"Word check\",\n \"jszip\": \"zip ok\",\n \"pptx-renderer import\": \"14 exports\",\n \"tesseract OCR\": \"HELLO 42 (96%)\"\n}"
+ },
+ "css-legacy-audit": {
+  "code": 0,
+  "secs": 1,
+  "tail": "solution.css             15      0       1       4      0       0\ntaskboard.css             3      0       1       2      0       0\ntldeps.css                4      0       1       3      0       0\nuistate.css               5      0       1       8      0       0\na11y.css                  0      0       0       0      0       0\nbrdword.css               3      0       0       1      0       0\nfont-unify.css            1      0       0       0      0       0\ngsearch.css               1      0       0       0      0       0\ntransfers.css             3      0       0       1      0       0\ntransition.css            1      0       0       0      0       0\nwbtheme.css               1      0       0       1      0       0\nwebframe.css              2      0       0       1      0       0\nwhiteboard.css            3      0       0       3      0       0\nTOTAL                   967    188     313     713     10       7"
+ },
+ "customer-mail-check": {
+  "code": 0,
+  "secs": 12,
+  "tail": "ok   the Customer emails section is on People & access, under Customer\nok   saving says so  (Saved. New emails from these addresses are filed in this project.)\nok   the addresses and the domain are still there after a reload, in lower case  (priya@mail-co-mwyxp9ni.com,raj@mail-co-mwyxp9ni.com)\nok   a shared provider domain is refused in plain words  (gmail.com is a shared mail provider, so a domain match would catch strangers. Add the exact addresses instead)\nok   no shared-mailbox search button; the section says Claude searches for this customer's mail\nFAIL tab project opens, one width\nFAIL tab access opens, one width\nFAIL tab audit opens, one width\nok   no page errors\n6/9 checks passed"
+ },
+ "dash-modern-check": {
+  "code": 0,
+  "secs": 16,
+  "tail": "ok   the team overview sits on a soft canvas (not white) with rounded corners  (rgb(243, 245, 250) 20px)\nok   every KPI tile has an icon  (5 icons on 5 tiles)\nok   the team overview has the plan-vs-actual line, the plan timeline, the activity lines, the workload bars and the gauge  (lines 5, gantt rows 12: Pain points and pending | Stage map | Plan vs actual | Work by status | Plan timeline)\nok   five KPI tiles, two of them with a small trend  (5 tiles, 20 trend bars)\nok   donut and bar legends show each part's share  (17 shares)\nok   no sideways scrolling\nok   the customer's overview uses the same look without the internal timeline, activity and workload  (Plan vs actual | Test pass rate | Delivery progress | Your actions)\nok   the admin dashboard has one level of boxes: no grey panel, a strip of figures, white widget cards  ({\"has\":true,\"canvas\":\"rgba(0, 0, 0, 0)\",\"kpis\":0,\"stats\":6,\"cards\":9})\nok   no page errors\n9/9 checks passed"
+ },
+ "delivery-status-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   the Project insights drawer has a Delivery status button\nok   it opens the status form with every status and a reason  (Active, On hold, Completed, Cancelled, Churned, Not workable, Discontinued)\nok   Save stores the status and the reason on the project (as the admin data shows it)  (on_hold / Customer paused the rollout until January)\nok   no page errors\n4/4 delivery status checks passed"
+ },
+ "discover-login-audit": {
+  "code": 0,
+  "secs": 29,
+  "tail": "desktop: 2895 text checks, 0 contrast failures, horizontal overflow: false\nmobile: 428 text checks, 0 contrast failures, horizontal overflow: false\nreduced: 1292 text checks, 0 contrast failures, horizontal overflow: false\nno page errors"
+ },
+ "discover-login-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   every solution area is a pinned scene  (9 scenes)\nok   the heading and description words are wrapped to light up one by one\nok   the scene stays pinned under the top bar while you scroll through it  (63,63,63,63,63,63)\nok   words start dimmed (but readable) and are all lit by the end of the scene  (0.62 to 1.00)\nok   the scene dims and shrinks as it leaves  (0 to 0.999)\nok   chapters alternate between light and dark scenes\nok   Escape closes it\nok   reduced motion: the plain page, nothing moves\nok   no page errors\n9/9 checks passed"
+ },
+ "drawer-forms-check": {
+  "code": 0,
+  "secs": 415,
+  "tail": "46 pages, 277 openers tried, 67 side forms opened (61 different)\n\n0 forms with issues, 0 issues: {}"
+ },
+ "explore-scroll-check": {
+  "code": 0,
+  "secs": 26,
+  "tail": "ok   the headline words assemble one by one\nok   solution areas with enough modules become pinned chapters  (9 pinned)\nok   the chapter stays pinned under the top bar while the cards slide  (203,203,203,203,203)\nok   the cards slide sideways as you scroll  (5 positions)\nok   the chapter line grows from nothing to full  (0.0001 to 1.0000)\nok   the focused card is bigger than the ones stepping back  (0.00,0.00,0.09,0.00,0.00)\nok   no module is cut off: at the end the last card is fully on screen  (1377 of 1412)\nok   reduced motion: no scroll effects, the plain grid\nok   phone: no scroll effects, the plain grid\nok   phone: nothing wider than the screen  (390 of 390)\nok   no page errors\n11/11 checks passed"
+ },
+ "exports-all": {
+  "code": 1,
+  "secs": 203,
+  "tail": "ok   KPI workbook                                 KPI Workbook.xlsx\nok   Process swimlane PNG                         complaint_to_closure_qzproc_swimlane.png\nok   Admin projects CSV (before the console has loaded) facilio-projects-2026-11-27.csv\nok   Admin projects CSV                           facilio-projects-2026-11-27.csv\nok   Guide answers CSV (answers not loaded yet)   al_noor_towers_cafm_rollout-guide-answers.csv\nok   Status report .eml with attachment           Al_Noor_Facilities_LLC_Weekly_Status_Report_23_Oct_2026.eml\nok   Report attachment download                   site-photos QZ.txt\nok   Workshop plan (edited in the spreadsheet)    al_noor_facilities_llc_workshop_plan.xlsx\nok   State flow PNG                               work_order_rm_cm_flow.png\nok   Whiteboard PNG                               Complaint_board_QZWB.png\nok   Overview print to PDF                        overview-print.pdf\nok   Admin dashboard print to PDF                 admin-print.pdf\n\n33/36 exports passed content checks"
+ },
+ "exports": {
+  "code": 0,
+  "secs": 408,
+  "tail": "FAIL User guide Word (.docx)                        download arrived ()\nFAIL User guide PDF                                 download arrived ()\nFAIL Customer introduction HTML                     names the customer\nFAIL JSON export modules                            download arrived ()\nFAIL JSON export stateflows                         download arrived ()\nFAIL JSON export roles                              download arrived ()\nok   Traceability CSV                               Traceability matrix.csv\nFAIL Package findings CSV                           download arrived ()\nok   State flow PNG                                 work_order_rm_cm_flow.png\nFAIL Overview print to PDF                          button present; print frame holds the page (0 chars)\nok   Sheet names: duplicates, case and invalid characters \nok   Images for Word/Excel: WebP converted to PNG   \n\n12/26 exports passed content checks"
+ },
+ "flow-fluid-check": {
+  "code": 0,
+  "secs": 7,
+  "tail": "ok   a transition button drags on its own  (399,919 → 489,1019)\nok   its connector bends through the moved button  (M 655.0 595.0 L 734.0 728.0 L 655.0 695.0)\nFAIL a state drags freely (no 10 px jumps needed)  (659px)\nok   the moved button keeps its place (drawing units) when a state moves  (679.0 → 679)\nok   a short press on a button opens its transition panel\nok   arrow keys nudge the selected button  (16px)\nok   undo puts it back\nok   the transition panel has room and nothing spills sideways  ({\"w\":399,\"over\":0,\"sw\":0})\nok   Auto-Align re-centres moved buttons\nok   no page errors\n9/10 checks passed"
+ },
+ "guide-customer-check": {
+  "code": 0,
+  "secs": 19,
+  "tail": "ok   the guide is published\nok   the customer sees the guide with the module list  (Introduction | Service Request0/13 | Work Order0/15 | Work Order0/14)\nok   no violet on the module list, strip or chips  ({\"on\":\"rgb(21, 112, 239)\",\"strip\":\"rgb(247, 250, 255)\",\"chip\":\"\"})\nok   no module name is cut off or overlapping  (overflowing: 0)\nok   no page errors\n5/5 checks passed"
+ },
+ "guide-docs-check": {
+  "code": 0,
+  "secs": 16,
+  "tail": "ok   the moved guide leaves the main list and the folder counts it\nok   inside the folder: a Back button, the path and the guide\nok   the folder is kept in the workshop document\nok   Open shows the guide on paper like the BRD (cover and sections)\nok   typing on the paper changes the guide (kept as Markdown, steps keep their shape)  (Open the app. /  / 1. Sign in / 2. Pick the site Then check the dashboard.)\nok   a section title is edited in place\nok   HTML export: one self-contained page with the title, the edited text and the sections  (Technician_guide.html)\nok   the edit is saved to the project\nok   the FTR report opens as a document with its modules and test cases\nok   a cell and a result are saved back into the FTR draft  (| WO-2 | Close a WO | Close it and confirm | Closed | Passed |  |  |)\nok   the summary counts follow the result\nok   FTR HTML export: self-contained, with the edited cell and both results passed  (FTR report - Acme.html)\nok   no page errors\n14/14 checks passed"
+ },
+ "guide-draft-check": {
+  "code": 0,
+  "secs": 24,
+  "tail": "ok   the AI was given the chosen module's records\nok   sections show their AI status, the set-up line and progress\nok   editing marks the section as edited by a person\nok   regenerating an edited section does not change it; it shows a proposal to compare\nok   \"Add below my text\" keeps the edit and adds the AI text after it\nok   \"Replace my text\" saves a version first, then replaces  (0 -> 1)\nok   the saved version still has the edited text\nok   an unedited AI section is regenerated in place, no proposal\nok   after a reload the guide is back, and sections written before the new decision are flagged \"Sources changed\"  (3)\nok   quality checks list the changed sources and the [Missing] markers\nok   regenerating clears the flag for that section\nok   the Word export carries every section and its AI text\nok   no page errors\n17/17 checks passed"
+ },
+ "guide-library-check": {
+  "code": 0,
+  "secs": 11,
+  "tail": "ok   the customer User Guide opens on a library: Start here, Your modules  (Start here|Your modules)\nok   one card for the introduction and one per published module  (Introduction|Work Orders|Assets)\nok   a card opens the guide, with All guides and the module menu\nok   All guides goes back to the cards\nok   compact rail labels: no extra tracking, inside their button with room  ([{\"t\":\"Your project\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Prepare for sessions\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Learn Facilio\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Review and sign off\",\"ls\":\"normal\",\"inside\":true}])\nok   no page errors\n6/6 guide library checks passed"
+ },
+ "guides-browser-check": {
+  "code": 0,
+  "secs": 11,
+  "tail": "ok   the Back button returns to the top with the folder selected\nok   a click on the folder name opens it\nok   the browser Back button leaves the folder too (still on this page)\nok   Tiles shows the folder first as a large card under Folders\nok   Sort by name orders the items A to Z  (Raise a work order | UAT guide)\nok   opening Videos to make shows quiet \"Make in Comet\" actions, never a blue button\nok   the UAT guide shows its first section on the paper without scrolling  ({\"boxTop\":428,\"h1Top\":742,\"inBox\":true,\"inWin\":true})\nok   all 19 sections are on the paper, empty ones say so\nok   no tool switch, explainer or \"What the drafts read\" above the document; one inputs chip instead  (2 inputs missing)\nok   one blue button on the guide page (Approve, for the owner)  (Approve)\nok   the chip opens the inputs, the tool switch and the explainer\nok   on a 1366x768 laptop the first section is still on screen without scrolling  ({\"inBox\":true,\"top\":748,\"win\":768})\nok   no page errors\n25/25 checks passed"
+ },
+ "hidden-features-check": {
+  "code": 0,
+  "secs": 17,
+  "tail": "ok   no menu text mentions the org package\nok   a direct link to orgpkg does not open the hidden page  (Solution)\nok   a direct link to cfginputs does not open the hidden page  (Solution)\nok   a direct link to pkgan does not open the hidden page  (Solution)\nok   the Notifications page has no button to the org package export\nok   Project settings shows no org package folder or package wording\nok   the Team Guide does not list the configuration and org package page\nok   Handover has no Solution and configuration tab and no org package helper\nok   the User Guide Builder has no Update from configuration tab\nok   no page errors while hidden\nok   with the switch on, the configuration page opens again from its link\nok   with the switch on, the org package export opens\nok   with the switch on, Handover has its Solution and configuration tab again\n15/15 checks passed"
+ },
+ "impl-skills-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   the tab shows the five parts of the guide  (The Facilio Implementation Toolbox | Where each tool runs | Skills made for this project | Set up once on your computer | Install it in Claude | If something does not work)\nok   it names the launcher skill and the hub\nok   it tells people to ask for the repository login and shows none\nok   the page is one width (no sideways scroll)\nok   the How it works tab explains Open in Claude\nok   the Connect tab says whether the connector has been seen  (✓ Your Claude used the connector on 3/11/2026.)\nok   Project Settings no longer carries a Claude tab\nok   the menu has Claude setup once, in the Claude & tools group\nok   no page errors\n9/9 checks passed"
+ },
+ "inbox-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "ok   the conversation shows the reply with it  (2 messages)\nok   email bodies are plain text (markup shown, not run)\nok   a listed attachment downloads as a file  (Kick-off agenda.pdf)\nok   an attachment over 3 MB points to Outlook instead  (This attachment is larger than 3 MB. Open the email in Outlo)\nok   mark handled updates the email and the list\nok   check original: still in the mailbox\nok   Open in Outlook links to Outlook only\nok   check original: deleted or moved is shown, the stored copy stays\nok   emails became tickets (automatic tickets on)\nok   the Teams link opens that email in the project Inbox  (/#/p/p_f4bf98bf6a951518ba/inbox/0df036b638077d4b8612c0f7454e)\nok   someone outside the project cannot read its Inbox  (status 404)\nok   phone: no sideways scrolling  (0px)\nok   no page errors\n19/19 checks passed"
+ },
+ "intro-small-check": {
+  "code": 0,
+  "secs": 49,
+  "tail": "ok   the intro runs on small and large windows without errors"
+ },
+ "journey-check": {
+  "code": 0,
+  "secs": 54,
+  "tail": "ok   3e Mark as checked hides it and is saved with the project\nok   4 Claude saves the session transcript and one finding, as a proposal to review  (200 / 200 {\"project\":\"QA Journey mwyyh0cr\",\"transcriptId\":\"tr_1\",\"added\":1,\"keptDecided\":0,\"note\":\"Saved as open proposals. A person confirms or dismisses each one in Del)\nok   4b the finding waits for a person (status open), nothing reached the requirements yet\nok   5 Checks & validations lists the finding with Confirm  (1 buttons)\nok   5b the finding is saved as confirmed, with who and the team's answer  (confirmed dinesh.r@facilio.com)\nok   5c the confirmed finding becomes a Confirmed requirement that keeps its quote and transcript (traceability)  (GEN-001 Confirmed)\nok   6 the BRD is built and carries the confirmed requirement and the team's answer  (GEN-001)\nok   6b the BRD page shows it\nok   7 a finding taken back takes its requirement back to Draft (kept, not deleted)  (Draft; finding open; dismiss buttons 0)\nok   7b the BRD no longer lists it as a confirmed requirement\nok   8 the owner approves the BRD after the review ticks; a later change to its text is refused until it is reopened  (200 / 403)\nok   8b the BRD page shows it approved and locked\nok   no page errors\n20/20 journey checks passed"
+ },
+ "lifecycle-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   the draft requirement is not listed with the confirmed requirements  (confirmed under \"2) Functional Requirements -\", draft under \"null\")\nok   the rejected requirement is not in the BRD\nok   the open question appears as a question, not a decision  (14. Open Questions & Items to Be Confirmed)\nok   a BRD edit is kept when its source changes  ({\"id\":\"mod:serviceOrder:rq:REQ-101\",\"t\":\"p\",\"text\":\"Consultant wording kept on purpose.\",\"edited\":true,\"stale\":true})\nok   …and flagged as stale so the consultant can review it\nok   approving keeps the title, description and price of the change request  ({\"title\":\"Escalate permits after four hours\",\"description\":\"Notify the HSE manager\",\"price\":1200,\"effort\":2,\"status\":\"CR Converted\",\"mod\":\"serviceOrder\",\"n\":1,\")\nok   the decision is dated and named\nok   an agreed change shows \"Impact review pending\"\nok   the impact list names the requirements in the area (not the rejected one)\nok   …the use case, the task, the user guide and the BRD / FTR sections  (true,true,true,true,true)\nok   marking the impact reviewed keeps the record and records who and when\nok   the pending tag is gone\nok   no page errors\n14/14 checks passed"
+ },
+ "login-flow-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   the rail is full at the end\nok   the rail jumps to a scene\nok   Replay restarts from the first scene\nok   caption, rail labels, Replay and \"Illustrative\" have contrast of at least 4.5:1 on the night background\nok   the sign-in form is still usable beside it\nok   a hidden tab pauses the timeline\nok   and it resumes when the tab is back\nok   on a phone the window fits the column and the page does not scroll sideways\nok   reduced motion shows the last picture and caption without playing\nok   with reduced motion the rail still moves between scenes, without playing\nok   without GSAP the explainer shows its last picture, still\nok   the customer invite page still has its own story, not the team explainer\nok   no page errors\n31/31 checks passed"
+ },
+ "mom-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   each transcript has a Create MOM button\nok   the panel is filled with the meeting name and the speakers found  (Rahul, Priya)\nok   the transcript is read in parts and merged into one preview  (2 parts)\nok   the preview shows each action with its owner and date once\nok   Use these minutes opens the Meeting minutes form filled in\nok   saving creates the minutes, the decision, the action and the risk  ({\"minutes\":1,\"decision\":1,\"action\":1,\"raid\":1})\nok   no page errors\n7/7 checks passed"
+ },
+ "moved-tabs-check": {
+  "code": 0,
+  "secs": 27,
+  "tail": "ok   rsplan tab export draws\nok   Requirement schedule has the planner tabs  (plan,sessions,distribution,attendees,changes,export)\nok   Publish schedule to customer is on Requirement schedule\nok   rstrans tab rstrans draws\nok   rstrans tab transcripts draws\nok   rstrans tab usecases draws\nok   rstrans tab prepq draws\nok   Transcripts has Requirements register, Use cases and Prepare questions  (rstrans,transcripts,usecases,prepq)\nok   the register tab has no duplicate Upload transcript or jump-away buttons\nok   rschecks tab rschecks draws\nok   rschecks tab checks draws\nok   Checks & validations has Readiness & validation  (rschecks,checks)\nok   no page errors\n38/38 moved-tab checks passed"
+ },
+ "nav-inventory": {
+  "code": 0,
+  "secs": 12,
+  "tail": "..\n2 pages, 0 errors, page errors: 0"
+ },
+ "notes-links-check": {
+  "code": 0,
+  "secs": 5,
+  "tail": "ok   two tabs, note cards, category chips and a Team / Only me switch  ({\"tabs\":2,\"cards\":1,\"chips\":7,\"scope\":[\"All\",\"Team\",\"Only me 0\"]})\nok   the note form offers a Private switch\nok   the private note shows a lock and a dashed card\nok   the address in the note is a link that opens in a new tab (the full stop is not part of it)  ({\"lock\":true,\"href\":\"https://example.com/quote?id=7&x=1\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"example.com/quote?id=7&x=1\",\"after\":true})\nok   \"Only me\" lists the private note\nok   \"Team\" hides it\nok   reading the note shows the clickable link and the private badge  ({\"lock\":true,\"link\":\"https://example.com/quote?id=7&x=1\"})\nok   a pasted Miro address is typed \"Miro board\" and named  ({\"url\":\"https://miro.com/app/board/uXjVKickoff-flow/\",\"name\":\"uXjVKickoff flow\",\"type\":\"Miro board\"})\nok   the link card opens the destination in a new tab, from the name and from Open  ({\"href\":\"https://miro.com/app/board/uXjVKickoff-flow/\",\"same\":true,\"target\":\"_blank\",\"host\":\"miro.com · Miro board\",\"tile\":\"Miro\",\"chips\":[\"All2\",\"Miro board1\",)\nok   the card shows the host and type, and the type chip counts it  (miro.com · Miro board | All2,Miro board1,Document1)\nok   the type chip filters the cards  (1)\nok   no sideways scrolling\nok   no page errors\n13/13 checks passed"
+ },
+ "orgpkg-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   a requirement behind a component is shown\nok   a field type that is not exported yet says why\nok   changes that are not packaged are manual steps (the new flow's notifications)\nok   with drafts included the package is named DRAFT_  (DRAFT_delivery_studio_package_400000077_1795782521825.zip)\nok   after BRD sign-off the components are ready\nok   the package is not a draft and has the organisation id in its name  (delivery_studio_package_400000077_1795782524490.zip)\nok   the ZIP has PackageConf.xml, the component files and metafiles/  (PackageConf.xml,components/FIELD.xml,components/MODULE.xml,components/STATE_FLOW.xml,components/STATE_TRANSITION.xml,components/TICKET_STATUS.xml)\nok   every file parses and the structural check passes on the downloaded ZIP\nok   the field on Work Order carries the Work Order module identifier\nok   the state marked closed has typeCode 2\nok   the signature field (not exportable yet) is not in the package\nok   the report is a separate file and says the package was not imported\nok   no page errors\n15/16 checks passed"
+ },
+ "owner-handover-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "ok   Access shows the owner with a \"Hand over ownership\" button, and no password buttons\nok   the dialog warns that the current owner loses all admin access\nok   mismatched confirmation is refused and nothing changes\nok   after the handover the previous owner is refused by the admin console  ({\"access\":403,\"overview\":403,\"me\":{\"id\":\"dinesh.r:facilio.com\",\"email\":\"dinesh.r@facilio.com\",\"name\":\"Dinesh R\",\"kind\":\"consultant\",\"projectId\":null,\"guest\":fal)\nok   the previous owner no longer sees the Admin switch\nok   the new owner has the admin console and is the only owner  ({\"access\":200,\"owners\":[\"next.owner@facilio.com\"]})\nok   the new owner hands it back and the first owner has the admin console again  (200 / 200 (dinesh.r@facilio.com))\nok   no page errors\n8/8 checks passed"
+ },
+ "photo-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   before any upload the top bar and the card show initials only\nok   the account menu offers Upload a photo and Use my Teams photo\nok   the uploaded photo shows on the top bar, filling the circle, alt = name  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyyk0bi\",\"covers\":true})\nok   the same photo shows on the task card  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyyk0bi\",\"covers\":true})\nok   the server serves it as a JPEG under 512 KB  ({\"ct\":\"image/jpeg\",\"n\":1662})\nok   the task list Owner column shows the photo  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyyk0bi\",\"covers\":true})\nok   Use my Teams photo replaces it (FAKE_GRAPH stand-in)  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyyk2c9\",\"covers\":true})\nok   a picture that fails to load removes itself and the initials show\nok   Remove photo brings the initials back\nok   no page errors\n10/10 photo checks passed"
+ },
+ "plan-cal-check": {
+  "code": 1,
+  "secs": 52,
+  "tail": "ok   Filter opens\nok   clicking an item opens it\nok   the AI menu offers a DeepSeek draft and Open in Claude\nok   Escape closes the AI menu\nok   the DeepSeek briefing opens as a draft for review\nok   agenda view lists dated items\nok   pointing at an item shows its preview card\nok   a phase chip hides and shows its items in one click  (25 -> 21)\nFAIL dragging an item to the next day moves it and offers Undo  (no draggable item)\nok   the calendar fits the screen at 390px in every view\nok   the calendar fits the screen at 768px in every view\nok   the calendar fits the screen at 1500px in every view\nok   no page errors\n24/25 checks passed"
+ },
+ "plan-timeline-check": {
+  "code": 0,
+  "secs": 5,
+  "tail": "ok   the Project Plan page has Workbook and Timeline & planning tabs\nok   the timeline is built from the workbook on first open  (12 rows, 3 phases)\nok   owners: the customer name and \"Facilio/<customer>\" are read  (Project Initiation2 tasks | Kick-off meetingBoth | Contract & governance setupFacilio)\nok   the legend names the customer\nok   legend shows actual progress, status date and critical\nok   today marker drawn\nok   a phase collapses  (12 → 10)\nok   back to the workbook view\nok   no page errors\n9/9 checks passed"
+ },
+ "privacy-a11y-check": {
+  "code": 0,
+  "secs": 7,
+  "tail": "FAIL the page shows what is stored, retention, cookies and the terms\nok   Download my data gives a JSON file\nok   a deletion request is recorded and shown\nok   there is a Skip to content link\nok   every clickable non-button element can be reached with Tab  (0 missing)\nok   every image has an alt attribute  (0 without)\nok   the first Tab stop is the Skip to content link\nok   no page errors\n7/8 checks passed"
+ },
+ "project-guide-check": {
+  "code": 0,
+  "secs": 4,
+  "tail": "ok   the old tab name keep opens Project details\nok   Settings has no Keeping the project tab  (Project details | People & access | History)\nok   no page errors\n3/3 checks passed"
+ },
+ "report-ai-check": {
+  "code": 0,
+  "secs": 21,
+  "tail": "ok   the status report offers DeepSeek and Ask Claude, and no Open in Claude\nok   Ask Claude queues a request for the Assistant box (get_task_pack wsr, save_draft) and opens nothing\nok   Export Word still works on the report  (RA_Weekly_Status_Report_27_Nov_2026.docx)\nok   the dashboard report offers DeepSeek and Ask Claude\nok   DeepSeek opens the dashboard summary as an editable draft, inside the app\nok   Ask Claude queues the dashboard summary request\nok   the dashboard CSV export still works  (reportai-dashboard-report-2026-11-27.csv)\nok   the weekly update offers DeepSeek and Ask Claude\nok   Ask Claude queues the weekly update request and nothing is posted\nok   the Assistant box offers the in-app answer and Claude (queue)\nok   DeepSeek answers inside the Assistant box (no job, no Claude)\nok   the FTR page offers Claude drafting of the written FTR report\nok   no page errors\n18/18 checks passed"
+ },
+ "road-smooth": {
+  "code": 0,
+  "secs": 14,
+  "tail": "{\"width\":1440,\"frames\":4723,\"worstSpeedChangePerFrame\":2.178,\"at\":75.05,\"axis\":\"x\",\"peakSpeed\":[143.4,94.8,14.4]}"
+ },
+ "security-check": {
+  "code": 0,
+  "secs": 3,
+  "tail": "ok   whiteboard: hostile record renders without script, handlers or injected elements  ({\"pwn\":false,\"images\":0,\"handlers\":0,\"nodes\":2,\"scripts\":0})\nok   whiteboard: invalid shapes dropped, valid ones kept  (2 shapes drawn (n1 and n3 with its bad x reset))\nok   server: board without node/edge lists refused  (status 400)\nok   server: javascript: link refused (res.url)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (onb.link)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (minutes.link)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (signoff.doc)  (status 400 Links must start with https://, http:// or mailto:)\nok   page: only web and mail links are rendered as links  (|||https://ok.example/a|mailto:a@b.c|)\nok   CSV: formula-looking text opens as text, numbers unchanged  ([\"'=HYPERLINK(\\\"http://x\\\")\",\"'+1+2\",\"'-2+3\",\"'@SUM(A1)\",\"plain\",5,-3])\nok   ZIP: oversized content refused before unpacking  (packed 5401 bytes: The files in this ZIP are larger than this screen reads once)\nok   ZIP: no entry name keeps a parent (..) path  (evil.xml,ok.xml)\nok   no script ran at any point\nok   no page errors\n17/17 checks passed"
+ },
+ "session-persistence-check": {
+  "code": 0,
+  "secs": 23,
+  "tail": "ok   the app shows the signed-out screen\nok   the typed text is offered back after signing in again\nok   and it is offered once, not every time\nok   the refused save signed the person out\nok   the unsaved change is put back after signing in  (KEEP ME 4821)\nok   and it is saved to the server  (KEEP ME 4821)\nok   after 30 minutes without activity the app signs the person out with a clear message\nok   the idle warning shows two minutes before\nok   no page errors\n9/9 checks passed"
+ },
+ "settings-save-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   three tabs: Project details, People & access, History (no org package, exports or keeping tab)  (Project details|People & access|History)\nok   Project details holds only the project, the customer, the background and archive  (Project | Customer | Background and objectives | Archive project)\nok   Project has its Save; Customer and Background end in a Save bar too\nok   the forms use the full page width\nok   no organisation id or package name shows anywhere in settings\nok   People & access opens on Team: the team list, and no separate Add a person form  (Implementation team | SharePoint folder | Backup to your computer)\nok   the row offers No access / Viewer / Editor / Owner as soon as an email is typed  ([\"No access\",\"Viewer\",\"Editor\",\"Owner\"])\nok   the team section ends in a Save bar, and it says Saved after typing\nok   Customer: stakeholders, customer emails, customer access and what the customer sees  (Customer stakeholders | Customer emails | Customer access | What the customer sees)\nok   the stakeholder section ends in a Save bar when it has rows\nok   History has filter chips and a day-by-day list (or a clear empty message)  ({\"chips\":7,\"days\":4,\"rows\":97,\"empty\":false})\nok   a saved or linked \"orgx\" tab still opens Project details\nok   no page errors\n13/13 checks passed"
+ },
+ "showcase-check": {
+  "code": 0,
+  "secs": 27,
+  "tail": "ok   saved as a draft card\nok   markup in a title is shown as text\nok   publishing without a named source is refused\nok   published after confirming\nok   the customer sees the published entry and not the draft one  (← Back to Showcase Discover more with Facilio Modules and solutions beyond your contract, to explore at your own pace. B)\nok   Learn more opens the details: the capabilities, not the internal source  (Mobile inspections <b>now</b>Bigger viewAccount TypesAvailab)\nok   after asking, the entry says the request was sent\nok   the request is stored with its author from the session  ({\"by\":\"dinesh.r@facilio.com\",\"st\":\"new\"})\nok   a Teams notice is posted to the channel and the project owners  (delivery-sales · dinesh.r@facilio.com)\nok   a Facilio follow-up action is opened\nok   the team updates the request status\nok   phone: no sideways scrolling\nok   no page errors\n17/17 checks passed"
+ },
+ "sidebar-stable-check": {
+  "code": 0,
+  "secs": 10,
+  "tail": "ok   the sidebar and the top bar are the same elements after clicking through 8 pages  (projdash, msaintake, intro, onboarding, workshop, rstrans, whiteboard, rschecks)\nok   no sidebar element is removed and redrawn while clicking through pages  (0 removed)\nok   the open page is still marked in the sidebar\nok   the sidebar scroll stays where it was after a click  (120 -> 120)\nok   no page errors\n5/5 checks passed"
+ },
+ "smoke": {
+  "code": 1,
+  "secs": 43,
+  "tail": "    ^\r\n\r\nlocator.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.sidebar .sb-item').filter({ hasText: 'Governance' }).first()\u001b[22m\r\n\r\n    at D:\\facilio\\fwb-qa\\tests\\ui\\smoke.mjs:35:147 {\r\n  log: [\r\n    \"  - waiting for locator('.sidebar .sb-item').filter({ hasText: 'Governance' }).first()\"\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "tabs-layouts-check": {
+  "code": 0,
+  "secs": 30,
+  "tail": "ok   its tabs moved to the chosen group  ([\"1. Project introduction\",[\"msaintake\",\"intro\",\"onboarding\",\"workshop\",\"rstrans\"]])\nok   no tab was lost by moving, renaming or deleting\nok   the layout survives a reload\nok   a viewer does not see the owner-only tab in the menu\nok   a viewer sees the renamed group but cannot edit the layout\nok   the page itself still opens read-only for the viewer (server rules decide access)\nok   Reset restores the standard menu (deleted and renamed groups come back)\nok   old layout: no old group names remain  (Home | 1. Project introduction | 2. Requirement sessions | 2. Process & checks | 2. Module design | 3. Solution design & BRD | 3. BRD & sign-off | 4. UAT & FTR | 5. Training guides | Tasks & mail | 8. Project handover | Reports | Notes & Links | Show Facilio | Help | Claude & tools | Settings | 7. Hypercare)\nok   old layout: moved tabs land in the matching new groups  (4. UAT & FTR, 3. Solution design & BRD, 7. Hypercare)\nok   old layout: the standard group order leads (the saved one predates the current groups) and the order inside merged groups is kept  ([\"2. Requirement sessions\",[\"rstrans\",\"onboarding\",\"workshop\"]])\nok   old layout: labels, hidden tabs and an extra (empty) group are kept\nok   phone: no sideways scrolling on Tabs & Layouts\nok   no page errors\n35/35 checks passed"
+ },
+ "task-suggestions-check": {
+  "code": 0,
+  "secs": 5,
+  "tail": "ok   three suggestions are listed under the KPIs  (3)\nok   each shows the reason and the source\nok   nothing changed in the tasks by being listed\nok   Accept closes the task through the normal save and removes the row  (2)\nok   an Accept the task rules refuse keeps the row and leaves the task alone\nok   Dismiss removes the row and changes no task\nok   a new task is made, and the panel disappears when nothing is waiting\nok   no script errors"
+ },
+ "taskboard-check": {
+  "code": 0,
+  "secs": 15,
+  "tail": "ok   a second drag after the board is drawn again still works\nok   Alt + Arrow moves the focused card and focus stays on it  (focus on b)\nok   …so the keyboard can keep moving it\nok   a click on the status menu does not open the task\nok   the status menu on the card moves it, without opening the task\nok   a customer question is not moved to Done without a final response\nok   clicking a card still opens the task\nok   the list shows the same statuses\nok   on a touch phone the status menu is visible on every card  (block)\nok   on a phone the page does not scroll sideways and a column is most of the screen wide  ({\"menu\":\"block\",\"page\":390,\"vw\":390,\"colW\":288})\nok   tapping the status menu does not open the task\nok   a card can be moved on a phone\nok   no page errors\n15/15 checks passed"
+ },
+ "tasks-check": {
+  "code": 0,
+  "secs": 36,
+  "tail": "ok   the All Tasks worksheet holds every task (nothing cut off)  (6 vs 6)\nok   columns follow the sheet, starting with the Task ID  (ID,Task,Type,Status,Priority,Owner (email))\nok   ETAs are real Excel dates  (object,object,object)\nok   text that looks like a formula is exported as text\nok   a filtered sheet exports only its tasks\nok   extracted items are shown for review, nothing is saved yet\nok   a named team member becomes the owner; a stated day that is not a date stays unconfirmed\nok   someone who is not a member is not assigned\nok   ticked items are created with their source and evidence\nok   unconfirmed owners and timings are kept as suggestions only\nok   a viewer sees the tasks but no editing controls\nok   phone: the page does not scroll sideways (the grid scrolls inside its frame)\nok   no page errors\n40/40 checks passed"
+ },
+ "timeline-deps-check": {
+  "code": 0,
+  "secs": 26,
+  "tail": "ok   keyboard: focus a bar, press L, choose with the arrows, Enter links the two tasks  (pl_6,pl_9,pl_5)\nok   keyboard: Tab to a line and press Delete removes the link  (20 -> 19)\nok   a milestone can be linked too, from its own dot  (pl_6,pl_9,pl_5,pl_3)\nok   moving a task later moves the tasks that wait for it  (2026-12-12 -> 2026-12-23)\nok   and no link starts too early afterwards\nok   clicking a line offers to remove it\nok   removing a link takes its line away  (20 -> 19)\nok   a link can carry lag days, shown on the line\nok   the top bar no longer covers the drawer\nok   the critical path lights up the longest chain\nok   the task editor lists what the task waits for\nok   Show all columns brings the full table back\nok   no page errors\n20/20 checks passed"
+ },
+ "training-tabs-check": {
+  "code": 0,
+  "secs": 10,
+  "tail": "ok   guidebuilder: one tab bar with the Training tabs, this one open  (guidebuilder)\nok   guidebuilder: no button pointing at another Training tab inside the page\nok   guidebuilder: the \"What the drafts read\" panel is only on the User Guide Builder\nok   vidguide: one tab bar with the Training tabs, this one open  (vidguide)\nok   vidguide: no button pointing at another Training tab inside the page\nok   vidguide: the \"What the drafts read\" panel is only on the User Guide Builder\nok   clicking a tab opens that page\nok   the menu map lists every page of the menu\nok   stage 3 shows the menu sub-headings in order (the Agents pages left the menu: archive/hidden-tabs/README.md)  (Build the solution|Set up access, alerts and data|Record all configuration|Write the BRD)\nok   the Set up your Claude section covers connector, skills and plugins  (14 tiles)\nok   no violet left in the Team Guide\nok   no page errors\n12/12 checks passed"
+ },
+ "transition-check": {
+  "code": 0,
+  "secs": 7,
+  "tail": "ok   an old Bring your project in link opens a real project page  (#/p/p_03b6b579aff2cb1546/projdash)\nok   the org folder is found by the org id and filled in  (us/400000077-Acme)\nok   the page says the org agrees\nok   a different org id is flagged as a mismatch\nok   no page errors\n5/5 checks passed"
+ },
+ "uat-guide-check": {
+  "code": 0,
+  "secs": 12,
+  "tail": "ok   UAT sources are on by default: confirmed requirements, use cases, approved changes, UAT sessions  (cfg,decisions,usecases,reqs,uat,crs)\nok   the guide is a UAT guide and both sections were written\nok   scenarios are written from the confirmed requirement, not the draft one  (Local preview UAT text for Test scenarios.\n\n| ID | Proves | Steps | Expected result | Actual result | Pass / Fail |\n|---|---|---|---|---|---|\n| UAT-1 | REQ-201 [S1] | 1. Open the module | The record i)\nok   the set-up line says UAT guide\nok   Training lists the guide\nok   Open goes to the guide in the builder (as a document)\nok   Word export downloads  (UAT_guide.docx)\nok   the guide list shows the type\nok   no page errors\n12/12 checks passed"
+ },
+ "wb-align-check": {
+  "code": 0,
+  "secs": 12,
+  "tail": "ok   left edges\nok   right edges\nok   centres  (580,580,580,580)\nok   top edges\nok   bottom edges\nok   middles  (230,230,230,230)\nok   distribute across: equal gaps  (120,120,120)\nok   distribute down: equal gaps  (37,36,37)\nok   align top edges works on whole flows and carries their states  (f1:100 s1:160 f2:100 s2:160)\nFAIL described flow uses State Flow Builder pills (last step closed) and straight connections  (state:open state:open state:closed state:open)\nok   distribute with two items does nothing but says why\nok   no page errors\n11/12 checks passed"
+ },
+ "wb-controls-check": {
+  "code": 0,
+  "secs": 45,
+  "tail": "ok      Share · Export the board as PNG and JPG\nok      Share · Export the selection only\nok      Share · Export as PDF or SVG\nMISSING Share · Print\nMISSING Review · Comments on items\nMISSING Review · Presentation mode (walk through frames)\nMISSING Review · Version history and restore\nMISSING Review · Live cursors and presence\nMISSING Find · Search text on the board\nMISSING Find · Outline or list of frames\nok      Facilio · Add State Flow, Describe with AI, Import from image, Save as state flow, Combined flows\nok      Device · Every toolbar button has a name (screen readers)\n\n74 controls: 53 ok, 0 partly, 0 BROKEN, 21 MISSING; page errors: 0"
+ },
+ "wb-selection-check": {
+  "code": 0,
+  "secs": 20,
+  "tail": "ok   a smaller box takes its 2 boxes and the one arrow between them (3 selected)  (3 selected: n1,n2,e1)\nok   the bar over a selected arrow offers Curved next to Straight and Right-angle\nok   the arrow is stored as curved and drawn with a curve  (curve M275.0 174.0 C275.0 227.0, 275.0 227.0, )\nok   Describe with Claude shows the steps for review with a button to add them\nok   the reviewed steps and arrows are added to the board  (3 -> 7 boxes, 2 -> 4 arrows)\nok   Ctrl + click adds a box to the selection and Ctrl + click again removes it (1, 2, then 1 selected)  (1, 2, 1)\nok   a selected box is outlined in the app blue, not red  (#1570EF)\nok   Ctrl+A selects every box and arrow  (11 of 11)\nok   Export PDF downloads a real PDF file  (Request_flow.pdf 85682 bytes)\nok   Export JPG downloads a real JPG file  (Request_flow.jpg 85036 bytes)\nok   Export PNG downloads a real PNG file  (Request_flow.png 99031 bytes)\nok   the duplicate \"New state flow\" button is gone and \"Add State Flow\" stays\nok   every whiteboard button was pressed once (14 of 32) and nothing threw\n17/17 checks passed"
+ },
+ "wb-shape-controls-check": {
+  "code": 0,
+  "secs": 19,
+  "tail": "ok   a selected shape has eight resize handles and a rotate handle  (e,n,ne,nw,s,se,sw,w)\nok   the right side widens it  (160 -> 220)\nok   the left side widens it and moves its left edge  (280,220 -> 240,260)\nok   the bottom side makes it taller  (60 -> 100)\nok   the top side makes it taller and moves its top edge  (220,100 -> 200,120)\nok   Shift + a corner keeps the proportions  (2.17 -> 2.29)\nok   dragging the round handle rotates it (to the right = about 90 degrees)  (91)\nok   opacity, border colour and thick border are set  ([0.5,\"#6071DB\",4])\nok   a dashed border is set  (dash)\nok   the board draws them (opacity, rotation, dashes)  ({\"op\":\"0.5\",\"rot\":true,\"dash\":true})\nok   all of it is still there after a reload  ({\"x\":240,\"y\":200,\"w\":320,\"h\":140,\"rot\":91,\"op\":0.5,\"bc\":\"#6071DB\",\"bw\":4,\"bd\":\"dash\"})\nok   no page errors\n12/12 checks passed"
+ },
+ "welcome-check": {
+  "code": 0,
+  "secs": 107,
+  "tail": "ok   team: road journey starts\nok   team: leaves through the liquid reveal\nok   team: back on the same sign-in page  (hash #/, 8.9s)\nFAIL customer: highlighted button shown  ({\"h\":40,\"bg\":\"rgba(255, 255, 255, 0.14)\",\"img\":\"none\",\"vis\":true})\nok   customer: road journey starts\nok   customer: leaves through the liquid reveal\nok   customer: back on the same sign-in page  (hash #/c/p_201a3995e077b7e4f2, 8.8s)\nFAIL team-full: highlighted button shown  ({\"h\":40,\"bg\":\"rgba(255, 255, 255, 0.14)\",\"img\":\"none\",\"vis\":true})\nok   team-full: road journey starts\nok   team-full: leaves through the liquid reveal\nok   team-full: back on the same sign-in page  (hash #/, 83.4s)\nok   direct #/welcome link plays the journey\nok   no page errors\n11/14 checks passed"
+ },
+ "whiteboard-check": {
+  "code": 0,
+  "secs": 38,
+  "tail": "ok   the original state flows are not changed by the board\nok   align top edges  (80,80)\nok   group\nok   image import shows a review with unsure parts marked  ({\"rows\":5,\"uncertain\":2,\"err\":\"\",\"dropped\":\"Left out because they did not fit the diagram: connection to a node that is not in the diagram\",\"script\":false})\nok   a connection to a missing step is dropped and reported\nok   markup in a label is not rendered\nok   accepted steps become board elements, with the image kept as a reference layer  ({\"img\":1,\"dashed\":2,\"nodes\":24})\nok   the board is saved and reopens after a reload  (24 elements)\nok   board PNG export holds the whole board, not just the view  ({\"w\":3800,\"h\":2968,\"ink\":66946})\nok   a single diagram exports on its own\nok   no separate Miro button on the board\nok   phone width: no sideways page scrolling\nok   no page errors\n22/22 checks passed"
+ },
+ "whiteboard-editing": {
+  "code": 0,
+  "secs": 28,
+  "tail": "FAIL    a selection rectangle picks up several shapes  (0 selected)\nFAIL    groups: first click selects the group, a second click selects one member  (1 then 1)\nok      alignment guides show while dragging and snap edges or centres into line  (2 guide(s))\nok      right-click opens a context menu for the shape  (7 items)\nok      copy and paste (Ctrl+C, Ctrl+V) add a copy\nok      delete removes the pasted copy\nFAIL    a connector end can be dragged to another shape (and stops claiming to be a configured transition)\nok      a hand-drawn link between two flows is marked \"Not verified\"\nok   5. edits persist after saving and reloading  (38 elements)\nok   6. the original state flow is unchanged\nok      boards saved before the fix: one state now moves on its own\nok   7. a large board (20 flows) stays responsive while dragging  (137 elements, 144 connectors, drag took 252 ms)\nok   no page errors\n14/20 checks passed"
+ },
+ "whiteboard-hover-delete": {
+  "code": 0,
+  "secs": 19,
+  "tail": "ok   both selected shapes move together; the other stays  (180 180 100)\nok   the connector to the shape that stayed is redrawn (still attached)\nok   zoomed in, the button sits on the corner of the shape and keeps its size  ({\"k\":{\"id\":\"nc\",\"x\":1205,\"y\":819.828125,\"w\":22},\"corner\":{\"x\":1205,\"y\":819.828125}})\nok   deleting 9 elements asks for confirmation first\nok   cancelling keeps them\nok   confirming deletes them (with one undo step)\nok   after a reload the board shows the edited diagram  ([[\"na\",180],[\"nb\",180],[\"nc\",100]])\nok   the imported flow brings its states as separate elements\nok   clicking a state (again, inside the flow group) selects just that state  (nszewgaf)\nok   the delete button is offered for that one state\nok   deleting the state removes only that state and its connectors on the board\nok   the State Flow in the State Flow Builder is unchanged\nok   no page errors\n25/27 checks passed"
+ },
+ "whiteboard-miro-check": {
+  "code": 0,
+  "secs": 17,
+  "tail": "ok   click-to-place: rectangle, triangle and a sticky note (keyboard N)  (rect,tri,note)\nok   the selection bar floats above the selected shape  (bar y 700 shape y 828)\nok   fill, font size and bold from the bar  ({\"id\":\"nrusjfv4\",\"t\":\"rect\",\"x\":120,\"y\":140,\"fill\":\"#DDF4E4\",\"size\":24,\"b\":true,\"text\":\"Step\"})\nok   a locked shape stays in place\nok   the pen draws a freehand stroke\nok   an elbow arrow from the shapes menu  ([{\"route\":\"elbow\"}])\nok   zoom in from the bottom-right bar  (100% → 125%)\nok   Save as combined flow stores a snapshot marked for the BRD  (1 saved)\nok   the Combined flows list shows it with a preview\nok   the BRD shows the combined flow under End-to-End Business Processes  ({\"h\":[\"Complaint to closure (combined)\"],\"figs\":1,\"txt\":\"\\n    StepStepTenant raisescomplaint\"})\nok   the Word export carries the combined flow (heading, figure, steps)  (2 images)\nok   unticking removes it from the BRD\nok   no page errors\n15/15 checks passed"
+ },
+ "whiteboard-toolbar-check": {
+  "code": 0,
+  "secs": 32,
+  "tail": "ok   toolbar \"Bold\" works  (changed the shape)\nok   toolbar \"Text alignment\" works  (changed the shape)\nok   toolbar \"Text colour\" works  (opened wbPop_tcol)\nok   Escape closes wbPop_tcol\nok   toolbar \"Border colour\" works  (opened wbPop_bc)\nok   Escape closes wbPop_bc\nok   toolbar \"Border width and style\" works  (changed the shape)\nok   toolbar \"Opacity\" works  (changed the shape)\nok   toolbar \"Lock in place\" works  (changed the shape)\nok   toolbar \"Duplicate (Ctrl+D)\" works  (changed the shape)\nok   toolbar \"Export the selection as PNG\" works  (download Toolbar_selection.png)\nok   toolbar Delete removes the shape\nok   no page errors\n19/19 whiteboard toolbar checks passed"
+ },
+ "workshop-onboarding-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   Requirement sessions starts with Data onboarding, and Transcripts carries the register and Use cases  (onboarding,workshop,rstrans / Transcripts | Requirements register | Use cases | Prepare questions)\nok   Data Onboarding is no longer its own entry in Solution Design  (Data onboarding)\nok   the Data onboarding tab shows the onboarding page\nok   the sheet in its own tab has no header, breadcrumb or menu around it  ({\"nav\":false,\"top\":0,\"h\":950,\"vh\":950,\"w\":1500,\"vw\":1500,\"text\":\"\"})\nok   and fills the whole window  ({\"nav\":false,\"top\":0,\"h\":950,\"vh\":950,\"w\":1500,\"vw\":1500,\"text\":\"\"})\nok   no page errors\n6/6 checks passed"
+ },
+ "workshops-hubs-check": {
+  "code": 0,
+  "secs": 3,
+  "tail": "ok   the group has three pages, in working order  (Data onboarding > Workshop room (live call) > Transcripts)\nok   hub tabs on Transcripts: transcripts, register, use cases, prepare questions  (Transcripts|Requirements register|Use cases|Prepare questions)\nok   Use cases tab shows the use cases page with its own tabs under the hub tabs\nok   old link to MSA Scope Check lands in Contract intake, Scope check tab\nok   a link to #/usecases opens the Use cases tab\nok   the old Checks page is the Readiness & validation tab of Checks & validations\nok   no page errors\n7/7 checks passed"
+ }
+}

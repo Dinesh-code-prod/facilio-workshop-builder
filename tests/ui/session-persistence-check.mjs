@@ -13,10 +13,10 @@ await p.evaluate(() => window.FWBShell.sessionExpired()); await p.waitForTimeout
 await open(); check('the typed text is offered back after signing in again', /Text you had not saved/.test(await p.locator('body').innerText()) && /Important text I was typing/.test(await p.locator('#drawer textarea').first().inputValue().catch(() => '')));
 await p.evaluate(() => window.FWBViews.closeDrawer()); await open(); check('and it is offered once, not every time', !/Text you had not saved/.test(await p.locator('body').innerText()));
 // B. a save is refused because the session ended
-await p.route('**/docs/workshop', r => (r.request().method() === 'PUT' ? r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"Sign in"}' }) : r.continue()));
+await p.route(/\/docs\/workshop(\?|$)/, r => (r.request().method() === 'PUT' ? r.fulfill({ status: 401, contentType: 'application/json', body: '{"error":"Sign in"}' }) : r.continue()));
 await p.evaluate(() => { window.FWB.S.ws.project.background = 'KEEP ME 4821'; window.FWB.markDirty('workshop'); }); await p.waitForTimeout(3500);
 check('the refused save signed the person out', /session has ended|sign in/i.test(await p.locator('body').innerText()));
-await p.unroute('**/docs/workshop'); await open();
+await p.unroute(/\/docs\/workshop(\?|$)/); await open();
 const bg = await p.evaluate(() => window.FWB.S.ws.project.background); check('the unsaved change is put back after signing in', bg === 'KEEP ME 4821', String(bg));
 await p.waitForTimeout(2500); const saved = await p.evaluate(async id => (await (await fetch('/api/fn/api/projects/' + id + '/docs/workshop')).json()).data.project.background, pid); check('and it is saved to the server', saved === 'KEEP ME 4821', String(saved));
 // C. idle sign-out

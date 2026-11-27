@@ -148,6 +148,7 @@ Workshops, transcripts, questions, requirements, use cases and the process white
 | File | What it does |
 |---|---|
 | [checks.js](checks.js) | Checks & Validations: one validation list (blocking / warning / info) built from every part of the project, module statuses with confirmation records, scope coverage (MSA ↔ module scope ↔ sessions... |
+| [stalelogic.js](stalelogic.js) | Out-of-date warnings (pure rules): a plan or sessions changed by hand before the kick-off was drafted again, questions drafted before the contract was analysed again, an approved BRD whose requirements or answers changed since; shown on Checks & validations with Mark as checked |
 | [emlimport.js](emlimport.js) | Add an email without any mailbox access: pick one or more .eml files (Outlook on the web and the new Outlook save a message this way: open it, then More actions > Download, or drag it to the... |
 | [flowbuilder.js](flowbuilder.js) | State Flow Builder — modelled on facilio-setup StateFlowList.vue, StateFlowBuilder.vue (toolbar / canvas / sidebar), NewStateTransition.vue (Before \| During \| After), NewState.vue. |
 | [flowimport.js](flowimport.js) | Import state flow XML (one or more STATE_FLOW / STATE_TRANSITION / TICKET_STATUS files, or a package ZIP) for a module. |

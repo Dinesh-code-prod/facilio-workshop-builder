@@ -1,25 +1,15 @@
-// Bring your project in: files are sorted into areas, a 25 MB file is sent in parts, nothing is sent before Send, a type that cannot be stored is skipped; and the org folder link in Project details.
+// The org folder link in Project details (behind the orgPackage feature, src/features.js), and an old link to the Bring your project in page (#/transition), which left the Studio
+// (archive/hidden-tabs/README.md: "Tabs removed earlier ... transition"; no #trFile in src/), lands on a real page instead of a blank one.
 // Usage: PW_CHANNEL=msedge node tests/ui/transition-check.mjs [baseUrl] [shotsDir]
 import { chromium } from 'playwright'; import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://localhost:4173', OUT = process.argv[3] || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const errs = []; const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
-const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
+const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+await ctx.addInitScript(() => { let v; Object.defineProperty(window, 'FWBViews', { configurable: true, get: () => v, set: x => { v = x; try { x.FEATURES = Object.assign({}, x.FEATURES, { orgPackage: true }); } catch (e) { } } }); });   // the org package pages are switched off by default (src/features.js)
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]', { state: 'attached' });
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Bring In Demo', customer: 'Acme Facilities' }) })).json()).project.id);
-await p.goto(BASE + `/?nointro#/p/${pid}/transition`); await p.reload(); await p.waitForSelector('#trFile', { state: 'attached', timeout: 30000 });
-const pdf = n => Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(n, 0x20)]); const zip = Buffer.concat([Buffer.from([0x50, 0x4B, 0x03, 0x04]), Buffer.alloc(2000)]);
-await p.setInputFiles('#trFile', [{ name: 'Acme MSA signed.pdf', mimeType: 'application/pdf', buffer: pdf(5000) }, { name: 'workshop1.vtt', mimeType: 'text/vtt', buffer: Buffer.from('WEBVTT\n\n00:00:01.000 --> 00:00:03.000\nHello\n') }, { name: 'Project plan v3.xlsx', mimeType: 'application/octet-stream', buffer: zip }, { name: 'Kickoff deck.pdf', mimeType: 'application/pdf', buffer: pdf(25e6) }, { name: 'setup.exe', mimeType: 'application/octet-stream', buffer: Buffer.alloc(100) }]);
-await p.waitForSelector('table.tbl tbody tr', { timeout: 30000 }); await p.waitForTimeout(500);
-const cats = await p.$$eval('select[data-change="trCat"]', s => s.map(x => x.value));
-check('each file is sorted by name', JSON.stringify(cats) === JSON.stringify(['msa', 'transcript', 'plan', 'kickoff', '']), cats.join(','));
-check('a file that cannot be stored says so and is skipped', /cannot be stored/.test(await p.textContent('table.tbl')) && (await p.locator('button[data-act="trSend"]').textContent()).includes('Send 4 files'));
-check('nothing is sent before Send', (await p.evaluate(async id => (await (await fetch(`/api/fn/api/projects/${id}/files`)).json()).files.length, pid)) === 0);
-if (OUT) await p.screenshot({ path: `${OUT}/bring-in-review.png` });
-await p.click('button[data-act="trSend"]'); await p.waitForFunction(() => /4 files stored/.test(document.body.innerText), null, { timeout: 180000 }); await p.waitForTimeout(500);
-const files = await p.evaluate(async id => (await (await fetch(`/api/fn/api/projects/${id}/files`)).json()).files.map(f => f.category + ':' + f.size), pid);
-check('the four files are stored under their areas, the 25 MB one in full', ['msa:', 'transcript:', 'plan:', 'kickoff:' + (25e6 + 9)].every(x => files.some(f => f.startsWith(x))), files.join(' '));
-check('the page then says which area to open next', /Next: open each area/.test(await p.textContent('.page-body')));
-if (OUT) await p.screenshot({ path: `${OUT}/bring-in-done.png` });
+await p.goto(BASE + `/?nointro#/p/${pid}/transition`); await p.reload(); await p.waitForTimeout(2500);
+check('an old Bring your project in link opens a real project page', await p.evaluate(id => location.hash.startsWith('#/p/' + id + '/') && !location.hash.endsWith('/transition') && !!document.querySelector('main.main') && document.querySelector('main.main').innerText.trim().length > 40, pid), await p.evaluate(() => location.hash));
 // org folder link
 await p.goto(BASE + `/?nointro#/p/${pid}/settings`); await p.reload(); await p.waitForSelector('[data-bind="project.orgId"]', { timeout: 30000 });
 await p.fill('[data-bind="project.orgId"]', '400000077'); await p.waitForTimeout(300);

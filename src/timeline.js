@@ -60,7 +60,7 @@
   // browser tab, 30 steps deep; Undo (the button or Ctrl+Z) puts the last ones back and saves that as a new change, so the version history still shows it
   const UNDO = {}; const undoOf = () => (UNDO[S.project && S.project.id] = UNDO[S.project && S.project.id] || []);
   V.tlCanUndo = () => !!(S.project && undoOf().length);
-  function saveRows(rows, label, noUndo) { const d = TD(); logDates(d.rows, rows, label); if (!noUndo) { const u = undoOf(); u.push({ label, rows: JSON.parse(JSON.stringify(d.rows || [])) }); if (u.length > 30) u.shift(); } const first = !d.versions.length; if (first && d.rows.length) snapshot('Before ' + label); d.rows = rows; snapshot(label); F.changed('Plan updated', label, { section: 'plan_struct' }); }
+  function saveRows(rows, label, noUndo) { const d = TD(); logDates(d.rows, rows, label); if (!noUndo) { const u = undoOf(); u.push({ label, rows: JSON.parse(JSON.stringify(d.rows || [])) }); if (u.length > 30) u.shift(); } const first = !d.versions.length; if (first && d.rows.length) snapshot('Before ' + label); d.rows = rows; d.editedAt = new Date().toISOString(); snapshot(label); F.changed('Plan updated', label, { section: 'plan_struct' }); }   // editedAt: a re-drafted kick-off keeps this plan (src/kickoff.js syncStruct)
 
   // re-planning (user, 25 Nov 2026, "like Smartsheet"): each date change is kept with who, when, from, to and a reason, in plan_changes (team only, so a
   // reason such as "Facilio delay" is not shown to the customer); the timeline asks once why after a change, and the log sits under the timeline

@@ -6,6 +6,7 @@ const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'BRD word', customer: 'Word Test Co' }) })).json()).project.id);
 await p.goto(BASE + `/?nointro#/p/${pid}/brd`); await p.reload(); await p.waitForSelector('.paper-scroll', { timeout: 30000 }); await p.waitForTimeout(800);
+await p.waitForSelector('#hpChip.on, #hpChip.off', { state: 'attached', timeout: 15000 }).catch(() => { }); await p.waitForTimeout(300);   // the Claude helper status arrives a moment after the page opens and redraws it (src/helper.js), which drops the caret: start typing after that
 check('toolbar is short: at most 6 visible buttons in the top row', (await p.locator('.brd-top button:visible, .brd-top summary:visible').count()) <= 6);
 // add a paragraph below the first heading, type, bold
 await p.locator('.paper h1[contenteditable]').first().click(); await p.click('.fmtbar [data-kind="p"]'); await p.waitForTimeout(300);

@@ -52,7 +52,7 @@ check('an unedited AI section is regenerated in place, no proposal', !g.sections
 
 // sources change → the sections are flagged; the quality checks list it and the [Missing] markers
 await p.evaluate(async pid => { await fetch(`/api/fn/api/projects/${pid}/items/decision/d9`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: { title: 'Permit to Work needs two approvals' } }) }); }, pid);
-await p.waitForTimeout(2000); await p.reload(); await p.waitForSelector('[data-act="ugOpen"]', { timeout: 20000 }); await p.click('[data-act="ugOpen"]'); await p.waitForSelector('.ug-top', { timeout: 20000 }); await p.waitForTimeout(800);
+await p.waitForTimeout(2000); await p.reload(); await p.waitForSelector('[data-act="ugOpen"]', { timeout: 20000 }); await p.click('[data-act="ugOpen"]'); await p.waitForSelector('[data-act="ugTab"][data-v="content"]', { timeout: 20000 }); await p.click('[data-act="ugTab"][data-v="content"]'); await p.waitForSelector('.ug-top', { timeout: 20000 }); await p.waitForTimeout(800);   // a guide opens on its Document tab since 24 Nov; the drafting view is the Content tab
 const flagged = await p.$$eval('.ug-sbar', e => e.filter(x => /Sources changed/.test(x.textContent)).length);
 check('after a reload the guide is back, and sections written before the new decision are flagged "Sources changed"', flagged === 3 && /Permit to Work guide/.test(await p.textContent('.page-header h1')), String(flagged));
 await p.click('[data-act="ugTab"][data-v="checks"]'); await p.waitForTimeout(400); const ckt = await p.textContent('.page-body');

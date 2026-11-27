@@ -32,6 +32,8 @@ await p.locator('svg.pl-dep .hit').first().focus(); const nk = await links(); aw
 check('keyboard: Tab to a line and press Delete removes the link', (await links()) === nk - 1, nk + ' -> ' + (await links()));
 await dragDot('pl_3', 'pl_10');
 check('a milestone can be linked too, from its own dot', (await dep('pl_10')).includes('pl_3'), (await dep('pl_10')).join());
+// the Project assistant panel (src/assistant.js) slides over the page for the daily project check (25 Nov 2026) and covers the bars; close it as a person would
+await p.evaluate(() => { const a = window.FWB.S.ui.asst; if (a && a.open) window.FWBViews.ACT.asstToggle(); }); await p.waitForTimeout(400);
 const before = await start('pl_9'); const bar = p.locator('.pl-bar[data-id="pl_8"]'); await bar.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' })); const c8 = await centre(bar);
 await p.mouse.move(c8.x, c8.y); await p.mouse.down(); await p.mouse.move(c8.x + 40, c8.y, { steps: 6 }); await p.mouse.move(c8.x + 110, c8.y, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(1000);
 const after = await start('pl_9'); check('moving a task later moves the tasks that wait for it', after > before, before + ' -> ' + after);

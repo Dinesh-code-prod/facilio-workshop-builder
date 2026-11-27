@@ -13,8 +13,9 @@ await p.goto(BASE + `/#/p/${pid}/delivery`); await p.reload(); await p.waitForSe
 await p.evaluate(() => { const S = window.FWB.S; S.ws.requirements.push({ id: 'DRAFT-9', title: 'Maybe auto-close', status: 'Draft', modules: [] }, { id: 'REQ-201', title: 'Permits need two approvals', status: 'Confirmed', modules: [] }); window.FWB.changed('UAT fixtures', '', { section: 'workshop' }); });
 await p.waitForTimeout(1800);
 await p.click('[data-act="dlTab"][data-v="uat"]'); await p.waitForTimeout(500);
-check('the UAT tab offers the testers\' guide', /UAT guide for testers/.test(await p.textContent('.page-body')) && !!(await p.$('[data-act="dlUatGuide"]')));
-await p.click('[data-act="dlUatGuide"]'); await p.waitForSelector('#ug_kind', { state: 'attached', timeout: 15000 });
+// the UAT tab no longer holds its own guide card: it points testers' instructions to Training, where the guide builder offers New UAT guide
+check('the UAT tab points to the testers\' guide in Training', /make a UAT guide in/.test(await p.textContent('.page-body')) && !!(await p.$('.page-body [data-act="nav"][data-view="guides"]')));
+await p.evaluate(() => window.FWBViews.go('guidebuilder')); await p.waitForSelector('[data-act="ugNewUat"]', { timeout: 15000 }); await p.click('[data-act="ugNewUat"]'); await p.waitForSelector('#ug_kind', { state: 'attached', timeout: 15000 });
 check('it opens the guided set-up as a UAT guide', await p.inputValue('#ug_kind') === 'uat' && await p.inputValue('#ug_t') === 'UAT guide' && /New UAT guide/.test(await p.textContent('#drawer')));
 const xs = await p.$$eval('input[name="ug_x"]', e => e.map(x => x.value)); check('UAT sections are offered (scenarios, defects, not in this UAT, sign-off)', ['u_scen', 'u_defects', 'u_out', 'u_signoff'].every(k => xs.includes(k)), xs.join());
 const on = await p.$$eval('input[name="ug_s"]:checked', e => e.map(x => x.value)); check('UAT sources are on by default: confirmed requirements, use cases, approved changes, UAT sessions', ['reqs', 'usecases', 'crs', 'uat'].every(k => on.includes(k)), on.join());
@@ -26,9 +27,10 @@ const g = await p.evaluate(() => JSON.parse(JSON.stringify(window.FWBViews.ugCtx
 check('the guide is a UAT guide and both sections were written', g.plan.kind === 'uat' && g.sections.every(s => /Local preview UAT text for/.test(s.blocks[0].text)));
 check('scenarios are written from the confirmed requirement, not the draft one', /REQ-201/.test(g.sections[0].blocks[0].text) && !/DRAFT-9/.test(g.sections[0].blocks[0].text), g.sections[0].blocks[0].text.slice(0, 200));
 check('the set-up line says UAT guide', /UAT guide/.test(await p.textContent('.ug-plan')));
-await p.waitForTimeout(1500); await p.evaluate(() => window.FWBViews.go('delivery')); await p.waitForTimeout(800); await p.click('[data-act="dlTab"][data-v="uat"]').catch(() => { }); await p.waitForTimeout(800);
-check('the UAT tab lists the guide', !!(await p.$('[data-act="dlUatGuideOpen"]')) && /UAT guide/.test(await p.textContent('.page-body')));
-await p.click('[data-act="dlUatGuideOpen"]'); await p.waitForSelector(".dp-word", { timeout: 15000 }); check('Open goes to the guide in the builder (as a document)', /UAT guide/.test(await p.textContent('.page-header h1')));
+await p.waitForTimeout(1500); const gid = await p.evaluate(() => { const id = window.FWB.S.ui.ugOpen; window.FWB.S.ui.ugOpen = null; window.FWBViews.go('guides'); return id; }); await p.waitForTimeout(1200);
+const openSel = `[data-act="trGuideOpen"][data-id="${gid}"]`;
+check('Training lists the guide', !!(await p.$(openSel)) && /UAT guide/.test(await p.textContent('.page-body')));
+await p.click(openSel); await p.waitForSelector(".dp-word", { timeout: 15000 }); check('Open goes to the guide in the builder (as a document)', /UAT guide/.test(await p.textContent('.page-header h1')));
 await p.click('[data-act="ugTab"][data-v="checks"]'); await p.waitForTimeout(300);
 const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), p.click('[data-act="ugDocx"]')]); check('Word export downloads', /\.docx$/.test(dl.suggestedFilename()), dl.suggestedFilename());
 await p.evaluate(() => { window.FWB.S.ui.ugOpen = null; window.FWBViews.go('guidebuilder'); }); await p.waitForTimeout(600);

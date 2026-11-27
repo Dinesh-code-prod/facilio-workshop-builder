@@ -13,7 +13,7 @@
   const save = async () => { try { await API.put('/api/me/layout', { layout: L.doc }); L.source = 'yours'; } catch (e) { toast(e.message, 5000, true); } V.setMode('admin'); };
 
   V.adminPost = () => {
-    if (!L.loaded) { if (!L.loading) { L.loading = true; API.get('/api/me/layout', { noAuthRedirect: true }).then(r => { L.doc = r.layout || {}; L.source = r.source || ''; L.role = r.role || ''; }).catch(() => { }).finally(() => { L.loaded = true; L.loading = false; V.setMode('admin'); }); } return; }
+    if (!L.loaded) { if (!L.loading) { L.loading = true; API.get('/api/me/layout', { noAuthRedirect: true }).then(r => { L.doc = r.layout || {}; L.source = r.source || ''; L.role = r.role || ''; }).catch(() => { }).finally(() => { L.loaded = true; L.loading = false; V.refreshMode('admin'); }); } return; }
     const grid = document.querySelector('.adx > .adx-g'); if (!grid) return; const c = cfg(); const cells = [...grid.children].filter(x => x.classList.contains('adx-c'));
     const keys = cells.map(key); const idx = k => { const i = c.order.indexOf(k); return i < 0 ? 1e6 + keys.indexOf(k) : i; };
     cells.map((el, i) => ({ el, k: keys[i] })).sort((a, b) => idx(a.k) - idx(b.k)).forEach(({ el, k }, n, arr) => {

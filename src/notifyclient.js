@@ -90,10 +90,10 @@
       <table class="tbl"><thead><tr><th>When</th><th style="text-align:center">In the bell</th><th style="text-align:center">Pop-up</th><th style="text-align:center">Teams</th></tr></thead><tbody>${Object.keys(ev).map(row).join('')}</tbody></table>
       <h4 style="margin:14px 0 6px">Quiet hours</h4><p class="xs muted" style="margin:0 0 6px">No pop-ups and no Teams messages between these times (your local time). The bell still fills.</p><div class="row" style="gap:8px;align-items:center"><input type="time" id="np_qf" value="${esc(q.from)}" aria-label="Quiet from"> to <input type="time" id="np_qt" value="${esc(q.to)}" aria-label="Quiet until"></div>
       <h4 style="margin:14px 0 6px">Browser pop-ups</h4><p class="small" style="margin:0 0 6px" id="np_perm">${pm === 'granted' ? 'Allowed in this browser.' : pm === 'denied' ? 'Blocked in this browser. Change it in the address bar settings for this site.' : pm === 'unsupported' ? 'This browser does not support pop-ups.' : 'Not allowed yet.'}</p>${pm === 'default' ? '<button type="button" class="btn sm" data-act="ntAllow">Allow pop-ups in this browser</button>' : ''}`,
-      '<span class="spacer"></span><button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="ntSave">Save</button>', { wide: true });
+      '<span class="spacer"></span><button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="ntPrefSave">Save</button>', { wide: true });
   };
   ACT.ntAllow = async () => { try { const r = await root.Notification.requestPermission(); const el = document.getElementById('np_perm'); if (el) el.textContent = r === 'granted' ? 'Allowed in this browser.' : 'Not allowed (' + r + ').'; } catch (e) { } };
-  ACT.ntSave = a => V.busy(a, async () => {
+  ACT.ntPrefSave = a => V.busy(a, async () => {
     const types = {}; Object.keys(st.events || {}).forEach(k => { const g = ch => { const e = document.getElementById('np_' + k + '_' + ch); return !!(e && e.checked); }; types[k] = { inapp: g('inapp'), browser: g('browser'), teams: g('teams') }; });
     const f = (document.getElementById('np_qf') || {}).value || '', t = (document.getElementById('np_qt') || {}).value || '';
     try { const r = await API.put('/api/notifications/prefs', { types, quiet: f && t ? { from: f, to: t } : null, tz: new Date().getTimezoneOffset() }); st.prefs = r.prefs; V.closeDrawer(); if (V.toast) V.toast('Notification settings saved', 3000); } catch (e) { if (V.toast) V.toast(e.message || 'Could not save', 5000, true); }

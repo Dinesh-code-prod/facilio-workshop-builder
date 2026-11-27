@@ -21,5 +21,6 @@ const st = (await p.textContent('#hoConnSt').catch(() => '')) || '';
 check('the Connect tab says whether the connector has been seen', /Not seen yet|Your Claude used the connector/.test(st), st.trim().slice(0, 80));
 await p.goto(BASE + `/?nointro#/p/${pid}/settings`); await p.reload(); await p.waitForSelector('.tab[data-v="audit"]', { timeout: 30000 });
 check('Project Settings no longer carries a Claude tab', (await p.locator('.tab[data-v="claude"], .tab[data-v="skills"]').count()) === 0);
-check('the menu has Claude setup in the Help group', (await p.locator('.sb-item', { hasText: 'Claude setup' }).count()) === 1);
+// staff default to the Compact menu (no .sb-item side entries, 24 Nov 2026); Claude setup sits in the "Claude & tools" group (src/shell.js navFor)
+check('the menu has Claude setup once, in the Claude & tools group', await p.evaluate(() => { const g = window.FWBViews.navFor().filter(g => g.items.some(i => i[0] === 'claudesetup')); return g.length === 1 && g[0].g === 'Claude & tools'; }));
 check('no page errors', !errs.length, errs.slice(0, 2).join(' | ')); console.log(`${res.filter(Boolean).length}/${res.length} checks passed`); await b.close(); process.exit(res.every(Boolean) ? 0 : 1);

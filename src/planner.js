@@ -177,7 +177,7 @@
   };
   ACT.newSession = () => { const d = P(); const last = d.sessions.slice().sort((a, b) => (b.no || 0) - (a.no || 0))[0]; sessionDrawer({ id: '', no: (last ? last.no : 0) + 1, title: '', date: '', start: last ? last.start : '11:00', end: '', minutes: d.settings.defaultMinutes, modules: [], topics: '', participants: '', prep: '', status: 'planned', notes: '', mode: d.settings.mode }); };
   ACT.editSession = a => sessionDrawer(P().sessions.find(s => s.id === a.getAttribute('data-id')));
-  ACT.dupSession = a => { const d = P(); const s = F.clone(d.sessions.find(x => x.id === a.getAttribute('data-id'))); s.id = F.uid('ses'); s.no = Math.max(...d.sessions.map(x => x.no || 0)) + 1; s.title += ' (copy)'; s.status = 'planned'; d.sessions.push(s); F.changed('Session duplicated', s.title, { section: 'planner' }); };
+  ACT.dupSession = a => { const d = P(); const s = F.clone(d.sessions.find(x => x.id === a.getAttribute('data-id'))); s.id = F.uid('ses'); s.no = Math.max(...d.sessions.map(x => x.no || 0)) + 1; s.title += ' (copy)'; s.status = 'planned'; d.sessions.push(s); d.sessionsEditedAt = new Date().toISOString(); F.changed('Session duplicated', s.title, { section: 'planner' }); };
   function sessionDrawer(s) {
     const ro = S.readonly; const dis = ro ? 'disabled' : ''; const mods = F.allModules().filter(m => m.inScope || (s.modules || []).includes(m.name)).sort((a, b) => a.label.localeCompare(b.label));
     const other = new Set(P().sessions.filter(x => x.id !== s.id).flatMap(x => x.modules || []));
@@ -200,11 +200,11 @@
     const data = { no: Number(v('ss_no')) || 1, status: v('ss_status'), title, date: v('ss_date'), mode: v('ss_mode'), start: v('ss_start'), end: v('ss_end'), minutes: Number(v('ss_min')) || P().settings.defaultMinutes, modules: Array.from(document.querySelectorAll('#ss_mods input:checked')).map(i => i.value), topics: v('ss_topics').trim(), participants: v('ss_part').trim(), prep: v('ss_prep').trim(), notes: v('ss_notes').trim() }; if (V.sessAudRead) Object.assign(data, V.sessAudRead());
     if (data.start && data.end && mins(data) <= 0) { toast('End time must be after the start time'); return; }
     const d = P(); const id = a.getAttribute('data-id'); if (d.sessions.some(x => x.no === data.no && x.id !== id)) toast('Note: another session already has number ' + data.no, 4000);
-    if (id) Object.assign(d.sessions.find(x => x.id === id), data); else d.sessions.push(Object.assign({ id: F.uid('ses') }, data));
+    if (id) Object.assign(d.sessions.find(x => x.id === id), data); else d.sessions.push(Object.assign({ id: F.uid('ses') }, data)); d.sessionsEditedAt = new Date().toISOString();   // a re-drafted kick-off keeps these sessions (src/kickoff.js syncSessions)
     data.modules.forEach(m => { const r = F.doc('reviews'); r.modules[m] = r.modules[m] || {}; if (!r.modules[m].overall || r.modules[m].overall.status === 'not_started' || !r.modules[m].overall.status) r.modules[m].overall = Object.assign(r.modules[m].overall || {}, { status: 'scheduled', reviewer: '', date: data.date }); });
     F.markDirty('reviews'); closeDrawer(); F.changed(id ? 'Session updated' : 'Session added', 'Session ' + data.no + ' — ' + title, { section: 'planner' });
   };
-  ACT.delSession = async a => { if (!(await confirmDialog('Delete session', 'Delete this session? Modules assigned only to it become unassigned.', 'Delete', true))) return; const d = P(); const s = d.sessions.find(x => x.id === a.getAttribute('data-id')); d.sessions = d.sessions.filter(x => x !== s); closeDrawer(); F.changed('Session deleted', s.title, { section: 'planner' }); };
+  ACT.delSession = async a => { if (!(await confirmDialog('Delete session', 'Delete this session? Modules assigned only to it become unassigned.', 'Delete', true))) return; const d = P(); const s = d.sessions.find(x => x.id === a.getAttribute('data-id')); d.sessions = d.sessions.filter(x => x !== s); d.sessionsEditedAt = new Date().toISOString(); closeDrawer(); F.changed('Session deleted', s.title, { section: 'planner' }); };
 
   // ---------- distribution board ----------
   PT.distribution = () => {

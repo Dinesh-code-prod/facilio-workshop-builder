@@ -71,7 +71,7 @@
   const counts = () => { const base = inScope(); const o = {}; VIEWS.forEach(([k]) => { o[k] = k === 'mine' ? base.filter(r => (r.d.assignee && String(r.d.assignee.email).toLowerCase()) === me()).length : base.filter(VIEW_TEST[k]).length; }); return o; };
 
   // ---------- list ----------
-  function viewsHtml() { const c = counts(); return VIEWS.map(([k, l]) => `<button class="tk-vt${T.view === k ? ' on' : ''}" data-act="tkView" data-v="${k}" aria-pressed="${T.view === k}">${esc(l)}<span>${c[k]}</span></button>`).join(''); }
+  function viewsHtml() { const c = counts(); return VIEWS.map(([k, l]) => `<button class="tk-vt${T.view === k ? ' on' : ''}" data-act="tktView" data-v="${k}" aria-pressed="${T.view === k}">${esc(l)}<span>${c[k]}</span></button>`).join(''); }
   function rowHtml(r) {
     const d = r.d, on = key(r) === T.sel; const who = (d.requester && d.requester.name) || d.org || '—';
     return `<li><button class="tk-row${on ? ' on' : ''}" data-act="tkSelect" data-k="${esc(key(r))}" role="option" aria-selected="${on}"><span class="tk-r1"><b class="tk-id">${esc(tid(r))}</b><span class="tk-dot s-${esc(d.status.replace(/\s+/g, ''))}" title="${esc(d.status)}"></span><span class="tk-st">${esc(d.status)}</span><span class="tk-ago">${esc(ago(last(r)))}</span></span>
@@ -219,7 +219,7 @@
   const run = (el, fn) => V.busy(el, fn);
 
   // ---------- actions ----------
-  ACT.tkView = a => { T.view = a.getAttribute('data-v'); const rows = visible(); if (T.sel && !rows.some(r => key(r) === T.sel)) T.sel = null; V.render(); };
+  ACT.tktView = a => { T.view = a.getAttribute('data-v'); const rows = visible(); if (T.sel && !rows.some(r => key(r) === T.sel)) T.sel = null; V.render(); };
   ACT.tkSelect = a => { T.sel = a.getAttribute('data-k'); T.pane = 'conv'; T.draft = ''; T.files = []; T.mode = 'reply'; V.render(); };
   ACT.tkBack = () => { T.pane = 'list'; V.render(); };
   ACT.tkReload = () => { T.rows = T.rows || []; load(true); };

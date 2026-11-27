@@ -15,9 +15,10 @@ let rows = await p.$$eval('.ib-row', els => els.map(e => e.textContent.replace(/
 check('opening the Inbox checks the mailbox and files the project emails', rows.length === 3, rows.length + ' emails');
 check('new emails show as unread', (await p.$$('.ib-row.unread')).length === 3);
 const teams = await (await fetch(BASE + '/__teams')).json();
-const pn = teams.filter(t => /Acme Facilities rollout/.test(t.title)), un = teams.filter(t => /waiting to be assigned/.test(t.title));
+const pn = teams.filter(t => /Acme Facilities rollout/.test(t.title)), un = teams.filter(t => /waiting to be assigned/i.test(t.title));
 check('a Teams notice for each project email, to the configured channel', pn.length === 3 && pn.every(t => t.channel === 'delivery-mail'), pn.length + ' notices');
-check('notices say they are automated and carry sender, subject, time, project', pn.every(t => /Automated Delivery Studio notification/.test(t.text) && t.facts.map(f => f.title).join() === 'From,Subject,Received,Project'));
+// one layout for every Teams message (user, 23 Nov 2026, work/server/_msgfmt.mjs): heading with the subject, a From and received line, facts only Project and Why you got this
+check('notices carry sender, subject, time, project and why', pn.every(t => /New customer email: \S/.test(t.text) && /From .+ · received \d{4}-\d{2}-\d{2}/.test(t.text) && t.facts.map(f => f.title).join() === 'Project,Why you got this'));
 check('the unmatched vendor email is parked for review and noticed', un.length === 1);
 // search and filter
 await p.fill('#ibQ', 'asset'); await p.waitForTimeout(200); check('search by text', (await p.$$('.ib-row')).length === 1); await p.fill('#ibQ', ''); await p.waitForTimeout(200);
@@ -38,7 +39,7 @@ await p.click('.ib-row:has-text("Asset register")'); await p.waitForSelector('.i
 check('check original: deleted or moved is shown, the stored copy stays', (await p.textContent('.ib-meta')).includes('Not in the mailbox'));
 check('emails became tickets (automatic tickets on)', (await p.$$eval('.ib-meta a.tag', e => e.length)) === 1);
 // the Teams deep link opens that email
-const link = pn.find(t => /Asset register/.test(t.facts[1].value)).actions[0].url; const path = link.replace(/^https:\/\/[^/]+/, '');
+const link = pn.find(t => /Asset register/.test(t.text)).actions[0].url; const path = link.replace(/^https:\/\/[^/]+/, '');
 const p2 = await ctx.newPage(); await p2.goto(BASE + path); await p2.reload(); await p2.waitForSelector('.ib-head h2', { timeout: 15000 }).catch(() => { });
 check('the Teams link opens that email in the project Inbox', ((await p2.textContent('.ib-head h2').catch(() => '')) || '').includes('Asset register'), path.slice(0, 60)); await p2.close();
 // someone outside the project

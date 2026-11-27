@@ -208,6 +208,7 @@
   }
   V.go = go; V.openDrawer = (...a) => drawer(...a);
   V.setMode = m => { mode = m; render(); };
+  V.refreshMode = m => { if (mode === m) render(); };   // for a load that finishes later: redraw only if the person is still there (QA 27 Nov 2026: leaving Admin during its first load pulled them back)
 
   // ---------- render ----------
   let mode = 'boot'; // boot | auth | projects | workspace

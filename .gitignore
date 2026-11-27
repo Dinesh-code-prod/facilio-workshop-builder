@@ -16,3 +16,5 @@ tests/ui/.devdata*.json
 .claude/worktrees/
 .claude/settings.local.json
 graphify-out/
+tests/ui/out-nav/
+tests/ui/out-exports-all/

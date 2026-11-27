@@ -12,7 +12,8 @@ const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; c
 await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Lifecycle check', customer: 'Acme' }) })).json()).project.id);
 await p.goto(BASE + `/#/p/${pid}/brd`); await p.reload(); await p.waitForSelector('.sidebar'); await p.waitForTimeout(1500);
-const MOD = await p.evaluate(() => { const m = window.FWB.allModules().filter(x => x.inScope)[0]; return { name: m.name, label: m.label }; });
+// a new project has nothing in scope until the MSA or a person puts it there (src/core.js: scope is never auto-added), so the fixture puts Work Order in scope
+const MOD = await p.evaluate(() => { const F = window.FWB; const m = F.allModules().filter(x => x.inScope)[0] || F.allModules().find(x => /^work order$/i.test(x.label)); F.S.ws.modules[m.name] = Object.assign(F.S.ws.modules[m.name] || {}, { inScope: true }); return { name: m.name, label: m.label }; });
 await p.evaluate(M => { const S = window.FWB.S; S.ws.requirements.push(
   { id: 'REQ-101', title: 'Two approval levels for every permit', objective: 'Supervisor then HSE manager', status: 'Confirmed', modules: [M.name], acceptance: 'Both approvals recorded' },
   { id: 'REQ-102', title: 'Auto-close after thirty days', objective: 'Suggested, not agreed', status: 'Draft', modules: [M.name] },

@@ -11,7 +11,7 @@ await p.goto(BASE + `/?nointro#/p/${pid}/solution`); await p.reload(); await p.w
 const menu = () => p.evaluate(() => window.FWBViews.navFor().flatMap(g => g.items.map(i => i[0])));
 const go = v => p.evaluate(x => { location.hash = '#/p/' + location.hash.split('/')[2] + '/' + x; }, v);
 check('the switch is off by default', await p.evaluate(() => window.FWBViews.FEATURES.orgPackage === false));
-const ids = await menu(); check('the menu has no configuration or org package entry', !ids.includes('cfginputs') && !ids.includes('orgpkg') && !ids.includes('pkgan') && ids.includes('solution') && ids.includes('brd'), ids.filter(x => /cfg|org|pkg/.test(x)).join(','));
+const ids = await menu(); check('the menu has no configuration or org package entry', !ids.includes('cfginputs') && !ids.includes('orgpkg') && !ids.includes('pkgan') && ids.includes('solmap') && ids.includes('brd'), ids.filter(x => /cfg|org|pkg/.test(x)).join(','));
 check('no menu text mentions the org package', !/org package/i.test(await p.evaluate(() => document.querySelector('.sidebar').innerText)));
 for (const v of ['orgpkg', 'cfginputs', 'pkgan']) { await go(v); await p.waitForTimeout(900); const h1 = await p.evaluate(() => (document.querySelector('.page-header h1') || {}).textContent || ''); check('a direct link to ' + v + ' does not open the hidden page', !/Org Package Export|Configuration Hub|Package analysis/i.test(h1), h1); }
 await go('notifications'); await p.waitForSelector('.page-header', { timeout: 10000 }); await p.waitForTimeout(600);
@@ -27,7 +27,8 @@ check('the User Guide Builder has no Update from configuration tab', !/Update fr
 check('no page errors while hidden', errs.length === 0, errs.slice(0, 2).join(' | '));
 // switched on: the pages are back (for the person who unhides them)
 await p.evaluate(() => { window.FWBViews.FEATURES.orgPackage = true; });
-const on = await menu(); check('with the switch on, the configuration and org package page is back in the menu', on.includes('cfginputs'));
+// the Configuration Hub has no menu entry of its own any more (the Solution map, solmap, is the design entry); switched on, its direct link opens it again
+await go('cfginputs'); await p.waitForTimeout(1500); check('with the switch on, the configuration page opens again from its link', /Configuration Hub/.test(await p.evaluate(() => (document.querySelector('.page-header h1') || {}).textContent || '')));
 await go('orgpkg'); await p.waitForTimeout(1500);
 check('with the switch on, the org package export opens', /Org Package Export|Configuration/i.test(await p.evaluate(() => (document.querySelector('.page-header h1') || {}).textContent || '')));
 await go('handover'); await p.waitForTimeout(1500);

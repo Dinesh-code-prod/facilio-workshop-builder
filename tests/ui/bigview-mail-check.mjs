@@ -26,9 +26,10 @@ check('it widens the task to nearly the whole window, and a second press goes ba
 await p.click('#drawer [data-act="drawerFull"]'); await p.waitForTimeout(400);
 check('Smaller view restores the width', await p.evaluate(w => Math.abs(document.querySelector('#drawer .drawer').getBoundingClientRect().width - w) < 5, w0));
 await p.evaluate(() => window.FWBViews.ACT.closeDrawer());
-// the Mail tab with two sample messages
+// the Mail page with two sample messages (Mail left the Tasks page for its own page, mailtab: src/tasks.js ACT.tkTab)
+await p.evaluate(() => window.FWBViews.go('mailtab')); await p.waitForTimeout(800);
 await p.evaluate(() => {
-  const F = window.FWB, V = window.FWBViews; F.S.ui.tkTab = 'mail';
+  const F = window.FWB, V = window.FWBViews;
   const mk = (id, status, extra) => Object.assign({ id, status, scenario: 'to', title: 'Update the SLA rule', route: { label: 'Solution' }, mail: { subject: 'SLA alert wording', from: { name: 'Priya Nair', email: 'priya@acme.test' }, to: [F.S.user.email, 'ravi@acme.test'], cc: ['sam@acme.test'], receivedAt: '2026-11-08T10:00:00Z', body: 'Please send the alert by email too. Can you confirm the weekly report time? Also what about Teams?', attachments: [{ name: 'sla-v2.pdf', type: 'application/pdf', size: 2048 }] } }, extra || {});
   F.S.ui.mlBox = { pid: F.S.project.id, list: [mk('m1', 'pending'), mk('m2', 'accepted', { resolvedAt: '2026-11-09', resolvedWhy: 'the SLA rule is updated' })], at: Date.now() + 1e9 };
   V.render();

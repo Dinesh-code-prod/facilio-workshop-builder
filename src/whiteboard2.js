@@ -83,8 +83,8 @@
     const hid = W.hover || (W.sel.size === 1 ? [...W.sel][0] : null); if (!hid) return '';
     const n = node(hid);
     if (n && !n.hidden && !n.lock && !NO_HANDLE.includes(n.t)) {
-      const o = 22 * k, cx = n.x + n.w / 2, cy = n.y + n.h / 2, pts = { e: [n.x + n.w + o, cy], s: [cx, n.y + n.h + o], w: [n.x - o, cy], n: [cx, n.y - o] };
-      s += SIDES.map(([d, r]) => `<g class="wb-ah" data-ah="${esc(n.id)}" data-side="${d}" transform="translate(${pts[d][0].toFixed(1)} ${pts[d][1].toFixed(1)}) scale(${k.toFixed(4)})" role="button" aria-label="Connect from here"><circle r="11" fill="#fff" stroke="#1570EF" stroke-width="1.5"/><g transform="rotate(${r})"><path d="M-4 0H4M1 -3.2L4.2 0L1 3.2" fill="none" stroke="#1570EF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><title>Click, then click the box to connect to. Or drag to a box.</title></g>`).join('');
+      const o = 22 * k, cx = n.x + n.w / 2, cy = n.y + n.h / 2, pts = { e: [n.x + n.w + o, cy], s: [cx, n.y + n.h + o], w: [n.x - o, cy], n: [cx, n.y - o] };   // a selected shape has no top arrow: its rotate handle sits there (QA 27 Nov 2026: the arrow covered it)
+      s += SIDES.filter(([d]) => !(d === 'n' && W.sel.has(n.id))).map(([d, r]) => `<g class="wb-ah" data-ah="${esc(n.id)}" data-side="${d}" transform="translate(${pts[d][0].toFixed(1)} ${pts[d][1].toFixed(1)}) scale(${k.toFixed(4)})" role="button" aria-label="Connect from here"><circle r="11" fill="#fff" stroke="#1570EF" stroke-width="1.5"/><g transform="rotate(${r})"><path d="M-4 0H4M1 -3.2L4.2 0L1 3.2" fill="none" stroke="#1570EF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g><title>Click, then click the box to connect to. Or drag to a box.</title></g>`).join('');
     }
     const e = W.B.edges.find(q => q.id === hid);
     if (e) { const p = edgePts(e); if (p && !p.self) { const lo = e.lo || { x: 0, y: 0 }; const mx = p.lx - lo.x, my = p.ly - lo.y;

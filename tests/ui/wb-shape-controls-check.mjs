@@ -2,10 +2,10 @@
 // Usage: PW_CHANNEL=msedge node tests/ui/wb-shape-controls-check.mjs [baseUrl]
 import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'http://localhost:4173'; const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
-const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await (await b.newContext({ viewport: { width: 1500, height: 950 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await (await b.newContext({ viewport: { width: 1500, height: 1200 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]', { state: 'attached' });
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Shape controls', customer: 'Acme' }) })).json()).project.id);
-await p.goto(`${BASE}/?nointro#/p/${pid}/whiteboard`); await p.reload(); await p.waitForSelector('[data-act="wbNew"]', { timeout: 30000 }); await p.click('[data-act="wbNew"] >> nth=0'); await p.fill('#wbName', 'Shapes'); await p.click('[data-act="wbNewGo"]'); await p.waitForSelector('.wb-rail');
+await p.goto(`${BASE}/?nointro#/p/${pid}/whiteboard`); await p.reload(); await p.waitForSelector('[data-act="wbNew"]', { timeout: 30000 }); await p.click('[data-act="wbNew"] >> nth=0'); await p.fill('#wbName', 'Shapes'); await p.click('[data-act="wbNewGo"]'); await p.waitForSelector('.wb-rail'); await p.waitForResponse(/\/mailtasks\?/, { timeout: 8000 }).catch(() => { }); await p.waitForTimeout(600);   // the page is drawn again about 1 s (Claude helper banner, which moves the board down) and 3 s (open mail tasks) after the board opens: start after that
 const r = await p.locator('#wbHost').boundingBox();
 const N = () => p.evaluate(() => { const n = window.FWBViews.whiteboardState.B.nodes[0]; return { x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), h: Math.round(n.h), rot: n.rot, op: n.op, bc: n.bc, bw: n.bw, bd: n.bd }; });
 const ctr = () => p.evaluate(() => { const w = window.FWBViews.whiteboardState; const x = w.B.nodes[0], v = w.B.view; return [v.x + (x.x + x.w / 2) * v.z, v.y + (x.y + x.h / 2) * v.z]; });

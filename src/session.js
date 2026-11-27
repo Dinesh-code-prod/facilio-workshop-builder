@@ -15,7 +15,7 @@
   function fields() {
     const out = []; const seen = new Set();
     d.querySelectorAll('#drawer input, #drawer textarea, .dialog input, .dialog textarea, main textarea, main [contenteditable="true"], #asst textarea').forEach((el, i) => {
-      if (out.length >= 40) return; const type = (el.getAttribute('type') || 'text').toLowerCase(); if (el.tagName === 'INPUT' && !/^(text|email|url|tel|search|number|date)$/.test(type)) return;
+      if (out.length >= 40 || el.closest('.paper') || el.hasAttribute('data-ugm')) return; const type = (el.getAttribute('type') || 'text').toLowerCase();   // BRD and guide paper save themselves (their unsaved sections come back through docs()); before 27 Nov 2026 a reload offered their saved text as "not saved" if (el.tagName === 'INPUT' && !/^(text|email|url|tel|search|number|date)$/.test(type)) return;
       const v = String(el.isContentEditable ? el.innerText : el.value || '').trim(); if (v.length < 3 || v.length > 20000) return;
       const lab = (el.id && d.querySelector('label[for="' + el.id + '"]')) || el.closest('label') || null; const label = (lab ? lab.textContent : el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.id || 'Text').trim().slice(0, 60);
       const key = el.id ? '#' + (root.CSS && root.CSS.escape ? root.CSS.escape(el.id) : el.id) : el.getAttribute('data-txt') ? '[data-txt="' + el.getAttribute('data-txt') + '"]' : '';   // how to find this field again; none: only the Copy list can give it back
@@ -74,7 +74,8 @@
     ls.del(key); if (!snap || Date.now() - snap.at > KEEP_MS || (snap.user && S.user && snap.user !== S.user.email)) return;
     let restored = 0; const lost = {};
     Object.keys(snap.docs || {}).forEach(k => { const x = S.docs[k]; const s = snap.docs[k]; if (!x || !s) return;
-      if (x.version === s.base && !S.readonly) { if (k === 'workshop') { Object.keys(S.ws).forEach(p => { delete S.ws[p]; }); Object.assign(S.ws, s.data); } else x.data = s.data; F.markDirty(k); restored++; } else lost[k] = s.data; });
+      if (x.version === s.base && !S.readonly) { if (k === 'workshop') { Object.keys(S.ws).forEach(p => { delete S.ws[p]; }); Object.assign(S.ws, s.data); } else x.data = s.data; F.markDirty(k); restored++; }
+      else if (JSON.stringify(k === 'workshop' ? S.ws : x.data) !== JSON.stringify(s.data)) lost[k] = s.data; });   // the same as the server: this tab's own save landed after the snapshot, nothing was lost (QA 27 Nov 2026: a reload claimed someone else had changed it)
     if (restored) setTimeout(() => V.toast('Restored ' + restored + ' section' + (restored > 1 ? 's' : '') + ' you had changed but not saved before you were signed out. They are being saved now.', 9000), 600);
     if (Object.keys(lost).length) setTimeout(async () => { if (await V.confirmDialog('Unsaved changes could not be restored', 'Someone else changed the same part of the project after you were signed out, so your unsaved version was not put back over theirs. You can download your copy and compare.', 'Download my copy')) V.download('my-unsaved-changes.json', JSON.stringify(lost, null, 2), 'application/json'); }, 900);
     // a field with no id cannot be found again: it stays in the Copy list

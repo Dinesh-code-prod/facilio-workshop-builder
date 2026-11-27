@@ -1,0 +1,412 @@
+{
+ "ai-parts-check": {
+  "code": 1,
+  "secs": 3,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\ai-parts-check.mjs:7:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "audit": {
+  "code": null,
+  "secs": 300,
+  "tail": "laptop  p/whatsnew                                   41\nlaptop  p/feedback                                   41\nlaptop  p/privacy                                    42\nlaptop  p/claudesetup                                60\nlaptop  p/claudesetup~1. Connect Claude              43\nlaptop  p/claudesetup~2. Waiting jobs                45\nlaptop  p/claudesetup~3. Facilio skills              48\nlaptop  p/claudesetup~4. How it works                39\nlaptop  p/claudesetup~Answers waiting                33\nlaptop  p/claudesetup~Claude use                     35\nlaptop  p/webframe                                   33\nlaptop  p/webframe~Meteor                            37\n\n[QA RUNNER] time limit reached"
+ },
+ "bell-project-check": {
+  "code": 1,
+  "secs": 21,
+  "tail": "FAIL this project's notice pops up  (You have 2 new notificationsView×)\nok   another project's notice does not pop up here  (You have 2 new notificationsView×)\nok   another project's notice is still in the bell list\nok   no page errors\n3/4 bell checks passed"
+ },
+ "bigview-mail-check": {
+  "code": 1,
+  "secs": 11,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 8000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.ol-wrap') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\bigview-mail-check.mjs:36:9 {\r\n  log: [ \"  - waiting for locator('.ol-wrap') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "brd-figsize-check": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\brd-figsize-check.mjs:7:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "brd-import-pictures-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "ok   the heading and the text are imported  ([\"h\",\"figure\",\"p\",\"p\"])\nok   the PNG picture becomes a figure block holding the picture  (<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"200\" height=\"120\" viewBox=\"0 0)\nok   its alt text is the caption  (Work order flow QZFLOW)\nok   the EMF picture becomes a note, not a broken picture  ([\"The supervisor closes the job QZTEXT.\",\"[A picture from the imported BRD could not be shown here (EMF). Open the origina\"])\nok   the picture is drawn on the BRD page  (width 642)\nok   the picture survives the Word/PDF export drawing step (blue pixels found)  (blue pixels 7021)\nok   no page errors\n7/7 BRD picture checks passed"
+ },
+ "brd-sessions-check": {
+  "code": 1,
+  "secs": 44,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"brdDraftAccept\"]')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\brd-sessions-check.mjs:38:11 {\r\n  log: [ `  - waiting for locator('[data-act=\"brdDraftAccept\"]')` ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "brd-word-check": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/?nointro\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/?nointro\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\brd-word-check.mjs:6:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/?nointro\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "button-colour-audit": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4196/?nointro\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4196/?nointro\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\button-colour-audit.mjs:9:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4196/?nointro\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "cfg-diagram-check": {
+  "code": 1,
+  "secs": 25,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 20000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.ho-cfg') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\cfg-diagram-check.mjs:62:54 {\r\n  log: [ \"  - waiting for locator('.ho-cfg') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "chat-understand-check": {
+  "code": 1,
+  "secs": 6,
+  "tail": "FAIL \"pending tasks\" lists the open tasks, not the finished one  (15 open tasks:)\nok   \"tasks on high priority\" is a different answer: only the high-priority open task  (I read this as: open tasks with high priority. | 4 open tasks with high priority: | - T-1 Confirm approval cover (dinesh.r · due 19 Nov 2026 · High · To Do))\nok   a follow-up (\"which of those are overdue\") keeps high priority and adds overdue  (I read this as: open tasks with high priority that are overdue.)\nok   low priority reads its own level\nok   a count of finished tasks  (3 finished tasks.)\nok   a word in the title filters the list\nok   a request to write something is left for the AI (no canned list)\nok   a \"why\" question is left for the AI\nok   requirements (kept in the project document) are answered with the filter read  (I read this as: confirmed requirements. | 3 confirmed requirements:)\nok   open questions are answered too  (I read this as: open questions. | 3 open questions:)\nok   the AI gets the same reading as a hint  (open tasks with high priority)\nok   no page errors\n11/12 checks passed"
+ },
+ "claude-handoff-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   one Claude button: the box shows Draw it here and Let Claude draw it; Ask my own Claude and Add from Claude are hidden  (Cancel | Draw it here | Let Claude draw it)\nok   the Open in Claude panel shows the three open buttons and the reply box\nok   by default (connector not turned off) Open Claude Web sends the short prompt that tells Claude to use the connector and fetch everything itself  (741)\nok   Open Claude Web opens claude.ai and, as the prompt is too long for a link, copies it and says so\nok   Open Claude Desktop opens a claude:// link  (https://claude.ai/new | NAV claude://claude.ai/new)\nok   Copy Prompt and Open Claude puts the whole prompt on the clipboard and opens claude.ai  (10599 chars)\nok   with the connector added, Open Claude Web puts a short connector prompt in the link  (https://claude.ai/new?q=Delivery Studio hand-off: Process from a description\nProject: Handoff · opened from: Process Whi)\nok   Claude's reply (with prose and a code fence around it) comes back as a checked preview\nok   no page errors\n9/9 checks passed"
+ },
+ "claude-settings-check": {
+  "code": 1,
+  "secs": 35,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nlocator.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"hoCopyVal\"]').nth(1)\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\claude-settings-check.mjs:12:50 {\r\n  log: [ `  - waiting for locator('[data-act=\"hoCopyVal\"]').nth(1)` ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "claude-watch-check": {
+  "code": 1,
+  "secs": 1,
+  "tail": "\r\nError: listen EADDRINUSE: address already in use 127.0.0.1:47615\r\n    at Server.setupListenHandle [as _listen2] (node:net:2324:16)\r\n    at listenInCluster (node:net:2433:12)\r\n    at node:net:2662:7\r\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {\r\n  code: 'EADDRINUSE',\r\n  errno: -4091,\r\n  syscall: 'listen',\r\n  address: '127.0.0.1',\r\n  port: 47615\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "client-mockup-check": {
+  "code": 0,
+  "secs": 2,
+  "tail": "MENU: Portfolio | Site | Assets | Asset | Operations | Work Order\n1 opens on the first module: Site + New Name Region Site #1001 Region sample 1 Site #1002 Region sample 2 Site #1003 Region sample 3\n2 list: Work Order + New 1 agreed requirement for this module. Name Status Priority Cost Notes Work Order #1001 New Low 100 Notes sample 1 Work Order #1002 Approved High 200 Notes sample 2 Work Order #1003 New Low 300 Notes sample 3\n3 record: ‹ Work Order Work Order #1001 New Approve New Approved Done Details Process Apps History Priority Low Cost 100 Notes Notes sample 1 Agreed requirements WO-1 Weekly report\n4 after Approve, ribbon: New Approved Done | title: Work Order #1001 Approved\n5 toast: Create asset: a record was created in Asset\n6 connected app: Tool kit Pick tools It shows: tool list A connected app opens from the button of Work Order. Close\n7 asset list now holds the created record: Asset #1001 Asset #1002 Asset #1003 Asset #1004 (from Work Order #1001)\n8 rows after New and Save: 4\nerrors: none"
+ },
+ "clutter-audit": {
+  "code": 1,
+  "secs": 1,
+  "tail": "\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4311/?nointro\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4311/?nointro\", waiting until \"load\"\u001b[22m\r\n\r\n    at enter (D:\\facilio\\facilio-workshop-builder\\tests\\ui\\clutter-audit.mjs:54:37)\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\clutter-audit.mjs:55:7 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4311/?nointro\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "command-check": {
+  "code": 1,
+  "secs": 2,
+  "tail": "file:///D:/facilio/facilio-workshop-builder/tests/ui/command-check.mjs:26\r\ncheck('the server works out health from the records', P(pb).health === 'blocked' && P(pq).health === 'insufficient', P(pb).health + ' / ' + P(pq).health);\r\n                                                           ^\r\n\r\nTypeError: Cannot read properties of undefined (reading 'health')\r\n    at file:///D:/facilio/facilio-workshop-builder/tests/ui/command-check.mjs:26:60\r\n    at runNextTicks (node:internal/process/task_queues:65:5)\r\n    at process.processImmediate (node:internal/timers:541:9)\r\n\r\nNode.js v24.20.0"
+ },
+ "contract-intake-check": {
+  "code": 1,
+  "secs": 33,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 25000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.qb') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\contract-intake-check.mjs:26:83 {\r\n  log: [ \"  - waiting for locator('.qb') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "csp-libs": {
+  "code": 0,
+  "secs": 5,
+  "tail": "{\n \"pdfmake+pdfjs\": \"1 page: CSP check page\",\n \"exceljs\": \"ok\",\n \"docx+mammoth\": \"Word check\",\n \"jszip\": \"zip ok\",\n \"pptx-renderer import\": \"14 exports\",\n \"tesseract OCR\": \"HELLO 42 (96%)\"\n}"
+ },
+ "css-legacy-audit": {
+  "code": 0,
+  "secs": 0,
+  "tail": "solution.css             15      0       1       4      0       0\ntaskboard.css             3      0       1       2      0       0\ntldeps.css                4      0       1       3      0       0\nuistate.css               5      0       1       8      0       0\na11y.css                  0      0       0       0      0       0\nbrdword.css               3      0       0       1      0       0\nfont-unify.css            1      0       0       0      0       0\ngsearch.css               1      0       0       0      0       0\ntransfers.css             3      0       0       1      0       0\ntransition.css            1      0       0       0      0       0\nwbtheme.css               1      0       0       1      0       0\nwebframe.css              2      0       0       1      0       0\nwhiteboard.css            3      0       0       3      0       0\nTOTAL                   966    188     313     713     10       7"
+ },
+ "customer-mail-check": {
+  "code": 1,
+  "secs": 39,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"cmFind\"]')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\customer-mail-check.mjs:20:62 {\r\n  log: [ `  - waiting for locator('[data-act=\"cmFind\"]')` ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "dash-modern-check": {
+  "code": 1,
+  "secs": 22,
+  "tail": "page.waitForSelector: Timeout 20000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.mdb') to be visible\u001b[22m\r\n\u001b[2m    41 × locator resolved to hidden <div class=\"mdb\">…</div>\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\dash-modern-check.mjs:9:80 {\r\n  log: [\r\n    \"  - waiting for locator('.mdb') to be visible\",\r\n    '    41 × locator resolved to hidden <div class=\"mdb\">…</div>'\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "discover-login-audit": {
+  "code": 0,
+  "secs": 30,
+  "tail": "desktop: 2895 text checks, 0 contrast failures, horizontal overflow: false\nmobile: 428 text checks, 0 contrast failures, horizontal overflow: false\nreduced: 1310 text checks, 0 contrast failures, horizontal overflow: false\nno page errors"
+ },
+ "discover-login-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   every solution area is a pinned scene  (9 scenes)\nok   the heading and description words are wrapped to light up one by one\nok   the scene stays pinned under the top bar while you scroll through it  (63,63,63,63,63,63)\nok   words start dimmed (but readable) and are all lit by the end of the scene  (0.62 to 1.00)\nok   the scene dims and shrinks as it leaves  (0 to 0.999)\nok   chapters alternate between light and dark scenes\nok   Escape closes it\nok   reduced motion: the plain page, nothing moves\nok   no page errors\n9/9 checks passed"
+ },
+ "drawer-forms-check": {
+  "code": null,
+  "secs": 300,
+  "tail": "[QA RUNNER] time limit reached"
+ },
+ "explore-scroll-check": {
+  "code": 0,
+  "secs": 22,
+  "tail": "ok   the headline words assemble one by one\nok   solution areas with enough modules become pinned chapters  (9 pinned)\nok   the chapter stays pinned under the top bar while the cards slide  (203,203,203,203,203)\nok   the cards slide sideways as you scroll  (5 positions)\nok   the chapter line grows from nothing to full  (0.0001 to 1.0000)\nok   the focused card is bigger than the ones stepping back  (0.00,0.00,0.09,0.00,0.00)\nok   no module is cut off: at the end the last card is fully on screen  (1377 of 1412)\nok   reduced motion: no scroll effects, the plain grid\nok   phone: no scroll effects, the plain grid\nok   phone: nothing wider than the screen  (390 of 390)\nok   no page errors\n11/11 checks passed"
+ },
+ "exports-all": {
+  "code": 1,
+  "secs": 203,
+  "tail": "ok   KPI workbook                                 KPI Workbook.xlsx\nok   Process swimlane PNG                         complaint_to_closure_qzproc_swimlane.png\nok   Admin projects CSV (before the console has loaded) facilio-projects-2026-11-27.csv\nok   Admin projects CSV                           facilio-projects-2026-11-27.csv\nok   Guide answers CSV (answers not loaded yet)   al_noor_towers_cafm_rollout-guide-answers.csv\nok   Status report .eml with attachment           Al_Noor_Facilities_LLC_Weekly_Status_Report_23_Oct_2026.eml\nok   Report attachment download                   site-photos QZ.txt\nok   Workshop plan (edited in the spreadsheet)    al_noor_facilities_llc_workshop_plan.xlsx\nok   State flow PNG                               work_order_rm_cm_flow.png\nFAIL Whiteboard PNG                               PNG\nFAIL Overview print to PDF                        print frame captured (button false)\nFAIL Admin dashboard print to PDF                 print frame captured (button true)\n\n25/36 exports passed content checks"
+ },
+ "exports": {
+  "code": null,
+  "secs": 300,
+  "tail": "FAIL Data onboarding workbook                       download arrived ()\nFAIL Workshop plan Excel                            customer name written\nFAIL FTR workbook                                   download arrived ()\nok   KPI workbook                                   KPI Workbook.xlsx\nok   AI draft Word (.docx)                          Gap_check_before_BRD_sign-off.docx\nok   Status report Word (.docx)                     Riverside_Facilities_demo_Weekly_Status_Report_27_Nov_2026.docx\nok   Status report e-mail (.eml)                    Riverside_Facilities_demo_Weekly_Status_Report_27_Nov_2026.eml\nFAIL User guide: empty guide is not exported blank  refused with a message (no button)\nFAIL User guide Word (.docx)                        download arrived ()\nFAIL User guide PDF                                 download arrived ()\nFAIL Customer introduction HTML                     names the customer\nFAIL JSON export modules                            download arrived ()\n\n[QA RUNNER] time limit reached"
+ },
+ "flow-fluid-check": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\flow-fluid-check.mjs:6:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "guide-customer-check": {
+  "code": 1,
+  "secs": 28,
+  "tail": "ok   the guide is published\nFAIL the customer sees the guide with the module list\nok   no violet on the module list, strip or chips  ({\"on\":\"\",\"strip\":\"\",\"chip\":\"\"})\nok   no module name is cut off or overlapping  (overflowing: 0)\nok   no page errors\n4/5 checks passed"
+ },
+ "guide-docs-check": {
+  "code": 0,
+  "secs": 23,
+  "tail": "ok   the moved guide leaves the main list and the folder counts it\nok   inside the folder: a Back button, the path and the guide\nok   the folder is kept in the workshop document\nok   Open shows the guide on paper like the BRD (cover and sections)\nok   typing on the paper changes the guide (kept as Markdown, steps keep their shape)  (Open the app. /  / 1. Sign in / 2. Pick the site Then check the dashboard.)\nok   a section title is edited in place\nok   HTML export: one self-contained page with the title, the edited text and the sections  (Technician_guide.html)\nok   the edit is saved to the project\nok   the FTR report opens as a document with its modules and test cases\nok   a cell and a result are saved back into the FTR draft  (| WO-2 | Close a WO | Close it and confirm | Closed | Passed |  |  |)\nok   the summary counts follow the result\nok   FTR HTML export: self-contained, with the edited cell and both results passed  (FTR report - Acme.html)\nok   no page errors\n14/14 checks passed"
+ },
+ "guide-draft-check": {
+  "code": 1,
+  "secs": 49,
+  "tail": "    '  45 × retrying click action',\r\n    '       - waiting 500ms',\r\n    '       - waiting for element to be visible, enabled and stable',\r\n    '       - element is visible, enabled and stable',\r\n    '       - scrolling into view if needed',\r\n    '       - done scrolling',\r\n    '       - <div class=\"drawer-b\">…</div> from <div id=\"drawer\" class=\"scrim mk is-open\">…</div> subtree intercepts pointer events',\r\n    '  - retrying click action',\r\n    '    - waiting 500ms'\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "guide-library-check": {
+  "code": 0,
+  "secs": 13,
+  "tail": "ok   the customer User Guide opens on a library: Start here, Your modules  (Start here|Your modules)\nok   one card for the introduction and one per published module  (Introduction|Work Orders|Assets)\nok   a card opens the guide, with All guides and the module menu\nok   All guides goes back to the cards\nok   compact rail labels: no extra tracking, inside their button with room  ([{\"t\":\"Your project\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Prepare for sessions\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Learn Facilio\",\"ls\":\"normal\",\"inside\":true},{\"t\":\"Review and sign off\",\"ls\":\"normal\",\"inside\":true}])\nok   no page errors\n6/6 guide library checks passed"
+ },
+ "guides-browser-check": {
+  "code": 0,
+  "secs": 20,
+  "tail": "ok   the Back button returns to the top with the folder selected\nok   a click on the folder name opens it\nok   the browser Back button leaves the folder too (still on this page)\nok   Tiles shows the folder first as a large card under Folders\nok   Sort by name orders the items A to Z  (Raise a work order | UAT guide)\nok   opening Videos to make shows quiet \"Make in Comet\" actions, never a blue button\nok   the UAT guide shows its first section on the paper without scrolling  ({\"boxTop\":428,\"h1Top\":742,\"inBox\":true,\"inWin\":true})\nok   all 19 sections are on the paper, empty ones say so\nok   no tool switch, explainer or \"What the drafts read\" above the document; one inputs chip instead  (2 inputs missing)\nok   one blue button on the guide page (Approve, for the owner)  (Approve)\nok   the chip opens the inputs, the tool switch and the explainer\nok   on a 1366x768 laptop the first section is still on screen without scrolling  ({\"inBox\":true,\"top\":748,\"win\":768})\nok   no page errors\n25/25 checks passed"
+ },
+ "hidden-features-check": {
+  "code": 1,
+  "secs": 24,
+  "tail": "ok   no menu text mentions the org package\nok   a direct link to orgpkg does not open the hidden page  (Solution)\nok   a direct link to cfginputs does not open the hidden page  (Solution)\nok   a direct link to pkgan does not open the hidden page  (Solution)\nok   the Notifications page has no button to the org package export\nok   Project settings shows no org package folder or package wording\nok   the Team Guide does not list the configuration and org package page\nok   Handover has no Solution and configuration tab and no org package helper\nok   the User Guide Builder has no Update from configuration tab\nok   no page errors while hidden\nFAIL with the switch on, the configuration and org package page is back in the menu\nok   with the switch on, the org package export opens\nok   with the switch on, Handover has its Solution and configuration tab again\n13/15 checks passed"
+ },
+ "impl-skills-check": {
+  "code": 1,
+  "secs": 13,
+  "tail": "ok   the tab shows the five parts of the guide  (The Facilio Implementation Toolbox | Where each tool runs | Skills made for this project | Set up once on your computer | Install it in Claude | If something does not work)\nok   it names the launcher skill and the hub\nok   it tells people to ask for the repository login and shows none\nok   the page is one width (no sideways scroll)\nok   the How it works tab explains Open in Claude\nok   the Connect tab says whether the connector has been seen  (✓ Your Claude used the connector on 27/11/2026.)\nok   Project Settings no longer carries a Claude tab\nFAIL the menu has Claude setup in the Help group\nok   no page errors\n8/9 checks passed"
+ },
+ "inbox-check": {
+  "code": 1,
+  "secs": 3,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\inbox-check.mjs:10:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "intro-small-check": {
+  "code": 0,
+  "secs": 67,
+  "tail": "ok   the intro runs on small and large windows without errors"
+ },
+ "kickoff-check": {
+  "code": 1,
+  "secs": 35,
+  "tail": "    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"uploadDeck\"]') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\kickoff-check.mjs:10:71 {\r\n  log: [\r\n    `  - waiting for locator('[data-act=\"uploadDeck\"]') to be visible`\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "lifecycle-check": {
+  "code": 1,
+  "secs": 11,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.evaluate: TypeError: Cannot read properties of undefined (reading 'name')\r\n    at eval (eval at evaluate (:311:30), <anonymous>:1:87)\r\n    at UtilityScript.evaluate (<anonymous>:313:16)\r\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\lifecycle-check.mjs:15:21 {\r\n  log: []\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "login-flow-check": {
+  "code": 0,
+  "secs": 83,
+  "tail": "ok   the rail is full at the end\nok   the rail jumps to a scene\nok   Replay restarts from the first scene\nok   caption, rail labels, Replay and \"Illustrative\" have contrast of at least 4.5:1 on the night background\nok   the sign-in form is still usable beside it\nok   a hidden tab pauses the timeline\nok   and it resumes when the tab is back\nok   on a phone the window fits the column and the page does not scroll sideways\nok   reduced motion shows the last picture and caption without playing\nok   with reduced motion the rail still moves between scenes, without playing\nok   without GSAP the explainer shows its last picture, still\nok   the customer invite page still has its own story, not the team explainer\nok   no page errors\n31/31 checks passed"
+ },
+ "master-ds-check": {
+  "code": 1,
+  "secs": 3,
+  "tail": "\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4231/?nointro\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4231/?nointro\", waiting until \"load\"\u001b[22m\r\n\r\n    at enter (D:\\facilio\\facilio-workshop-builder\\tests\\ui\\master-ds-check.mjs:34:39)\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\master-ds-check.mjs:35:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4231/?nointro\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "mom-check": {
+  "code": 0,
+  "secs": 23,
+  "tail": "ok   each transcript has a Create MOM button\nok   the panel is filled with the meeting name and the speakers found  (Rahul, Priya)\nok   the transcript is read in parts and merged into one preview  (2 parts)\nok   the preview shows each action with its owner and date once\nok   Use these minutes opens the Meeting minutes form filled in\nok   saving creates the minutes, the decision, the action and the risk  ({\"minutes\":1,\"decision\":1,\"action\":1,\"raid\":1})\nok   no page errors\n7/7 checks passed"
+ },
+ "moved-tabs-check": {
+  "code": 0,
+  "secs": 53,
+  "tail": "ok   rsplan tab export draws\nok   Requirement schedule has the planner tabs  (plan,sessions,distribution,attendees,changes,export)\nok   Publish schedule to customer is on Requirement schedule\nok   rstrans tab rstrans draws\nok   rstrans tab transcripts draws\nok   rstrans tab usecases draws\nok   rstrans tab prepq draws\nok   Transcripts has Requirements register, Use cases and Prepare questions  (rstrans,transcripts,usecases,prepq)\nok   the register tab has no duplicate Upload transcript or jump-away buttons\nok   rschecks tab rschecks draws\nok   rschecks tab checks draws\nok   Checks & validations has Readiness & validation  (rschecks,checks)\nok   no page errors\n38/38 moved-tab checks passed"
+ },
+ "nav-inventory": {
+  "code": 0,
+  "secs": 21,
+  "tail": "..\n2 pages, 0 errors, page errors: 0"
+ },
+ "notes-links-check": {
+  "code": 0,
+  "secs": 9,
+  "tail": "ok   two tabs, note cards, category chips and a Team / Only me switch  ({\"tabs\":2,\"cards\":1,\"chips\":7,\"scope\":[\"All\",\"Team\",\"Only me 0\"]})\nok   the note form offers a Private switch\nok   the private note shows a lock and a dashed card\nok   the address in the note is a link that opens in a new tab (the full stop is not part of it)  ({\"lock\":true,\"href\":\"https://example.com/quote?id=7&x=1\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"text\":\"example.com/quote?id=7&x=1\",\"after\":true})\nok   \"Only me\" lists the private note\nok   \"Team\" hides it\nok   reading the note shows the clickable link and the private badge  ({\"lock\":true,\"link\":\"https://example.com/quote?id=7&x=1\"})\nok   a pasted Miro address is typed \"Miro board\" and named  ({\"url\":\"https://miro.com/app/board/uXjVKickoff-flow/\",\"name\":\"uXjVKickoff flow\",\"type\":\"Miro board\"})\nok   the link card opens the destination in a new tab, from the name and from Open  ({\"href\":\"https://miro.com/app/board/uXjVKickoff-flow/\",\"same\":true,\"target\":\"_blank\",\"host\":\"miro.com · Miro board\",\"tile\":\"Miro\",\"chips\":[\"All2\",\"Miro board1\",)\nok   the card shows the host and type, and the type chip counts it  (miro.com · Miro board | All2,Miro board1,Document1)\nok   the type chip filters the cards  (1)\nok   no sideways scrolling\nok   no page errors\n13/13 checks passed"
+ },
+ "orgpkg-check": {
+  "code": 0,
+  "secs": 18,
+  "tail": "ok   a requirement behind a component is shown\nok   a field type that is not exported yet says why\nok   changes that are not packaged are manual steps (the new flow's notifications)\nok   with drafts included the package is named DRAFT_  (DRAFT_delivery_studio_package_400000077_1795759428214.zip)\nok   after BRD sign-off the components are ready\nok   the package is not a draft and has the organisation id in its name  (delivery_studio_package_400000077_1795759434431.zip)\nok   the ZIP has PackageConf.xml, the component files and metafiles/  (PackageConf.xml,components/FIELD.xml,components/MODULE.xml,components/STATE_FLOW.xml,components/STATE_TRANSITION.xml,components/TICKET_STATUS.xml)\nok   every file parses and the structural check passes on the downloaded ZIP\nok   the field on Work Order carries the Work Order module identifier\nok   the state marked closed has typeCode 2\nok   the signature field (not exportable yet) is not in the package\nok   the report is a separate file and says the package was not imported\nok   no page errors\n15/16 checks passed"
+ },
+ "owner-handover-check": {
+  "code": 0,
+  "secs": 15,
+  "tail": "ok   Access shows the owner with a \"Hand over ownership\" button, and no password buttons\nok   the dialog warns that the current owner loses all admin access\nok   mismatched confirmation is refused and nothing changes\nok   after the handover the previous owner is refused by the admin console  ({\"access\":403,\"overview\":403,\"me\":{\"id\":\"dinesh.r:facilio.com\",\"email\":\"dinesh.r@facilio.com\",\"name\":\"Dinesh R\",\"kind\":\"consultant\",\"projectId\":null,\"guest\":fal)\nok   the previous owner no longer sees the Admin switch\nok   the new owner has the admin console and is the only owner  ({\"access\":200,\"owners\":[\"next.owner@facilio.com\"]})\nok   no page errors\n7/7 checks passed"
+ },
+ "photo-check": {
+  "code": 0,
+  "secs": 12,
+  "tail": "ok   before any upload the top bar and the card show initials only\nok   the account menu offers Upload a photo and Use my Teams photo\nok   the uploaded photo shows on the top bar, filling the circle, alt = name  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyktcn0\",\"covers\":true})\nok   the same photo shows on the task card  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyktcn0\",\"covers\":true})\nok   the server serves it as a JPEG under 512 KB  ({\"ct\":\"image/jpeg\",\"n\":1662})\nok   the task list Owner column shows the photo  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyktcn0\",\"covers\":true})\nok   Use my Teams photo replaces it (FAKE_GRAPH stand-in)  ({\"ok\":true,\"alt\":\"Dinesh R\",\"src\":\"/api/fn/api/people/dinesh.r%40facilio.com/photo?v=mwyktf82\",\"covers\":true})\nok   a picture that fails to load removes itself and the initials show\nok   Remove photo brings the initials back\nok   no page errors\n10/10 photo checks passed"
+ },
+ "plan-cal-check": {
+  "code": 1,
+  "secs": 32,
+  "tail": "\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"planTab\"][data-t=\"cal\"]') to be visible\u001b[22m\r\n\r\n    at open (D:\\facilio\\facilio-workshop-builder\\tests\\ui\\plan-cal-check.mjs:10:77)\r\n    at async file:///D:/facilio/facilio-workshop-builder/tests/ui/plan-cal-check.mjs:15:11 {\r\n  log: [\r\n    `  - waiting for locator('[data-act=\"planTab\"][data-t=\"cal\"]') to be visible`\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "plan-timeline-check": {
+  "code": 1,
+  "secs": 3,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\plan-timeline-check.mjs:12:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "privacy-a11y-check": {
+  "code": 0,
+  "secs": 8,
+  "tail": "FAIL the page shows what is stored, retention, cookies and the terms\nok   Download my data gives a JSON file\nok   a deletion request is recorded and shown\nok   there is a Skip to content link\nok   every clickable non-button element can be reached with Tab  (0 missing)\nok   every image has an alt attribute  (0 without)\nok   the first Tab stop is the Skip to content link\nok   no page errors\n7/8 checks passed"
+ },
+ "project-guide-check": {
+  "code": 1,
+  "secs": 36,
+  "tail": "    ^\r\n\r\nlocator.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('button.tab').filter({ hasText: 'Keeping the project' })\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\project-guide-check.mjs:9:67 {\r\n  log: [\r\n    \"  - waiting for locator('button.tab').filter({ hasText: 'Keeping the project' })\"\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "ref-theme-sweep": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4196/?nointro\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4196/?nointro\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\ref-theme-sweep.mjs:77:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4196/?nointro\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "report-ai-check": {
+  "code": 1,
+  "secs": 36,
+  "tail": "    '    - waiting 20ms',\r\n    '    2 × waiting for element to be visible, enabled and stable',\r\n    '      - element is not visible',\r\n    '    - retrying click action',\r\n    '      - waiting 100ms',\r\n    '    52 × waiting for element to be visible, enabled and stable',\r\n    '       - element is not visible',\r\n    '     - retrying click action',\r\n    '       - waiting 500ms'\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "road-smooth": {
+  "code": 0,
+  "secs": 33,
+  "tail": "{\"width\":1440,\"frames\":4723,\"worstSpeedChangePerFrame\":2.178,\"at\":75.05,\"axis\":\"x\",\"peakSpeed\":[143.4,94.8,14.4]}"
+ },
+ "security-check": {
+  "code": 0,
+  "secs": 4,
+  "tail": "ok   whiteboard: hostile record renders without script, handlers or injected elements  ({\"pwn\":false,\"images\":0,\"handlers\":0,\"nodes\":2,\"scripts\":0})\nok   whiteboard: invalid shapes dropped, valid ones kept  (2 shapes drawn (n1 and n3 with its bad x reset))\nok   server: board without node/edge lists refused  (status 400)\nok   server: javascript: link refused (res.url)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (onb.link)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (minutes.link)  (status 400 Links must start with https://, http:// or mailto:)\nok   server: javascript: link refused (signoff.doc)  (status 400 Links must start with https://, http:// or mailto:)\nok   page: only web and mail links are rendered as links  (|||https://ok.example/a|mailto:a@b.c|)\nok   CSV: formula-looking text opens as text, numbers unchanged  ([\"'=HYPERLINK(\\\"http://x\\\")\",\"'+1+2\",\"'-2+3\",\"'@SUM(A1)\",\"plain\",5,-3])\nok   ZIP: oversized content refused before unpacking  (packed 5401 bytes: The files in this ZIP are larger than this screen reads once)\nok   ZIP: no entry name keeps a parent (..) path  (evil.xml,ok.xml)\nok   no script ran at any point\nok   no page errors\n17/17 checks passed"
+ },
+ "session-persistence-check": {
+  "code": 0,
+  "secs": 23,
+  "tail": "ok   the app shows the signed-out screen\nok   the typed text is offered back after signing in again\nok   and it is offered once, not every time\nok   the refused save signed the person out\nok   the unsaved change is put back after signing in  (KEEP ME 4821)\nok   and it is saved to the server  (KEEP ME 4821)\nok   after 30 minutes without activity the app signs the person out with a clear message\nok   the idle warning shows two minutes before\nok   no page errors\n9/9 checks passed"
+ },
+ "settings-save-check": {
+  "code": 1,
+  "secs": 21,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 20000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.st-sec') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\settings-save-check.mjs:11:80 {\r\n  log: [ \"  - waiting for locator('.st-sec') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "showcase-check": {
+  "code": 1,
+  "secs": 49,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('#drawer .sc-ul') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\showcase-check.mjs:40:47 {\r\n  log: [ \"  - waiting for locator('#drawer .sc-ul') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "sidebar-stable-check": {
+  "code": 1,
+  "secs": 4,
+  "tail": "FAIL the sidebar and the top bar are the same elements after clicking through 1 pages  (projdash)\nok   no sidebar element is removed and redrawn while clicking through pages  (0 removed)\nok   the open page is still marked in the sidebar\nok   the sidebar scroll stays where it was after a click  (120 -> 120)\nok   no page errors\n4/5 checks passed"
+ },
+ "smoke": {
+  "code": 1,
+  "secs": 32,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.ws-switch a:has-text(\"Admin\")')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\smoke.mjs:12:12 {\r\n  log: [ `  - waiting for locator('.ws-switch a:has-text(\"Admin\")')` ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "tabs-layouts-check": {
+  "code": 1,
+  "secs": 43,
+  "tail": "    ^\r\n\r\npage.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.tl-row[data-wsid=\"governance\"] [data-act=\"wsRename\"]')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\tabs-layouts-check.mjs:66:49 {\r\n  log: [\r\n    `  - waiting for locator('.tl-row[data-wsid=\"governance\"] [data-act=\"wsRename\"]')`\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "task-suggestions-check": {
+  "code": 0,
+  "secs": 6,
+  "tail": "ok   three suggestions are listed under the KPIs  (3)\nok   each shows the reason and the source\nok   nothing changed in the tasks by being listed\nok   Accept closes the task through the normal save and removes the row  (2)\nok   an Accept the task rules refuse keeps the row and leaves the task alone\nok   Dismiss removes the row and changes no task\nok   a new task is made, and the panel disappears when nothing is waiting\nok   no script errors"
+ },
+ "taskboard-check": {
+  "code": 1,
+  "secs": 15,
+  "tail": "ok   a second drag after the board is drawn again still works\nok   Alt + Arrow moves the focused card and focus stays on it  (focus on b)\nok   …so the keyboard can keep moving it\nok   a click on the status menu does not open the task\nok   the status menu on the card moves it, without opening the task\nok   a customer question is not moved to Done without a final response\nok   clicking a card still opens the task\nok   the list shows the same statuses\nok   on a touch phone the status menu is visible on every card  (block)\nok   on a phone the page does not scroll sideways and a column is most of the screen wide  ({\"menu\":\"block\",\"page\":390,\"vw\":390,\"colW\":288})\nok   tapping the status menu does not open the task\nok   a card can be moved on a phone\nok   no page errors\n14/15 checks passed"
+ },
+ "tasks-check": {
+  "code": 1,
+  "secs": 49,
+  "tail": "    '     - retrying click action',\r\n    '       - waiting 500ms',\r\n    '       - waiting for element to be visible, enabled and stable',\r\n    '       - element is visible, enabled and stable',\r\n    '       - scrolling into view if needed',\r\n    '       - done scrolling',\r\n    '       - <span class=\"as-us-n\">Your Claude usage shows here after your Claude ch…</span> from <aside id=\"asst\" aria-label=\"Project assistant\">…</aside> subtree intercepts pointer events',\r\n    '  - retrying click action',\r\n    '    - waiting 500ms'\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "timeline-deps-check": {
+  "code": 1,
+  "secs": 32,
+  "tail": "    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"planTab\"][data-t=\"tl\"]') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\timeline-deps-check.mjs:10:75 {\r\n  log: [\r\n    `  - waiting for locator('[data-act=\"planTab\"][data-t=\"tl\"]') to be visible`\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "training-tabs-check": {
+  "code": 1,
+  "secs": 32,
+  "tail": "    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.page-header') to be visible\u001b[22m\r\n\r\n    at open (D:\\facilio\\facilio-workshop-builder\\tests\\ui\\training-tabs-check.mjs:10:102)\r\n    at async file:///D:/facilio/facilio-workshop-builder/tests/ui/training-tabs-check.mjs:13:3 {\r\n  log: [ \"  - waiting for locator('.page-header') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "transition-check": {
+  "code": 1,
+  "secs": 32,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('#trFile')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\transition-check.mjs:9:82 {\r\n  log: [ \"  - waiting for locator('#trFile')\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "uat-guide-check": {
+  "code": 1,
+  "secs": 36,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.click: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('[data-act=\"dlUatGuide\"]')\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\uat-guide-check.mjs:17:9 {\r\n  log: [ `  - waiting for locator('[data-act=\"dlUatGuide\"]')` ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "wb-align-check": {
+  "code": 0,
+  "secs": 13,
+  "tail": "ok   left edges\nok   right edges\nok   centres  (580,580,580,580)\nok   top edges\nok   bottom edges\nok   middles  (230,230,230,230)\nok   distribute across: equal gaps  (120,120,120)\nok   distribute down: equal gaps  (37,36,37)\nok   align top edges works on whole flows and carries their states  (f1:100 s1:160 f2:100 s2:160)\nFAIL described flow uses State Flow Builder pills (last step closed) and straight connections  (state:open state:open state:closed state:open)\nok   distribute with two items does nothing but says why\nok   no page errors\n11/12 checks passed"
+ },
+ "wb-controls-check": {
+  "code": 1,
+  "secs": 42,
+  "tail": "ok      Share · Export the board as PNG and JPG\nok      Share · Export the selection only\nok      Share · Export as PDF or SVG\nMISSING Share · Print\nMISSING Review · Comments on items\nMISSING Review · Presentation mode (walk through frames)\nMISSING Review · Version history and restore\nMISSING Review · Live cursors and presence\nMISSING Find · Search text on the board\nMISSING Find · Outline or list of frames\nok      Facilio · Add State Flow, Describe with AI, Import from image, Save as state flow, Combined flows\nok      Device · Every toolbar button has a name (screen readers)\n\n74 controls: 44 ok, 0 partly, 9 BROKEN, 21 MISSING; page errors: 0"
+ },
+ "wb-selection-check": {
+  "code": 1,
+  "secs": 37,
+  "tail": "    '    - waiting 20ms',\r\n    '    2 × waiting for element to be visible, enabled and stable',\r\n    '      - element is not enabled',\r\n    '    - retrying click action',\r\n    '      - waiting 100ms',\r\n    '    57 × waiting for element to be visible, enabled and stable',\r\n    '       - element is not enabled',\r\n    '     - retrying click action',\r\n    '       - waiting 500ms'\r\n  ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "wb-shape-controls-check": {
+  "code": 1,
+  "secs": 18,
+  "tail": "ok   a selected shape has eight resize handles and a rotate handle  (e,n,ne,nw,s,se,sw,w)\nok   the right side widens it  (160 -> 220)\nok   the left side widens it and moves its left edge  (280,220 -> 240,260)\nok   the bottom side makes it taller  (60 -> 100)\nok   the top side makes it taller and moves its top edge  (280,100 -> 260,120)\nok   Shift + a corner keeps the proportions  (2.17 -> 2.17)\nFAIL dragging the round handle rotates it (to the right = about 90 degrees)  (undefined)\nok   opacity, border colour and thick border are set  ([0.5,\"#6071DB\",4])\nok   a dashed border is set  (dash)\nFAIL the board draws them (opacity, rotation, dashes)  ({\"op\":\"0.5\",\"rot\":false,\"dash\":true})\nok   all of it is still there after a reload  ({\"x\":240,\"y\":260,\"w\":260,\"h\":120,\"op\":0.5,\"bc\":\"#6071DB\",\"bw\":4,\"bd\":\"dash\"})\nok   no page errors\n10/12 checks passed"
+ },
+ "welcome-check": {
+  "code": 0,
+  "secs": 110,
+  "tail": "ok   team: road journey starts\nok   team: leaves through the liquid reveal\nok   team: back on the same sign-in page  (hash #/, 9.6s)\nFAIL customer: highlighted button shown  ({\"h\":40,\"bg\":\"rgba(255, 255, 255, 0.14)\",\"img\":\"none\",\"vis\":true})\nok   customer: road journey starts\nok   customer: leaves through the liquid reveal\nok   customer: back on the same sign-in page  (hash #/c/p_906a2b225574c5aeb9, 8.9s)\nFAIL team-full: highlighted button shown  ({\"h\":40,\"bg\":\"rgba(255, 255, 255, 0.14)\",\"img\":\"none\",\"vis\":true})\nok   team-full: road journey starts\nok   team-full: leaves through the liquid reveal\nok   team-full: back on the same sign-in page  (hash #/, 83.5s)\nok   direct #/welcome link plays the journey\nok   no page errors\n11/14 checks passed"
+ },
+ "whiteboard-check": {
+  "code": 1,
+  "secs": 11,
+  "tail": "    triggerUncaughtException(\r\n    ^\r\n\r\npage.evaluate: TypeError: Cannot read properties of null (reading 'states')\r\n    at eval (eval at evaluate (:311:30), <anonymous>:1:58)\r\n    at Array.reduce (<anonymous>)\r\n    at eval (eval at evaluate (:311:30), <anonymous>:1:12)\r\n    at UtilityScript.evaluate (<anonymous>:313:16)\r\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\whiteboard-check.mjs:41:39 {\r\n  log: []\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "whiteboard-editing": {
+  "code": 0,
+  "secs": 30,
+  "tail": "FAIL    a selection rectangle picks up several shapes  (0 selected)\nFAIL    groups: first click selects the group, a second click selects one member  (1 then 1)\nok      alignment guides show while dragging and snap edges or centres into line  (2 guide(s))\nok      right-click opens a context menu for the shape  (7 items)\nok      copy and paste (Ctrl+C, Ctrl+V) add a copy\nok      delete removes the pasted copy\nFAIL    a connector end can be dragged to another shape (and stops claiming to be a configured transition)\nok      a hand-drawn link between two flows is marked \"Not verified\"\nok   5. edits persist after saving and reloading  (38 elements)\nok   6. the original state flow is unchanged\nok      boards saved before the fix: one state now moves on its own\nok   7. a large board (20 flows) stays responsive while dragging  (137 elements, 144 connectors, drag took 250 ms)\nok   no page errors\n14/20 checks passed"
+ },
+ "whiteboard-hover-delete": {
+  "code": 0,
+  "secs": 21,
+  "tail": "ok   both selected shapes move together; the other stays  (180 180 100)\nok   the connector to the shape that stayed is redrawn (still attached)\nok   zoomed in, the button sits on the corner of the shape and keeps its size  ({\"k\":{\"id\":\"nc\",\"x\":1205,\"y\":819.828125,\"w\":22},\"corner\":{\"x\":1205,\"y\":819.828125}})\nok   deleting 9 elements asks for confirmation first\nok   cancelling keeps them\nok   confirming deletes them (with one undo step)\nok   after a reload the board shows the edited diagram  ([[\"na\",180],[\"nb\",180],[\"nc\",100]])\nok   the imported flow brings its states as separate elements\nok   clicking a state (again, inside the flow group) selects just that state  (ng1gi23p)\nok   the delete button is offered for that one state\nFAIL deleting the state removes only that state and its connectors on the board\nok   the State Flow in the State Flow Builder is unchanged\nok   no page errors\n25/27 checks passed"
+ },
+ "whiteboard-miro-check": {
+  "code": 1,
+  "secs": 1,
+  "tail": "    ^\r\n\r\npage.goto: net::ERR_CONNECTION_REFUSED at http://localhost:4175/\r\nCall log:\r\n\u001b[2m  - navigating to \"http://localhost:4175/\", waiting until \"load\"\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\whiteboard-miro-check.mjs:8:9 {\r\n  log: [\r\n    '  - navigating to \"http://localhost:4175/\", waiting until \"load\"'\r\n  ],\r\n  name: 'Error'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "whiteboard-toolbar-check": {
+  "code": 0,
+  "secs": 33,
+  "tail": "ok   toolbar \"Bold\" works  (changed the shape)\nok   toolbar \"Text alignment\" works  (changed the shape)\nok   toolbar \"Text colour\" works  (opened wbPop_tcol)\nok   Escape closes wbPop_tcol\nok   toolbar \"Border colour\" works  (opened wbPop_bc)\nok   Escape closes wbPop_bc\nok   toolbar \"Border width and style\" works  (changed the shape)\nok   toolbar \"Opacity\" works  (changed the shape)\nok   toolbar \"Lock in place\" works  (changed the shape)\nok   toolbar \"Duplicate (Ctrl+D)\" works  (changed the shape)\nok   toolbar \"Export the selection as PNG\" works  (download Toolbar_selection.png)\nok   toolbar Delete removes the shape\nok   no page errors\n19/19 whiteboard toolbar checks passed"
+ },
+ "workshop-onboarding-check": {
+  "code": 1,
+  "secs": 32,
+  "tail": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\npage.waitForSelector: Timeout 30000ms exceeded.\r\nCall log:\r\n\u001b[2m  - waiting for locator('.hub-tabs') to be visible\u001b[22m\r\n\r\n    at D:\\facilio\\facilio-workshop-builder\\tests\\ui\\workshop-onboarding-check.mjs:9:82 {\r\n  log: [ \"  - waiting for locator('.hub-tabs') to be visible\" ],\r\n  name: 'TimeoutError'\r\n}\r\n\r\nNode.js v24.20.0"
+ },
+ "workshops-hubs-check": {
+  "code": 0,
+  "secs": 3,
+  "tail": "ok   the group has three pages, in working order  (Data onboarding > Workshop room (live call) > Transcripts)\nok   hub tabs on Transcripts: transcripts, register, use cases, prepare questions  (Transcripts|Requirements register|Use cases|Prepare questions)\nok   Use cases tab shows the use cases page with its own tabs under the hub tabs\nok   old link to MSA Scope Check lands in Contract intake, Scope check tab\nok   a link to #/usecases opens the Use cases tab\nok   the old Checks page is the Readiness & validation tab of Checks & validations\nok   no page errors\n7/7 checks passed"
+ }
+}

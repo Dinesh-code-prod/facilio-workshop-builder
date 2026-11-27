@@ -58,4 +58,4 @@ Grouped as the team menu shows it (`src/shell.js`).
 - A consultant can go from a workshop transcript to a signed-off BRD without leaving the app.
 - Every BRD requirement can be traced to what the customer said and to the configuration.
 - A team member can get a UAT plan, guide or status report from their own Claude in one conversation.
-- No blocking validation issue at sign-off.
+- No blocking validation issue at sign-off that the owner has not seen: the owner decides, after a warning (27 Nov 2026).

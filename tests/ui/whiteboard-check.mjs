@@ -8,11 +8,11 @@ const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }
 const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
 await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => { const r = await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Whiteboard test', customer: 'Acme' }) }); return (await r.json()).project.id; });
-await p.goto(BASE + `/#/p/${pid}/whiteboard`); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await p.waitForTimeout(1500);
-check('menu has Process Whiteboard under 2. Requirement sessions', await p.evaluate(() => window.FWBViews.navFor().some(g => g.g === '2. Requirement sessions' && g.items.some(i => i[0] === 'whiteboard'))));
+await p.goto(BASE + `/#/p/${pid}/whiteboard`); const late = p.waitForResponse(/\/mailtasks\?/, { timeout: 15000 }).catch(() => { }); await p.reload();   // the page is drawn again about 1 s (Claude helper banner) and 3 s (open mail tasks) after the project opens; the board starts after that await p.waitForSelector('main.main', { state: 'attached' }); await p.waitForTimeout(1500);
+check('menu has Process Whiteboard under 2. Process & checks', await p.evaluate(() => window.FWBViews.navFor().some(g => g.g === '2. Process & checks' && g.items.some(i => i[0] === 'whiteboard'))));
 const W = () => p.evaluate(() => { const s = window.FWBViews.whiteboardState; return s.B ? { nodes: s.B.nodes.length, edges: s.B.edges.length, frames: s.B.nodes.filter(n => n.t === 'frame').length, states: s.B.nodes.filter(n => n.t === 'state').length, sel: s.sel.size, undo: s.undo.length, name: s.B.name } : null; });
 // new board
-await p.click('[data-act="wbNew"]'); await p.fill('#wbName', 'Order to cash'); await p.click('#drawer .btn.primary'); await p.waitForSelector('#wbSvg'); await p.waitForTimeout(600);
+await p.click('[data-act="wbNew"]'); await p.fill('#wbName', 'Order to cash'); await p.click('#drawer .btn.primary'); await p.waitForSelector('#wbSvg'); await late; await p.waitForTimeout(600);
 check('a new board is created and opened', (await W())?.name === 'Order to cash');
 // notes, shapes, text editing
 await place(p, 'note'); await p.waitForSelector('.wb-edit'); await p.keyboard.type('Customer raises a request'); await p.click('#wbSvg', { position: { x: 700, y: 450 } }); await p.waitForTimeout(200);
@@ -33,7 +33,7 @@ check('undo removes the connector and redo brings it back', u1.edges === 0 && u2
 await p.click('[data-act="wbFlows"]'); await p.waitForSelector('#wbFlist .wb-fi'); const total = await p.$$eval('#wbFlist .wb-fi', e => e.length);
 await p.fill('#wbFq', 'work order'); await p.waitForTimeout(150); const shown = await p.$$eval('#wbFlist .wb-fi', e => e.filter(x => !x.hidden).length);
 check('state flow list comes from the project and is searchable', total > 3 && shown >= 1 && shown < total, `${total} flows, ${shown} match "work order"`);
-const picks = await p.$$('#wbFlist .wb-fi:not([hidden]) input'); await picks[0].check(); await p.fill('#wbFq', ''); await p.waitForTimeout(100); const all = await p.$$('#wbFlist .wb-fi input'); await all[0].check(); await p.waitForTimeout(200);
+const SF = ' input:not([value^="pre:"]):not([value^="cf:"])';   /* single state flows: the list starts with combined flows (pre:..., cf:...) */ const picks = await p.$$('#wbFlist .wb-fi:not([hidden])' + SF); await picks[0].check(); await p.fill('#wbFq', ''); await p.waitForTimeout(100); const all = await p.$$('#wbFlist .wb-fi' + SF); await all[0].check(); await p.waitForTimeout(200);
 check('a preview of the picked flow is shown', !!(await p.$('#wbPrev svg')));
 const want = await p.evaluate(() => [...document.querySelectorAll('#wbFlist input:checked')].map(i => i.value));
 const before = await p.evaluate(ids => ids.map(id => JSON.stringify(window.FWB.flowModel(id))), want);

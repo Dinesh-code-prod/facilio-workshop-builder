@@ -29,7 +29,7 @@
     return `<article class="sc-card${n.status !== 'published' ? ' draft' : ''}">${thumb(n)}<div class="sc-b">
       <div class="sc-tags">${n.module ? `<span class="sc-chip">${esc(modLabel(n.module))}</span>` : ''}<span class="sc-chip ${av[1]}">${av[0]}</span>${!cust() ? (n.status === 'published' ? tag('green', 'Published') : tag('low', 'Draft')) : ''}</div>
       <h3>${esc(n.title)}</h3>${n.summary ? `<p>${esc(n.summary.length > 220 ? n.summary.slice(0, 219) + '…' : n.summary)}</p>` : ''}
-      <div class="sc-acts"><button class="btn sm" data-act="xfOpen" data-id="${esc(n.id)}">Learn more</button>${cust() ? (mineAsked(n) ? '<span class="sc-sent">Request sent</span>' : `<button class="btn sm primary" data-act="xfAsk" data-id="${esc(n.id)}">I'm interested</button>`) : `${n.global ? '<span class="sc-asks">From the Facilio library</span>' : ''}${canEdit() && !n.global ? `<button class="btn sm" data-act="xfEdit" data-id="${esc(n.id)}">Edit</button>` : ''}${isOwner() && !n.global ? `<button class="btn sm${n.status === 'published' ? '' : ' primary'}" data-act="xfPub" data-id="${esc(n.id)}">${n.status === 'published' ? 'Unpublish' : 'Publish'}</button>` : ''}${asks ? `<span class="sc-asks">${asks} interested</span>` : ''}`}</div></div></article>`;
+      <div class="sc-acts"><button class="btn sm" data-act="scOpen" data-id="${esc(n.id)}">Learn more</button>${cust() ? (mineAsked(n) ? '<span class="sc-sent">Request sent</span>' : `<button class="btn sm primary" data-act="xfAsk" data-id="${esc(n.id)}">I'm interested</button>`) : `${n.global ? '<span class="sc-asks">From the Facilio library</span>' : ''}${canEdit() && !n.global ? `<button class="btn sm" data-act="xfEdit" data-id="${esc(n.id)}">Edit</button>` : ''}${isOwner() && !n.global ? `<button class="btn sm${n.status === 'published' ? '' : ' primary'}" data-act="xfPub" data-id="${esc(n.id)}">${n.status === 'published' ? 'Unpublish' : 'Publish'}</button>` : ''}${asks ? `<span class="sc-asks">${asks} interested</span>` : ''}`}</div></div></article>`;
   }
   function requestsHtml() {
     const rs = I().list('interest').slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -42,7 +42,7 @@
       if (!I().ready(['news', 'interest'])) { I().load(['news', 'interest', 'action']).then(() => V.render()); return '<div class="page-header"><div class="t"><h1>Explore Facilio</h1></div></div><div class="page-body"><div class="muted" style="padding:20px">Loading…</div></div>'; }
       const tab = cust() ? 'entries' : (S.ui.scTab || 'entries'); const list = visible(); const nNew = I().list('interest').filter(x => x.status === 'new').length; const sc = (S.project && S.project.customer) || 'the customer';
       const head = `<div class="page-header"><div class="t"><h1>Explore Facilio</h1><p>${cust() ? 'Facilio modules and updates your implementation team thinks are relevant to your project. Ask about anything that interests you.' : `Modules and updates you choose to show ${esc(sc)}. Write each entry from approved product material and name its source; only owners and admins can publish. When ${esc(sc)} asks about an entry, it appears under Requests, as a Facilio action in Governance and, when Teams notices are on (Tickets › Support mailbox), as a Teams post and a direct message to the project owners.`}</p></div><div class="row">${canEdit() ? `<button class="btn primary" data-act="xfEdit">${ico('plus')}New entry</button>` : ''}</div></div>`;
-      const tabs = cust() ? '' : `<div class="tabs" role="tablist">${[['entries', 'Entries · ' + entries().length], ['requests', 'Requests' + (nNew ? ' · ' + nNew + ' new' : '')]].map(([k, l]) => `<button class="tab${tab === k ? ' active' : ''}" role="tab" aria-selected="${tab === k}" data-act="xfTab" data-v="${k}">${esc(l)}</button>`).join('')}</div>`;
+      const tabs = cust() ? '' : `<div class="tabs" role="tablist">${[['entries', 'Entries · ' + entries().length], ['requests', 'Requests' + (nNew ? ' · ' + nNew + ' new' : '')]].map(([k, l]) => `<button class="tab${tab === k ? ' active' : ''}" role="tab" aria-selected="${tab === k}" data-act="scTab" data-v="${k}">${esc(l)}</button>`).join('')}</div>`;
       const pub = list.filter(n => n.status === 'published'), drafts = list.filter(n => n.status !== 'published');
       const grid = l => `<div class="sc-grid">${l.map(card).join('')}</div>`;
       const body = tab === 'requests' ? requestsHtml() : !list.length ? `<div class="card empty"><h3>${cust() ? 'Nothing to explore yet' : 'No entries yet'}</h3><p>${cust() ? 'Your implementation team has not shared anything here yet.' : 'Create an entry for a module or update that could help ' + esc(sc) + '. Start from a module to pick up its name and whether it is already in this project.'}</p></div>`
@@ -51,10 +51,10 @@
     },
     mount() { loadImages(); const id = S.project && S.project.id; if (id && G.pid !== id) { G.pid = id; G.items = []; API.get('/api/projects/' + id + '/discover').then(r => { G.items = r.items || []; if (S.ui.view === 'showcase') V.render(); }).catch(() => { }); } }
   };
-  ACT.xfTab = a => { S.ui.scTab = a.getAttribute('data-v'); V.render(); };
+  ACT.scTab = a => { S.ui.scTab = a.getAttribute('data-v'); V.render(); };
 
   // ---------- detail ----------
-  ACT.xfOpen = a => {
+  ACT.scOpen = a => {
     const n = getN(a.getAttribute('data-id')); if (!n) return; const av = AV[n.availability] || AV.discuss;
     const ul = (t, xs) => (xs || []).length ? `<h4 class="sc-dh">${t}</h4><ul class="sc-ul">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
     drawer(n.title, `${thumb(n)}<div class="sc-tags" style="margin:14px 0 6px">${n.module ? `<span class="sc-chip">${esc(modLabel(n.module))}</span>` : ''}<span class="sc-chip ${av[1]}">${av[0]}</span></div>
