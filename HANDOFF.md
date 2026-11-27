@@ -6,6 +6,21 @@
 - **New guards in npm test:** `access_probe` (every project route as an outsider / viewer), `approval_states`, `commented_code`, `act_names`, `stale_warnings`. New browser checks: `journey-check` (contract to BRD, 20 steps), `delivery-status-check`. `tools/qa-run-ui.mjs` runs every browser check against one server; `tools/qa-inventory.mjs` lists menu pages and their checks.
 - **Open:** Arabic text in pdfmake PDFs not searchable; late page redraws drop keyboard focus (whiteboard); non-admins bounced from the demo on reload; `command-check` needs a rewrite; see the report's 05-outstanding.md.
 - **Note:** another session ("UI reset", branch `feat/facilio-reference-ds`) works in the main folder with ~130 uncommitted files; this work was done in the worktree `D:\facilio\fwb-qa` so it was not mixed in. Merge main into that branch when it continues.
+**KICK-OFF DECK LIKE THE FACILIO SAMPLE (27 Nov 2026, branch `feat/facilio-reference-ds`, committed and pushed to that branch; NOT on main, NOT deployed).** Plan `docs/plans/KICKOFF-DECK-LIKE-SAMPLE-PLAN-2026-11-27.md`, roadmap C4c. Claude's MSA extraction has an optional `kickoff` block; the deck (`src/kickoffhtml.js`) draws 16 slides like the sample, on the Facilio palette; the server now drafts the plan timeline and the requirement sessions when Claude saves the extraction (rules moved to `work/server/_kickofflogic.mjs`). Recipes, connector help, work.json and Team Guide updated. Checked: npm test, the kick-off, MSA, jobs and Claude tests, claude-handoff-check 9/9, a 16-slide sample deck in the browser with no overlap. Not checked: a real Claude run on a real MSA; the Kick-off page with a real pack. Another session's uncommitted fix in `src/kickoff.js` (syncSessions saving) is still in the working tree, not committed.
+
+**NEXT FOR THE USER (picked up 28-29 Nov): the guides to-do list `docs/plans/GUIDES-NEW-UI-TODO-2026-11-27.md`** (re-record the guide films and update the written guides for the new UI, after signing off the new look). The UI coverage register is `docs/reports/ui-coverage-register-2026-11-27.md` (re-run with `node tests/ui/ui-coverage.mjs` on a data copy). Branch `feat/facilio-reference-ds` is pushed to GitHub; main is NOT changed until sign-off.
+
+**FACILIO REFERENCE-LED DESIGN SYSTEM (27 Nov 2026, branch `feat/facilio-reference-ds`, committed locally, NOT PUSHED YET, waiting for the user's sign-off).**
+- **Source:** the live Facilio product demo plus Meteor's CMMS Demo Kit (captured Facilio CSS).
+- **What changed:**
+  - Tokens in `src/masterds.css` re-based on Facilio: Roboto, #0024D6, ink #283648, warm grey hairlines.
+  - Every `src` colour moved onto the Facilio palette (animations, dashboards, widgets).
+  - The icon rail for everyone, with a violet open tile; Facilio module tabs.
+- **Docs:** `docs/design/delivery-studio-design-system.md`, `docs/plans/delivery-studio-ui-migration-plan.md`, and the reports in `docs/reports/` (reference audit, inventory, test register, remediation report).
+- **Checked:** `master-ds-check` 267 screens, 0 problems; 135/135 test commands pass.
+- **Not checked:** keyboard and zoom edge cases; the live app.
+- **Next:** the user reviews the pilot screens, then stage F (page structure onto the Facilio templates, Tasks first).
+- **Untouched:** another session's uncommitted files (`src/kickoff.js`, `src/quickfacts.js`, `src/rangefilter.js`, several `tests/ui/*`, `work/server/api.mjs`, `package.json`) are still uncommitted in the working tree and are NOT on this branch's commit.
 
 **PROJECT BACKUP TO YOUR COMPUTER (25 Nov 2026, pushed, NOT deployed).** Why: so nobody is stuck if the Studio is down. facilio.work keeps Microsoft keys read-only, so the Studio cannot write to SharePoint or OneDrive (the SharePoint version is parked on `wip/sharepoint-backup`).
 - **Server** (`work/server/_backup.mjs`): POST/GET `/api/projects/:id/backup` builds one ZIP per project: README.html, `Records/` (a CSV per record type, opens in Excel, formulas defused), `Sections/` (an HTML page per document section), `Files/` (project files up to 40 MB, the rest listed in files.csv), `data/` (full JSON for a restore). Private notes left out. Kept privately (the previous ZIP removed); a one-hour link. Rate limit `backup` 30 an hour.

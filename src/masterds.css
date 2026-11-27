@@ -1,18 +1,26 @@
 /* Master design system (user, 24 Nov 2026; docs/design/master-design-system/, plan docs/plans/MASTER-DESIGN-SYSTEM-PLAN-2026-11-24.md).
-   The last style layer: one light, mostly neutral look for the staff, customer and Admin views. Blue (Facilio #1570EF) for the main action, links and focus;
+   The last style layer: one light, mostly neutral look for the staff, customer and Admin views. Blue (Facilio #0024D6) for the main action, links and focus;
    calm colours (user, 24 Nov 2026: no rainbow; ui-ux-pro-max, ui-taste "one accent, locked"): one cool slate grey family carries the app, Facilio blue is the only accent (main action, "you are here", progress, focus), green, amber and red only for real status, every menu icon the same grey.
    Tabs are an underlined row, mini-tabs a segmented switch, buttons have 10 px corners (not pills), badges 6 px, cards 12 px with a hairline.
    Every rule writes :not(#DS); build.mjs turns #DS into a long id chain so this layer outranks the older ones (which use up to ~70 ids).
    Remove this file from build.mjs to get the previous look back. */
 
+/* Tokens re-based on the Facilio product design system (27 Nov 2026; measured values and their Facilio token names:
+   docs/reports/facilio-reference-ui-audit.md, the rules: docs/design/delivery-studio-design-system.md). The names stay --ds-* so every rule below follows. */
 html body:not(#DS) {
-  --ds-page: #FFFFFF; --ds-canvas: #F8FAFC; --ds-subtle: #F1F5F9; --ds-selected: #EFF5FF; --ds-border: #E2E8F0; --ds-border-strong: #CBD5E1;
-  --ds-ink: #0F172A; --ds-text2: #475569; --ds-muted: #94A3B8; --ds-deep: #1849A9; --ds-icon: #64748B; --ds-violet: #6D4AFF; --ds-blue: #1570EF; --ds-blue-h: #125FCC;
-  --ds-ok: #16A34A; --ds-warn: #D97706; --ds-bad: #DC2626;
-  --ds-r-badge: 6px; --ds-r-ctl: 8px; --ds-r-btn: 10px; --ds-r-card: 12px; --ds-r-panel: 14px;
-  --ds-sh: 0 1px 2px rgba(16, 24, 40, .05); --ds-sh-float: 0 8px 24px rgba(16, 24, 40, .10);
-  --ds-head: "Plus Jakarta Sans", Inter, system-ui, sans-serif; --ds-body: Inter, system-ui, sans-serif;
+  --ds-page: #FFFFFF; --ds-canvas: #FAFAFA; --ds-subtle: #F5F5F5; --ds-muted-fill: #EAE9E9; --ds-selected: #F3F7FF; --ds-border: #EAE9E9; --ds-border-strong: #DBDBDB;
+  --ds-ink: #283648; --ds-text2: #384A62; --ds-muted: #607796; --ds-deep: #001DAE; --ds-icon: #607796; --ds-violet: #5E3ED3; --ds-blue: #0024D6; --ds-blue-h: #2E65FF;
+  --ds-ok: #0F6F06; --ds-warn: #8D7500; --ds-bad: #B61919;
+  --ds-ok-bg: #F1FFF0; --ds-ok-bd: #CBF3C7; --ds-warn-bg: #FFFAE0; --ds-warn-bd: #FFED94; --ds-bad-bg: #FFF2F2; --ds-bad-bd: #F7CCCC; --ds-info-bg: #F3F7FF; --ds-info-bd: #DBE9FF;
+  --ds-r-badge: 4px; --ds-r-ctl: 8px; --ds-r-btn: 8px; --ds-r-card: 12px; --ds-r-panel: 12px;
+  --ds-sh: none; --ds-sh-low: 0 2px 4px rgba(5, 16, 30, .10), 0 1px 2px rgba(5, 16, 30, .25);
+  --ds-sh-float: 0 8px 8px rgba(5, 16, 30, .08), 0 0 2px rgba(5, 16, 30, .05); --ds-sh-high: 0 16px 16px rgba(5, 16, 30, .14), 0 2px 4px rgba(5, 16, 30, .14);
+  --ds-head: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --ds-body: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* font-unify.css gives every element var(--th-font) (code, the BRD and Excel previews and print excepted), so this one line moves the app to the product font */
+  --th-font: var(--ds-body); --th-display: var(--ds-body); --font: var(--ds-body);
 }
+/* the sign-in page stays as designed (user's rule): its own font, not the product font */
+html body .auth:not(#DS) { --th-font: Inter, system-ui, "Segoe UI", sans-serif; --th-display: var(--th-font); --font: var(--th-font); }
 
 /* ---------- Top bar: white, one hairline under it, fewer outlines (controls are told apart by spacing and a hover tint) ---------- */
 html body header.navbar:not(#DS) { background: #fff !important; border-bottom: 1px solid var(--ds-border) !important; box-shadow: none !important; }
@@ -21,9 +29,9 @@ html body header.navbar :is(.hp-chip, .co-pill, [data-act="custPreview"], .gs-bt
 html body header.navbar :is(.hp-chip, .co-pill, [data-act="custPreview"], .gs-btn, .bell):hover:not(#DS) { background: var(--ds-subtle) !important; }
 html body header.navbar .co-pill:not(#DS) svg { color: var(--ds-blue) !important; }
 html body header.navbar .gs-btn:not(#DS) { background: var(--ds-subtle) !important; box-shadow: inset 0 0 0 1px var(--ds-border) !important; color: var(--ds-text2) !important; font-weight: 500 !important; }
-html body header.navbar .gs-btn:hover:not(#DS) { background: #EEF0F4 !important; }
+html body header.navbar .gs-btn:hover:not(#DS) { background: #EDF5FF !important; }
 html body header.navbar .nb-proj:not(#DS) { background: var(--ds-subtle) !important; box-shadow: none !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; }
-html body header.navbar .nb-proj .nb-av:not(#DS) { background: #334155 !important; border-radius: 8px !important; }
+html body header.navbar .nb-proj .nb-av:not(#DS) { background: var(--ds-text2) !important; border-radius: 8px !important; }
 html body header.navbar .nb-proj .nb-pt > b:not(#DS) { color: var(--ds-ink) !important; }
 html body header.navbar .ws-switch:not(#DS) { background: var(--ds-subtle) !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; padding: 3px !important; }
 html body header.navbar .ws-switch a:not(#DS) { border-radius: var(--ds-r-ctl) !important; color: var(--ds-text2) !important; font: 600 14px/1 var(--ds-head) !important; box-shadow: none !important; }
@@ -32,9 +40,9 @@ html body header.navbar .avatar:not(#DS) { box-shadow: 0 0 0 1px var(--ds-border
 html body header.navbar .bell .bell-n:not(#DS) { background: var(--ds-bad) !important; color: #fff !important; }
 
 /* ---------- Buttons: primary (solid Facilio blue), secondary (white, hairline), tertiary (.ghost, text), destructive (.danger, red text). 10 px corners, 14 px labels ---------- */
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.icon):not(#DS) { border-radius: var(--ds-r-btn) !important; font-family: var(--ds-head) !important; font-weight: 600 !important; letter-spacing: 0 !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.sm):not(.icon):not(#DS) { font-size: 14.5px !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.sm:not(.icon):not(#DS) { font-size: 13.5px !important; border-radius: var(--ds-r-ctl) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.icon):not(#DS) { border-radius: var(--ds-r-btn) !important; font-family: var(--ds-head) !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.sm):not(.icon):not(#DS) { font-size: 14px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.sm:not(.icon):not(#DS) { font-size: 13px !important; border-radius: var(--ds-r-ctl) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.icon:not(#DS) { border-radius: var(--ds-r-ctl) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS) { background: var(--ds-blue) !important; color: #fff !important; box-shadow: var(--ds-sh) !important; border: 0 !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:hover:not(:disabled):not(#DS) { background: var(--ds-blue-h) !important; }
@@ -42,9 +50,11 @@ html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-pag
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.primary):not(.ghost):not(.danger):not(.link):hover:not(:disabled):not(#DS) { background: var(--ds-subtle) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.ghost:not(#DS) { background: transparent !important; box-shadow: none !important; color: var(--ds-ink) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.ghost:hover:not(:disabled):not(#DS) { background: var(--ds-subtle) !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(#DS) { background: #fff !important; color: var(--ds-bad) !important; box-shadow: inset 0 0 0 1px #F4C7C3 !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:hover:not(:disabled):not(#DS) { background: #FEF3F2 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(#DS) { background: #fff !important; color: var(--ds-bad) !important; box-shadow: inset 0 0 0 1px var(--ds-bad-bd) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:hover:not(:disabled):not(#DS) { background: var(--ds-bad-bg) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:disabled:not(#DS) { opacity: .5 !important; cursor: not-allowed !important; }
+/* every button is a Facilio button: 8 px corners, never a round pill (coverage register, 27 Nov 2026: 58 surfaces had pill buttons). Placed before the chip and segment rules so those keep their own corners. */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page, #asst) :is(button, a.btn, .btn):not(.icon):not(.avatar):not([class*="dot"]):not([role="switch"]):not(#DS) { border-radius: var(--ds-r-btn) !important; }
 html body :is(.btn, button, a, [role="tab"], input, select, textarea):focus-visible:not(#DS) { outline: 2px solid var(--ds-blue) !important; outline-offset: 2px !important; }
 
 /* ---------- Page header: compact and white. Left: stage, title, one line; right: the page's own actions. No gradient band ---------- */
@@ -52,8 +62,8 @@ html body :is(.main .page-header, .main .ca-hero .ca-top):not(#DS) { background:
 html body .main .page-header:not(#DS) { display: flex !important; flex-wrap: wrap !important; align-items: flex-end !important; justify-content: space-between !important; gap: 12px 16px !important; }
 html body .main .page-header > .t:not(#DS) { flex: 1 1 420px !important; min-width: 0 !important; }
 html body .main .page-header > :is(.btn, .row, .ph-acts):not(#DS) { flex: none; }
-html body :is(.main .page-header .t > h1, .main .ca-hero .ca-title):not(#DS) { background: none !important; color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; font: 700 32px/1.2 var(--ds-head) !important; letter-spacing: -.015em !important; margin: 0 !important; }
-html body .main .page-header .t:not(#DS)::before { color: var(--ds-text2) !important; font: 600 13px/1.3 var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body :is(.main .page-header .t > h1, .main .ca-hero .ca-title):not(#DS) { background: none !important; color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; font: 500 16px/24px var(--ds-head) !important; letter-spacing: 0 !important; margin: 0 !important; }
+html body .main .page-header .t:not(#DS)::before { color: var(--ds-text2) !important; font: 500 12px/18px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
 html body :is(.main .page-header, .main .ca-hero .ca-top) :is(p, small, .muted, .ca-eye, .ca-status, label, span:not(.btn *):not(.pill):not(.chip)):not(.btn):not(button *):not(#DS) { color: var(--ds-text2) !important; -webkit-text-fill-color: currentColor !important; }
 html body :is(.main .page-header .t > p, .main .ca-hero .ca-status):not(#DS) { font: 400 15px/1.55 var(--ds-body) !important; max-width: 880px; margin-top: 6px !important; }
 html body :is(.main .page-header, .main .ca-hero .ca-top) :is(p, .t, .ca-status, .sub) :is(b, strong, em, i, code):not(.btn *):not(svg *):not(#DS) { color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; }
@@ -62,19 +72,13 @@ html body :is(.main .page-header, .main .ca-hero .ca-top) .btn:not(.primary):not
 html body :is(.main .page-header, .main .ca-hero .ca-top) .btn:not(.primary):not(#DS) * { color: inherit !important; }
 html body :is(.main .page-header, .main .ca-hero .ca-top) .btn.primary:not(#DS) { background: var(--ds-blue) !important; color: #fff !important; }
 html body :is(.main .page-header, .main .ca-hero .ca-top) .btn.primary:not(#DS) * { color: #fff !important; }
-html body :is(.main .page-header, .main .ca-hero .ca-top) :is(.tag, .pill, .chip, .badge, [class*="-pill"], [class*="-chip"], [class*="-badge"], [class*="-tag"]):not(.btn):not(#DS) { background: var(--ds-subtle) !important; color: #334155 !important; -webkit-text-fill-color: #334155 !important; box-shadow: inset 0 0 0 1px var(--ds-border) !important; }
+html body :is(.main .page-header, .main .ca-hero .ca-top) :is(.tag, .pill, .chip, .badge, [class*="-pill"], [class*="-chip"], [class*="-badge"], [class*="-tag"]):not(.btn):not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-text2) !important; -webkit-text-fill-color: var(--ds-text2) !important; box-shadow: inset 0 0 0 1px var(--ds-border) !important; }
 html body :is(.main .page-header, .main .ca-hero .ca-top) :is(.tag, .pill, .chip, .badge, [class*="-pill"], [class*="-chip"], [class*="-badge"], [class*="-tag"]):not(.btn) *:not(#DS) { color: inherit !important; -webkit-text-fill-color: currentColor !important; }
 
-/* project Home: the figure tiles are white stat tiles; the colour is a narrow edge and the number, the label says what it is */
-html body .main .ca-hero .ca-tile:not(#DS) { --ds-tone: var(--ds-blue); background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: inset 4px 0 0 var(--ds-tone), var(--ds-sh) !important; }
-html body .main .ca-hero .ca-tile.amber:not(#DS) { --ds-tone: var(--ds-warn); } html body .main .ca-hero .ca-tile.red:not(#DS) { --ds-tone: var(--ds-bad); }
-html body .main .ca-hero .ca-tile.green:not(#DS) { --ds-tone: var(--ds-ok); } html body .main .ca-hero .ca-tile.teal:not(#DS) { --ds-tone: #0D9488; }
-html body .main .ca-hero .ca-tile b:not(#DS) { color: var(--ds-tone) !important; -webkit-text-fill-color: currentColor !important; }
-html body .main .ca-hero .ca-tile span:not(#DS) { color: var(--ds-text2) !important; -webkit-text-fill-color: currentColor !important; }
-html body .main .ca-hero .ca-tile:hover:not(#DS) { border-color: var(--ds-border-strong) !important; box-shadow: inset 4px 0 0 var(--ds-tone), var(--ds-sh-float) !important; }
+/* project Home: the figure tiles are Facilio KPI cards (stage F: class kpi, the shared rule decides the top bar, label and figure); the hero keeps their grid */
 
 /* projects home: the one place that keeps a gradient (user, 24 Nov 2026: "have the blue gradient here alone"): the logo accent blue into Facilio blue, white text, the city art; buttons get the 10 px corners */
-html body .projects-page .hm-hero.night:not(#DS) { background: radial-gradient(55% 140% at 100% 0%, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(120deg, #201C5B 0%, #262073 40%, #1A4FC4 80%, #1570EF 100%) !important; border: 0 !important; border-radius: var(--ds-r-panel) !important; }
+html body .projects-page .hm-hero.night:not(#DS) { background: radial-gradient(55% 140% at 100% 0%, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 60%), linear-gradient(120deg, #00125E 0%, #001986 40%, #0024D6 80%, var(--ds-blue) 100%) !important; border: 0 !important; border-radius: var(--ds-r-panel) !important; }
 html body .projects-page .hm-hero.night .hm-btn:not(#DS) { border-radius: var(--ds-r-btn) !important; font: 600 14.5px/1 var(--ds-head) !important; }
 /* a pressed button gets .loading while it works (V.busy); on .hm-btn that class also matched the full-screen loading overlay (styles.css .loading: fixed,
    inset 0), so "Take the tour" jumped out of the banner and seemed to disappear (user, 26 Nov 2026). Busy, it stays where it is, dimmed. */
@@ -82,45 +86,46 @@ html body .hm-btn.loading:not(#DS) { position: relative !important; inset: auto 
 
 /* ---------- Page tabs: navigation, not buttons. A text row on a hairline; the open tab has a accent blue underline ---------- */
 html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(#DS) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--ds-border) !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; gap: 4px !important; overflow-x: auto; scrollbar-width: thin; }
-html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab, button, a):not(#DS) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ds-text2) !important; font: 600 14.5px/20px var(--ds-head) !important; padding: 10px 12px !important; margin: 0 0 -1px !important; min-height: 42px !important; height: auto !important; white-space: nowrap; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab, button, a):not(#DS) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ds-text2) !important; font: 400 14px/20px var(--ds-head) !important; padding: 10px 12px !important; margin: 0 0 -1px !important; min-height: 40px !important; height: auto !important; white-space: nowrap; }
 html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab, button, a):hover:not(#DS) { color: var(--ds-ink) !important; background: var(--ds-subtle) !important; border-radius: 8px 8px 0 0 !important; }
-html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab.active, .tab.on, [aria-selected="true"], [aria-current="page"]):not(#DS) { background: transparent !important; color: var(--ds-deep) !important; box-shadow: inset 0 -2px 0 var(--ds-deep) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab.active, .tab.on, [aria-selected="true"], [aria-current="page"]):not(#DS) { background: transparent !important; color: var(--ds-blue) !important; font-weight: 500 !important; box-shadow: inset 0 -2px 0 var(--ds-blue) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab.active, .tab.on, [aria-selected="true"], [aria-current="page"]):not(#DS) * { color: inherit !important; }
 
 /* ---------- Mini-tabs and view switches: a segmented control on a quiet grey track; the chosen one is white with accent blue text ---------- */
-html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg):not(#DS) { display: inline-flex; background: #F1F5F9 !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; padding: 3px !important; gap: 2px !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:not(#DS) { background: transparent !important; border: 0 !important; border-radius: var(--ds-r-ctl) !important; box-shadow: none !important; color: #475569 !important; font: 600 13.5px/18px var(--ds-head) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg):not(#DS) { display: inline-flex; background: var(--ds-subtle) !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; padding: 3px !important; gap: 2px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:not(#DS) { background: transparent !important; border: 0 !important; border-radius: var(--ds-r-ctl) !important; box-shadow: none !important; color: var(--ds-text2) !important; font: 500 13px/18px var(--ds-head) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:hover:not(.on):not(.active):not(#DS) { color: var(--ds-ink) !important; background: rgba(255, 255, 255, .6) !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:is(.on, .active, [aria-pressed="true"]):not(#DS) { background: #fff !important; color: var(--ds-deep) !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .10), 0 0 0 1px var(--ds-border) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:is(.on, .active, [aria-pressed="true"]):not(#DS) { background: #fff !important; color: var(--ds-ink) !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .10), 0 0 0 1px var(--ds-border) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, #userPop) :is(.seg, .kb-seg) button:is(.on, .active, [aria-pressed="true"]):not(#DS) * { color: inherit !important; }
 
 /* filter chips and other toggles: chosen = soft blue with accent blue text (not a dark fill) */
-html body :is(.main, .adm-main, .drawer, .dialog) :is(.pt-sh.on, .ko-chipb.on, .dtab.on, .tr-chip.on, .chip.on, button.chip.active):not(#DS) { background: var(--ds-selected) !important; color: var(--ds-deep) !important; border-color: #C7DBFB !important; box-shadow: inset 0 0 0 1px #C7DBFB !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) :is(.pt-sh.on, .ko-chipb.on, .dtab.on, .tr-chip.on, .chip.on, button.chip.active):not(#DS) { background: var(--ds-selected) !important; color: var(--ds-deep) !important; border-color: var(--ds-info-bd) !important; box-shadow: inset 0 0 0 1px var(--ds-info-bd) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog) :is(.pt-sh.on, .ko-chipb.on, .dtab.on, .tr-chip.on, .chip.on, button.chip.active):not(#DS) * { color: inherit !important; }
 
-/* ---------- Stage page groups (nav.mt-bar): white cards with a grey icon tile; pages as quiet tabs; the open page soft blue with an underline ---------- */
+/* ---------- Stage pages as Facilio module tabs (27 Nov 2026; kit shell.module-tabs): a flat strip under the top bar, no card and no side marker;
+   the stage name as a quiet caption, then the pages as 32 px tabs: 14 px text, the open one on a grey square (#EAE9E9, 4 px corners) in 14/500. ---------- */
 html body :is(.main nav.mt-bar, nav.adx-tabs):not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: var(--ds-sh) !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in.here:not(#DS) { background: #fff !important; border-color: var(--ds-border-strong) !important; box-shadow: inset 3px 0 0 var(--ds-blue), var(--ds-sh) !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-cap:not(#DS) { color: var(--ds-ink) !important; font: 600 15px/20px var(--ds-head) !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-cap em:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-text2) !important; border-radius: var(--ds-r-badge) !important; font: 600 12px/18px var(--ds-head) !important; box-shadow: none !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-capic:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-icon) !important; border-radius: 8px !important; box-shadow: none !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t:not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: var(--ds-r-ctl) !important; color: #334155 !important; font: 600 14px/20px var(--ds-head) !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t svg:not(#DS) { color: var(--ds-muted) !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in:not(#DS), html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in.here:not(#DS) { background: #fff !important; border: 0 !important; border-bottom: 1px solid var(--ds-border) !important; border-radius: 0 !important; box-shadow: none !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in:not(#DS)::before, html body :is(.main nav.mt-bar, nav.adx-tabs) > .mt-in:not(#DS)::after { display: none !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-cap:not(#DS) { color: var(--ds-muted) !important; font: 500 12px/18px var(--ds-head) !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-cap em:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-text2) !important; border-radius: var(--ds-r-badge) !important; font: 500 12px/18px var(--ds-head) !important; box-shadow: none !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-capic:not(#DS) { background: transparent !important; color: var(--ds-icon) !important; border-radius: 0 !important; box-shadow: none !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t:not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-head) !important; min-height: 32px !important; padding: 6px 12px !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t svg:not(#DS) { color: var(--ds-icon) !important; }
 html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
-html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t.active:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-deep) !important; box-shadow: inset 0 -2px 0 var(--ds-deep) !important; border-radius: 8px 8px 2px 2px !important; }
+html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t.active:not(#DS) { background: var(--ds-muted-fill) !important; color: var(--ds-ink) !important; font-weight: 500 !important; box-shadow: none !important; border-radius: var(--ds-r-badge) !important; }
 html body :is(.main nav.mt-bar, nav.adx-tabs) .mt-t.active:not(#DS) * { color: inherit !important; }
 
 /* ---------- Badges: compact rounded rectangles; the colour stays the status colour each page already gives ---------- */
-html body :is(.main, .adm-main, .drawer, .dialog) :is(.tag, .badge, span.pill, span.chip, .md-chip):not(#DS) { border-radius: var(--ds-r-badge) !important; font-family: var(--ds-head) !important; font-weight: 600 !important; font-size: 12.5px !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) :is(.tag, .badge, span.pill, span.chip, .md-chip):not(#DS) { border-radius: var(--ds-r-badge) !important; font-family: var(--ds-head) !important; font-weight: 500 !important; font-size: 12px !important; letter-spacing: 0 !important; text-transform: none !important; }
 
 /* ---------- Cards, tables, fields ---------- */
 html body :is(.main, .adm-main) .card:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: var(--ds-sh) !important; }
 html body :is(.main, .adm-main) .card .card:not(#DS) { box-shadow: none !important; }
 html body :is(.main, .adm-main) .card > .card-h:not(#DS) { background: #fff !important; border-bottom: 1px solid var(--ds-border) !important; }
-html body :is(.main, .adm-main) .card > .card-h > :is(b, h2, h3, strong):not(#DS) { color: var(--ds-ink) !important; font: 600 16px/22px var(--ds-head) !important; }
-html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(#DS) th { background: var(--ds-canvas) !important; color: #475569 !important; font: 600 12.5px/18px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--ds-border) !important; }
-html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(#DS) td { font-size: 14px !important; color: var(--ds-ink); border-bottom-color: #EEF0F3 !important; }
+html body :is(.main, .adm-main) .card > .card-h > :is(b, h2, h3, strong):not(#DS) { color: var(--ds-ink) !important; font: 500 16px/24px var(--ds-head) !important; }
+html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(#DS) th { background: var(--ds-canvas) !important; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--ds-border) !important; }
+html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(#DS) td { font-size: 14px !important; color: var(--ds-ink); border-bottom-color: var(--ds-border) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(#DS) { border-radius: var(--ds-r-ctl) !important; }
 
 /* ---------- Stepper: done = green tick, current = accent blue ring and bold label, pending = neutral ---------- */
@@ -137,23 +142,35 @@ html body .main .md-steps .md-st :is(span, .md-stb):not(#DS) { background: trans
 html body .main .md-steps .md-st .md-stb:not(#DS) { cursor: pointer; text-decoration: underline; text-decoration-color: var(--ds-border-strong); text-underline-offset: 3px; }
 html body .main .md-steps .md-st em:not(#DS) { font: 500 12.5px/1 var(--ds-body) !important; font-style: normal !important; color: var(--ds-text2) !important; background: var(--ds-subtle) !important; border-radius: var(--ds-r-badge) !important; padding: 3px 6px !important; }
 html body .main .md-an:not(#DS) { border-radius: var(--ds-r-card) !important; box-shadow: none !important; border: 1px solid var(--ds-border) !important; background: var(--ds-canvas) !important; padding: 12px 16px !important; }
-html body .main .md-an.stale:not(#DS) { background: #FFFAEB !important; border-color: #FEDF89 !important; }
-html body .main .md-an.current:not(#DS) { background: #F0FDF4 !important; border-color: #BBF7D0 !important; }
+html body .main .md-an.stale:not(#DS) { background: #FFFAE0 !important; border-color: #FFED94 !important; }
+html body .main .md-an.current:not(#DS) { background: #F1FFF0 !important; border-color: #CBF3C7 !important; }
 html body .main .md-tbl td:first-child b:not(#DS) { font: 600 14.5px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
 html body .main .md-empty:not(#DS) { margin: 4px 0 0 !important; }
 /* Admin's delivery stage stepper */
 html body .adm-main .stepper > *:not(#DS) { border-radius: var(--ds-r-badge) !important; font-family: var(--ds-head) !important; }
 
-/* ---------- Side menu, Compact (icon rail): every module the same grey icon tile; the open entry on soft blue with a marker ---------- */
+/* ---------- Icon rail, the Facilio side nav (27 Nov 2026; user: "Rail for everyone", "Facilio violet tile"; kit shell.side-nav):
+   a 56 px white rail with one hairline; each module a 32 x 32 icon square with 4 px corners, 44 px per item, grey icons with no tile;
+   hover a light grey square; the open module a violet square (Facilio's selection colour #3C229D) with a white icon. Names are not shown:
+   each entry keeps its aria-label and the hover flyout (.rl-fly) gives the name and pages. ---------- */
+html body:not(#DS) { --ds-nav-sel: #3C229D; }
+html body.nav-top .shell:not(#DS) { grid-template-columns: 56px 1fr !important; }
+html body.nav-top .shell > nav.sidebar:not(#DS) { width: 56px !important; min-width: 56px !important; padding: 8px 0 !important; }
 html body.in-proj nav.sidebar:not(#DS) { background: #fff !important; border-right: 1px solid var(--ds-border) !important; }
-html body.in-proj nav.sidebar .rl-b:not(#DS) { background: transparent !important; border-radius: var(--ds-r-btn) !important; color: var(--ds-ink) !important; position: relative; }
-html body.in-proj nav.sidebar .rl-b > svg:not(#DS) { width: 32px !important; height: 32px !important; padding: 6px !important; border-radius: 9px !important; background: var(--ds-subtle) !important; color: var(--ds-icon) !important; box-shadow: none !important; stroke-width: 2 !important; }
-html body.in-proj nav.sidebar .rl-b .rl-l:not(#DS) { font: 600 12px/1.2 var(--ds-head) !important; color: #475569 !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center; }
-html body.in-proj nav.sidebar .rl-b:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; }
-html body.in-proj nav.sidebar .rl-b.active:not(#DS) { background: var(--ds-selected) !important; }
-html body.in-proj nav.sidebar .rl-b.active:not(#DS)::before { content: "" !important; display: block !important; position: absolute !important; left: 0 !important; top: 12px !important; bottom: 12px !important; width: 3px !important; height: auto !important; border-radius: 0 3px 3px 0 !important; background: var(--ds-deep) !important; }
-html body.in-proj nav.sidebar .rl-b.active > svg:not(#DS) { background: #DCE8FD !important; color: var(--ds-blue) !important; box-shadow: none !important; }
-html body.in-proj nav.sidebar .rl-b.active .rl-l:not(#DS) { color: var(--ds-deep) !important; font-weight: 700 !important; }
+html body.in-proj nav.sidebar .rl-b:not(#DS) { width: 56px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center !important; background: transparent !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ds-ink) !important; position: relative; }
+html body.in-proj nav.sidebar .rl-b > svg:not(#DS) { box-sizing: border-box !important; width: 32px !important; height: 32px !important; padding: 7px !important; border-radius: var(--ds-r-badge) !important; background: transparent !important; color: var(--ds-ink) !important; box-shadow: none !important; stroke-width: 1.8 !important; transition: background-color .12s ease-out, color .12s ease-out; }
+html body.in-proj nav.sidebar .rl-b .rl-l:not(#DS) { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+html body.in-proj nav.sidebar .rl-b:hover:not(.active):not(#DS) > svg { background: var(--ds-muted-fill) !important; }
+html body.in-proj nav.sidebar .rl-b.active:not(#DS) { background: transparent !important; }
+html body.in-proj nav.sidebar .rl-b.active:not(#DS)::before { display: none !important; content: none !important; }
+html body.in-proj nav.sidebar .rl-b.active > svg:not(#DS) { background: var(--ds-nav-sel) !important; color: #fff !important; }
+html body.in-proj nav.sidebar .rl-b .rl-n:not(#DS) { position: absolute !important; top: 4px !important; right: 6px !important; }
+/* Admin uses the same rail (icons only since 27 Nov 2026): the open entry is the violet square with a white icon */
+html body.adm-compact .adm-nav .adm-ni:not(#DS) { background: transparent !important; box-shadow: none !important; }
+html body.adm-compact .adm-nav .adm-ni:not(#DS)::before { display: none !important; content: none !important; }
+html body.adm-compact .adm-nav .adm-ni svg:not(#DS) { box-sizing: border-box !important; width: 32px !important; height: 32px !important; padding: 7px !important; border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; }
+html body.adm-compact .adm-nav .adm-ni:hover:not(.on):not(#DS) svg { background: var(--ds-muted-fill) !important; }
+html body.adm-compact .adm-nav .adm-ni.on:not(#DS) svg { background: var(--ds-nav-sel) !important; color: #fff !important; }
 html body.in-proj nav.sidebar .rl-b .rl-n:not(#DS) { background: var(--ds-bad) !important; color: #fff !important; }
 html body.in-proj .rl-fly:not(#DS) { background: #fff !important; border-radius: var(--ds-r-panel) !important; box-shadow: 0 0 0 1px var(--ds-border), var(--ds-sh-float) !important; backdrop-filter: none !important; }
 html body.in-proj .rl-fly .rl-fi b:not(#DS) { color: var(--ds-ink) !important; }
@@ -172,27 +189,27 @@ html body:not(.nav-top) nav.sidebar .sb-here .sb-here-k:not(#DS) { color: var(--
 
 /* ---------- Admin menu (Expanded and the 76 px Compact rail): the same open state as the project menu ---------- */
 html body .adm-nav:not(#DS) { background: #fff !important; border-right: 1px solid var(--ds-border) !important; }
-html body .adm-nav .adm-ni:not(#DS) { border-radius: var(--ds-r-btn) !important; color: #334155 !important; font-family: var(--ds-head) !important; }
+html body .adm-nav .adm-ni:not(#DS) { border-radius: var(--ds-r-btn) !important; color: var(--ds-text2) !important; font-family: var(--ds-head) !important; }
 html body .adm-nav .adm-ni:hover:not(.on):not(#DS) { background: var(--ds-subtle) !important; }
 html body .adm-nav .adm-ni.on:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-deep) !important; box-shadow: none !important; position: relative; }
 html body .adm-nav .adm-ni.on:not(#DS) :is(span, svg) { color: var(--ds-deep) !important; }
 html body .adm-nav .adm-ni.on:not(#DS)::before { content: "" !important; display: block !important; position: absolute !important; left: 0 !important; top: 8px !important; bottom: 8px !important; width: 3px !important; height: auto !important; border-radius: 0 3px 3px 0 !important; background: var(--ds-deep) !important; }
 
 /* ---------- Calendar (FullCalendar, standard MIT bundle): today a soft blue tint, its number a accent blue chip; events stay soft tints with a coloured edge ---------- */
-html body .main .cal-fc .fc-day-today:not(#DS) { background: #F5F9FF !important; }
+html body .main .cal-fc .fc-day-today:not(#DS) { background: var(--ds-selected) !important; }
 html body .main .cal-fc .fc-day-today .fc-daygrid-day-number:not(#DS) { background: var(--ds-blue) !important; color: #fff !important; border-radius: var(--ds-r-badge) !important; }
 html body .main .cal-fc .fc-col-header-cell:not(#DS) { background: var(--ds-canvas) !important; }
-html body .main .cal-fc .fc-col-header-cell:not(#DS) * { color: #475569 !important; font: 600 12.5px/18px var(--ds-head) !important; }
+html body .main .cal-fc .fc-col-header-cell:not(#DS) * { color: var(--ds-text2) !important; font: 600 12.5px/18px var(--ds-head) !important; }
 html body .main .cal-fc .fc-event.cal-fcev:not(#DS) { font-size: 13px !important; }
 
 /* ---------- Stateflow builder: a light dotted canvas; the Test flow button keeps the violet AI/Stateflow accent ---------- */
-html body .main .sfb-canvas:not(#DS) { background-color: #fff !important; background-image: radial-gradient(circle, #DDE1E8 1px, transparent 1.2px) !important; background-size: 20px 20px !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; }
-html body .main .sfb-toolbar .sfb-test:not(#DS) { background: var(--ds-selected) !important; color: #5B3FD9 !important; box-shadow: inset 0 0 0 1px #D9D0FF !important; }
+html body .main .sfb-canvas:not(#DS) { background-color: #fff !important; background-image: radial-gradient(circle, #DBE9FF 1px, transparent 1.2px) !important; background-size: 20px 20px !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; }
+html body .main .sfb-toolbar .sfb-test:not(#DS) { background: var(--ds-selected) !important; color: #5E3ED3 !important; box-shadow: inset 0 0 0 1px #DDD5FA !important; }
 
 /* ---------- Admin header: the same compact header as a project page (stage line in sentence case, 32 px title, actions on the right) ---------- */
 html body .adm-main .adm-hero:not(#DS) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--ds-border) !important; border-radius: 0 !important; box-shadow: none !important; padding-bottom: 20px !important; margin-bottom: 24px !important; }
 html body .adm-main .adm-crumb:not(#DS) { font: 600 13px/1.3 var(--ds-head) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ds-text2) !important; }
-html body .adm-main .adm-hero-t h1:not(#DS) { font: 700 32px/1.2 var(--ds-head) !important; letter-spacing: -.015em !important; color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; background: none !important; }
+html body .adm-main .adm-hero-t h1:not(#DS) { font: 500 16px/24px var(--ds-head) !important; letter-spacing: 0 !important; color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; background: none !important; }
 html body .adm-main .adm-sub:not(#DS) { color: var(--ds-text2) !important; }
 html body .adm-main :is(.hm-btn, .rgdd-btn):not(#DS) { border-radius: var(--ds-r-btn) !important; background: #fff !important; color: var(--ds-ink) !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border: 0 !important; font: 600 14px/1 var(--ds-head) !important; }
 html body .adm-main :is(.hm-btn, .rgdd-btn):hover:not(#DS) { background: var(--ds-subtle) !important; }
@@ -207,7 +224,7 @@ html body #asst .as-head:not(#DS) { background: #fff !important; border-bottom: 
 html body #asst .as-logo:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; border-radius: 10px !important; box-shadow: none !important; }
 html body #asst .as-tt b:not(#DS) { font: 700 16px/1.25 var(--ds-head) !important; color: var(--ds-ink) !important; }
 html body #asst .as-tt small:not(#DS) { font: 500 12.5px/1.3 var(--ds-body) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--ds-text2) !important; }
-html body #asst .as-ib:not(#DS) { border-radius: var(--ds-r-ctl) !important; color: #475569 !important; }
+html body #asst .as-ib:not(#DS) { border-radius: var(--ds-r-ctl) !important; color: var(--ds-text2) !important; }
 html body #asst .as-ib:hover:not(#DS) { background: var(--ds-subtle) !important; }
 html body #asst .as-claude .hp-chip:not(#DS) { border-radius: var(--ds-r-ctl) !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-border) !important; color: var(--ds-ink) !important; font: 600 13.5px/1 var(--ds-head) !important; }
 html body #asst .ask-claude:not(#DS) { border-radius: var(--ds-r-btn) !important; background: var(--ds-blue) !important; color: #fff !important; box-shadow: var(--ds-sh) !important; font: 600 14px/1 var(--ds-head) !important; }
@@ -225,7 +242,7 @@ html body #asst :is(.as-modewrap button, #asMode):not(#DS) { border-radius: var(
 html body #bellPop:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; box-shadow: var(--ds-sh-float) !important; backdrop-filter: none !important; }
 html body #bellPop header h3:not(#DS) { font: 700 18px/1.3 var(--ds-head) !important; color: var(--ds-ink) !important; }
 html body #bellPop .bp-n:not(#DS) { border-radius: var(--ds-r-badge) !important; background: var(--ds-subtle) !important; color: var(--ds-text2) !important; font: 600 12.5px/1.6 var(--ds-head) !important; }
-html body #bellPop .bp-tabs > button:not(.bp-all):not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: var(--ds-r-ctl) !important; color: #475569 !important; font: 600 13.5px/1 var(--ds-head) !important; }
+html body #bellPop .bp-tabs > button:not(.bp-all):not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: var(--ds-r-ctl) !important; color: var(--ds-text2) !important; font: 600 13.5px/1 var(--ds-head) !important; }
 html body #bellPop .bp-tabs > button.on:not(.bp-all):not(#DS) { background: var(--ds-selected) !important; color: var(--ds-deep) !important; box-shadow: inset 0 -2px 0 var(--ds-deep) !important; }
 html body #bellPop .bp-tabs > button.on:not(.bp-all):not(#DS) * { color: inherit !important; }
 html body #bellPop .bp-all:not(#DS) { color: var(--ds-blue) !important; font: 600 13.5px/1 var(--ds-head) !important; }
@@ -242,9 +259,9 @@ html body .toast:not(#DS) { border-radius: var(--ds-r-card) !important; box-shad
 
 /* ---------- Team Guide: white section cards with a thin coloured top edge (each section keeps its colour); jump chips and counts as 8 px / 6 px rounded rectangles ---------- */
 html body .main .tg2 :is(.tg2-ph, .tg2-first, .tg2-prog, .tg2-box):not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: var(--ds-sh) !important; }
-html body .main .tg2:not(#DS), html body .main .tg2 *:not(#DS) { --tg: #334155 !important; --tg-bg: #F1F5F9 !important; }
+html body .main .tg2:not(#DS), html body .main .tg2 *:not(#DS) { --tg: var(--ds-text2) !important; --tg-bg: var(--ds-subtle) !important; }
 html body .main .tg2 :is(.tg2-box, .tg2-ph) :is(h2, h3, .tg2-h3, summary h2):not(#DS) { color: var(--ds-ink) !important; }
-html body .main .tg2 .tg2-chips a:hover:not(#DS) { background: #E2E8F0 !important; color: var(--ds-ink) !important; }
+html body .main .tg2 .tg2-chips a:hover:not(#DS) { background: var(--ds-border) !important; color: var(--ds-ink) !important; }
 html body .main .tg2 .tg2-chips a:not(#DS)::before { background: var(--ds-icon) !important; }
 html body .main .tg2 .tg2-chips a:not(#DS) { border-radius: var(--ds-r-ctl) !important; font: 600 13.5px/1.2 var(--ds-head) !important; }
 html body .main .tg2 :is(.tg2-n, .tg2-rmcount, .tg2-pg):not(#DS) { border-radius: var(--ds-r-badge) !important; }
@@ -272,7 +289,7 @@ html body .rv-strip button.rv-n:not(#DS) { cursor: pointer; border-bottom: 2px s
 html body .rv-strip button.rv-n:hover:not(#DS) { color: var(--ds-ink); }
 html body .rv-strip button.rv-n.on:not(#DS) { color: var(--ds-blue); border-bottom-color: var(--ds-blue); }
 html body .rv-strip button.rv-n.on b:not(#DS) { color: var(--ds-blue); }
-html body .rv-strip .rv-n.warn b:not(#DS) { color: #B45309; }
+html body .rv-strip .rv-n.warn b:not(#DS) { color: #D85903; }
 html body .rv-strip .rv-n.bad b:not(#DS) { color: var(--ds-bad); }
 html body .rv-toolbar:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 html body .rv-toolbar input[type="search"]:not(#DS) { flex: 0 1 280px; min-width: 180px; }
@@ -281,8 +298,8 @@ html body .rv-toolbar .rv-sp:not(#DS) { flex: 1 1 auto; }
 html body .rv-toolbar .rv-bulk:not(#DS) { display: inline-flex; align-items: center; gap: 8px; font: 500 13px/1.4 var(--ds-body); color: var(--ds-ink); }
 html body .rv-wrap:not(#DS) { overflow-x: auto; border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); background: var(--ds-page); box-shadow: none; }
 html body table.rv-table:not(#DS) { width: 100%; border-collapse: collapse; font: 400 14px/1.45 var(--ds-body); color: var(--ds-ink); background: none; border: 0; margin: 0; }
-html body table.rv-table thead th:not(#DS) { position: sticky; top: 0; z-index: 1; background: var(--ds-canvas); color: var(--ds-text2); font: 600 12.5px/1.3 var(--ds-head); text-transform: none; letter-spacing: 0; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ds-border); white-space: nowrap; }
-html body table.rv-table tbody td:not(#DS) { padding: 10px 12px; border-bottom: 1px solid var(--ds-border); vertical-align: top; background: none; }
+html body table.rv-table thead th:not(#DS) { position: sticky; top: 0; z-index: 1; background: var(--ds-canvas); color: var(--ds-ink); font: 500 14px/20px var(--ds-head); text-transform: none; letter-spacing: 0; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--ds-border); white-space: nowrap; }
+html body table.rv-table tbody td:not(#DS) { padding: 9px 12px; height: 40px; border-bottom: 1px solid var(--ds-border); vertical-align: top; background: none; }
 html body table.rv-table tbody tr:last-child td:not(#DS) { border-bottom: 0; }
 html body table.rv-table tbody tr:not(.rv-group):hover td:not(#DS) { background: var(--ds-canvas); }
 html body table.rv-table tr.rv-group td:not(#DS) { background: var(--ds-subtle); font: 600 13px/1.4 var(--ds-head); color: var(--ds-ink); padding: 8px 12px; }
@@ -373,22 +390,22 @@ html body .main .pl-grid tr.pl-kid .pl-task small:not(#DS) { padding-left: 0; }
 html body .main .pl-grid tbody td:not(#DS) { padding-top: 7px !important; padding-bottom: 7px !important; }
 html body .main .pl-bar:not(.ph):not(.sum):not(#DS) { height: 16px !important; margin-top: -8px !important; border-radius: 5px !important; }
 html body .main .pl-bar b:not(#DS) { border-radius: 5px !important; }
-html body .main .pl-bar.g-f:not(#DS) { --gc: #1570EF !important; background: #D1E9FF !important; }
-html body .main .pl-bar.g-c:not(#DS) { --gc: #EF6820 !important; background: #FDEAD7 !important; }
-html body .main .pl-bar.g-b:not(#DS) { --gc: #0E9384 !important; background: #CCFBEF !important; }
-html body .main .pl-bar.ph:not(#DS) { height: 10px !important; margin-top: -5px !important; border-radius: 5px !important; background: #CBD5E1 !important; --gc: #475569 !important; }
-html body .main .pl-bar.sum:not(#DS) { height: 8px !important; margin-top: -4px !important; border-radius: 4px !important; background: #E2E8F0 !important; --gc: var(--ds-blue) !important; }
+html body .main .pl-bar.g-f:not(#DS) { --gc: var(--ds-blue) !important; background: #DBE9FF !important; }
+html body .main .pl-bar.g-c:not(#DS) { --gc: #FF6700 !important; background: #FFF6F0 !important; }
+html body .main .pl-bar.g-b:not(#DS) { --gc: #168F9B !important; background: #C6F4F8 !important; }
+html body .main .pl-bar.ph:not(#DS) { height: 10px !important; margin-top: -5px !important; border-radius: 5px !important; background: var(--ds-border-strong) !important; --gc: var(--ds-text2) !important; }
+html body .main .pl-bar.sum:not(#DS) { height: 8px !important; margin-top: -4px !important; border-radius: 4px !important; background: var(--ds-border) !important; --gc: var(--ds-blue) !important; }
 html body .main .pl-today:not(#DS) { background: var(--ds-blue) !important; opacity: .55 !important; width: 2px !important; }
-html body svg.pl-dep .pl-lk-p:not(.crit):not(.bad):not(.sel):not(#DS) { stroke: #94A3B8; stroke-width: 1.25; }
+html body svg.pl-dep .pl-lk-p:not(.crit):not(.bad):not(.sel):not(#DS) { stroke: var(--ds-muted); stroke-width: 1.25; }
 html body .main .pl-tools .pl-undo:not(#DS) { margin-right: 4px; }
 html body .main details.pl-more:not(#DS) { margin-top: 16px; }
 html body .main details.pl-more > summary:not(#DS) { cursor: pointer; font: 600 14px/1.4 var(--ds-head); color: var(--ds-ink); padding: 10px 0; }
 html body .main .pl-grid .pl-bl:not(#DS) { font: 500 12px/1.3 var(--ds-body) !important; color: var(--ds-text2) !important; }
-html body .main .pl-grid tr.crit .pl-bl:not(#DS), html body .main .pl-grid tr.late .pl-bl:not(#DS) { color: #B42318 !important; font-weight: 500 !important; }
+html body .main .pl-grid tr.crit .pl-bl:not(#DS), html body .main .pl-grid tr.late .pl-bl:not(#DS) { color: #B61919 !important; font-weight: 500 !important; }
 html body .main .pl-kpis > div:not(#DS) { flex-direction: row !important; }
 html body .main .pl-kpis > div b:not(#DS) { order: -1; }
 html body .main .pl-kpis > div small:not(#DS) { order: 2; font: 400 12.5px/1.4 var(--ds-body) !important; color: var(--ds-text2) !important; }
-html body .main .pl-kpis > div b.neg:not(#DS) { color: #B42318 !important; }
+html body .main .pl-kpis > div b.neg:not(#DS) { color: #B61919 !important; }
 /* Workbook / Timeline & planning / Calendar: a light segmented switch (it sits under the page's own tabs, so it must not look like a third tab row) */
 html body .main .plan-tabs:not(#DS) { display: inline-flex !important; width: fit-content !important; gap: 2px !important; padding: 3px !important; background: var(--ds-subtle) !important; border-radius: var(--ds-r-btn) !important; border: 0 !important; box-shadow: none !important; }
 html body .main .plan-tabs > button:not(#DS) { background: none !important; color: var(--ds-text2) !important; border: 0 !important; box-shadow: none !important; border-radius: 8px !important; padding: 6px 14px !important; font: 500 13.5px/1.3 var(--ds-head) !important; min-height: 0 !important; }
@@ -401,7 +418,7 @@ html body .main .pl-tools .rv-menu .rv-menu-p .btn.sm:not(.x):hover:not(#DS) { b
    blue; the view switch (Day/Week/Month/Year/Agenda) is a light segmented control; filter chips are quiet; an event's title stays ink and only a late
    one keeps its red edge (red text on every late item made the month a wall of red). */
 html body .main .cal .cal-ph:not(#DS) { background: var(--ds-page) !important; background-image: none !important; border: 1px solid var(--ds-border) !important; border-left: 3px solid var(--a) !important; box-shadow: none !important; border-radius: var(--ds-r-card) !important; padding: 10px 14px !important; text-align: left; }
-html body .main .cal .cal-ph.cur:not(#DS) { background: var(--ds-selected) !important; border-color: #B2CCFF !important; }
+html body .main .cal .cal-ph.cur:not(#DS) { background: var(--ds-selected) !important; border-color: var(--ds-info-bd) !important; }
 html body .main .cal .cal-ph .cal-pn:not(#DS) { font: 600 14px/1.3 var(--ds-head) !important; color: var(--ds-ink) !important; }
 html body .main .cal .cal-ph :is(.cal-pd, .cal-pc):not(#DS) { display: block; font: 400 12.5px/1.4 var(--ds-body) !important; color: var(--ds-text2) !important; }
 html body .main .cal .cal-seg:not(#DS) { background: var(--ds-subtle) !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; padding: 3px !important; }
@@ -409,7 +426,7 @@ html body .main .cal .cal-seg button:not(#DS) { color: var(--ds-text2) !importan
 html body .main .cal .cal-seg button.on:not(#DS) { background: var(--ds-page) !important; color: var(--ds-blue) !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .08) !important; }
 html body .main .cal .cal-fchip:not(#DS) { box-shadow: none !important; border: 1px solid var(--ds-border) !important; background: var(--ds-page) !important; color: var(--ds-text2) !important; font: 500 13px/1.3 var(--ds-body) !important; }
 html body .main .cal-fc .fc-event.cal-fcev.late .fc-event-title:not(#DS) { color: var(--ds-ink) !important; }
-html body .main .cal .cal-fchip.own.on:not(#DS) { background: var(--ds-selected) !important; border-color: #B2CCFF !important; color: var(--ds-blue) !important; }
+html body .main .cal .cal-fchip.own.on:not(#DS) { background: var(--ds-selected) !important; border-color: var(--ds-info-bd) !important; color: var(--ds-blue) !important; }
 
 /* ---------- Module guides (Learn Facilio), full width (user, 25 Nov 2026: "the guides not utilizing full page") ----------
    The guide body used a 920 px column with its own inner scroll; it now takes the page width and scrolls with the page. The module chips wrap
@@ -426,16 +443,16 @@ html body header.navbar .right > .tag.blue:not(#DS), html body header.navbar .ri
 /* ---------- Claude setup, friendlier (user, 25 Nov 2026: "nice and appealing, currently it looks boring") ----------
    A status line with the one solid button (soft blue; green when everything is ready, soft red when something is missing), the four steps as cards
    side by side with a numbered circle (a tick once done), the installs as small tiles with a two-letter badge, the checklist as a review table. */
-html body .main .cs-status:not(#DS) { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 18px; margin: 0 0 16px; border-radius: var(--ds-r-card); background: var(--ds-selected); border: 1px solid #B2CCFF; }
-html body .main .cs-status.ok:not(#DS) { background: #ECFDF3; border-color: #ABEFC6; }
-html body .main .cs-status.bad:not(#DS) { background: #FEF3F2; border-color: #FECDCA; }
+html body .main .cs-status:not(#DS) { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px 18px; margin: 0 0 16px; border-radius: var(--ds-r-card); background: var(--ds-selected); border: 1px solid var(--ds-info-bd); }
+html body .main .cs-status.ok:not(#DS) { background: #F1FFF0; border-color: #CBF3C7; }
+html body .main .cs-status.bad:not(#DS) { background: #FFF2F2; border-color: #F7CCCC; }
 html body .main .cs-status > div:not(#DS) { flex: 1 1 360px; display: flex; flex-direction: column; gap: 2px; }
 html body .main .cs-status b:not(#DS) { font: 600 17px/1.3 var(--ds-head); color: var(--ds-ink); }
 html body .main .cs-status span:not(#DS) { font: 400 13.5px/1.5 var(--ds-body); color: var(--ds-text2); }
 html body .main .cs-steps:not(#DS) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px; margin: 0 0 18px; counter-reset: none; }
 @media (max-width: 1280px) { html body .main .cs-steps:not(#DS) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 html body .main .cs-step:not(#DS) { border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); padding: 14px; background: var(--ds-page); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-html body .main .cs-step.done:not(#DS) { border-color: #ABEFC6; }
+html body .main .cs-step.done:not(#DS) { border-color: #CBF3C7; }
 html body .main .cs-step header:not(#DS) { display: flex; align-items: center; gap: 10px; }
 html body .main .cs-step h4:not(#DS) { margin: 0; font: 600 14.5px/1.3 var(--ds-head); color: var(--ds-ink); }
 html body .main .cs-n:not(#DS) { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--ds-selected); color: var(--ds-blue); font: 600 13.5px/1 var(--ds-head); }
@@ -455,12 +472,12 @@ html body .main .cs-h:not(#DS) { margin: 4px 0 8px; font: 600 15px/1.3 var(--ds-
    Editable start, end and % cells when all columns are shown; the "why did the dates change" bar; slip against the baseline. */
 html body .main .pl-grid .pl-in:not(#DS) { width: 132px; min-height: 30px !important; height: 30px !important; padding: 2px 6px !important; font: 400 13px/1.2 var(--ds-body) !important; border-radius: 6px !important; }
 html body .main .pl-grid input.pl-in[type="number"]:not(#DS) { width: 64px; }
-html body .main .pl-why:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: var(--ds-r-card); background: #FFFAEB; border: 1px solid #FEDF89; font: 400 13.5px/1.4 var(--ds-body); color: var(--ds-ink); }
+html body .main .pl-why:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: var(--ds-r-card); background: #FFFAE0; border: 1px solid #FFED94; font: 400 13.5px/1.4 var(--ds-body); color: var(--ds-ink); }
 html body .main .pl-why span:not(#DS) { flex: 1 1 260px; }
 html body .main .pl-why select:not(#DS) { width: auto; min-width: 220px; }
 html body .main .pl-why input:not(#DS) { flex: 0 1 240px; }
-html body .main .pl-slip:not(#DS) { font-weight: 600; color: #067647; }
-html body .main .pl-slip.late:not(#DS) { color: #B42318; }
+html body .main .pl-slip:not(#DS) { font-weight: 600; color: #0F6F06; }
+html body .main .pl-slip.late:not(#DS) { color: #B61919; }
 /* the Gantt table keeps its natural width (the day width fills the space, src/timeline.js tlAvail), so the task column never swallows the free space */
 html body .main .pl-wrap .pl-grid:not(#DS) { width: max-content !important; min-width: 0 !important; }
 html body .main .pl-sec .pl-wrap:not(#DS) { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
@@ -471,7 +488,7 @@ html body .main .fp-wrap:not(#DS) { margin: 0 0 16px; }
 html body .main .fp-inline:not(#DS) { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; padding: 16px; border-radius: var(--ds-r-card); border: 1px solid var(--ds-border); background: var(--ds-page); }
 @media (max-width: 1100px) { html body .main .fp-inline:not(#DS) { grid-template-columns: minmax(0, 1fr); } }
 html body .fp-main:not(#DS) { display: flex; flex-direction: column; gap: 10px; min-width: 0; width: 100%; max-width: max(640px, calc((100vh - 190px) * 16 / 9)); justify-self: center; }
-html body .fp-stage:not(#DS) { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--ds-border); background: #F1F5F9; overflow: hidden; }
+html body .fp-stage:not(#DS) { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid var(--ds-border); background: var(--ds-subtle); overflow: hidden; }
 html body .fp-stage canvas:not(#DS) { display: block; width: 100%; height: 100%; cursor: pointer; }
 html body .fp-load:not(#DS) { position: absolute; inset: 0; display: grid; place-items: center; font: 500 14px/1.4 var(--ds-body); color: var(--ds-text2); }
 html body .fp-big:not(#DS) { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border: 0; padding: 0; border-radius: 50%; background: var(--ds-blue); box-shadow: 0 6px 20px rgba(21, 112, 239, .35); cursor: pointer; }
@@ -488,36 +505,36 @@ html body .fp-sub:not(#DS) { font: 400 13px/1.45 var(--ds-body); color: var(--ds
 html body .fp-ch:not(#DS) { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
 html body .fp-ch button:not(#DS) { display: flex; gap: 10px; align-items: baseline; text-align: left; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 10px; font: 500 13.5px/1.35 var(--ds-body); color: var(--ds-text); cursor: pointer; }
 html body .fp-ch button span:not(#DS) { flex: none; min-width: 34px; font-variant-numeric: tabular-nums; color: var(--ds-text2); }
-html body .fp-ch button:hover:not(#DS) { background: var(--ds-hover, #F5F7FA); }
-html body .fp-ch button.on:not(#DS) { background: var(--ds-selected); border-color: #B2CCFF; color: var(--ds-blue); }
+html body .fp-ch button:hover:not(#DS) { background: var(--ds-hover, #F5F5F5); }
+html body .fp-ch button.on:not(#DS) { background: var(--ds-selected); border-color: var(--ds-info-bd); color: var(--ds-blue); }
 html body .fp-acts:not(#DS) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
 /* full screen: the film and its controls on black, the film as big as fits */
-html body .fp-main:fullscreen:not(#DS), html body .fp-main.fp-max:not(#DS) { background: #0B0B12; padding: 16px 24px; justify-content: center; }
+html body .fp-main:fullscreen:not(#DS), html body .fp-main.fp-max:not(#DS) { background: #000000; padding: 16px 24px; justify-content: center; }
 html body .fp-main.fp-max:not(#DS) { position: fixed; inset: 0; z-index: 9000; max-width: none; }
 html body .fp-main:fullscreen:not(#DS) { max-width: none; }
-html body .fp-main:fullscreen .fp-stage:not(#DS), html body .fp-main.fp-max .fp-stage:not(#DS) { flex: 1; aspect-ratio: auto; border: 0; background: #0B0B12; }
+html body .fp-main:fullscreen .fp-stage:not(#DS), html body .fp-main.fp-max .fp-stage:not(#DS) { flex: 1; aspect-ratio: auto; border: 0; background: #000000; }
 html body .fp-main:fullscreen canvas:not(#DS), html body .fp-main.fp-max canvas:not(#DS) { object-fit: contain; }
-html body .fp-main:fullscreen .fp-time:not(#DS), html body .fp-main.fp-max .fp-time:not(#DS) { color: #E5E7EB; }
+html body .fp-main:fullscreen .fp-time:not(#DS), html body .fp-main.fp-max .fp-time:not(#DS) { color: #EAE9E9; }
 html body .fp-main:fullscreen .fp-ctl .btn:not(.primary):not(#DS), html body .fp-main.fp-max .fp-ctl .btn:not(.primary):not(#DS) { background: #fff; }
 /* guide films (user, 25 Nov 2026: "beautiful layout for the videos and attractive gradients"): before it plays, a film is a poster in a deep Facilio gradient
    (blue; violet for Claude; teal; pink). Pressed, the card becomes the player above, its film framed in the same gradient. In a list the open film takes the whole row */
-html body .fp-inline:not(#DS) { --fp-g: linear-gradient(120deg, #201C5B 0%, #262073 40%, #1A4FC4 80%, #1570EF 100%); }
-html body .fp-inline[data-tone="violet"]:not(#DS) { --fp-g: linear-gradient(120deg, #1D1A5E 0%, #3B2F9E 55%, #6D4AFF 100%); }
-html body .fp-inline[data-tone="teal"]:not(#DS) { --fp-g: linear-gradient(120deg, #201C5B 0%, #0E4C7A 50%, #0D9488 100%); }
-html body .fp-inline[data-tone="pink"]:not(#DS) { --fp-g: linear-gradient(120deg, #201C5B 0%, #5B2A8C 55%, #E5197F 100%); }
+html body .fp-inline:not(#DS) { --fp-g: linear-gradient(120deg, #00125E 0%, #001986 40%, #0024D6 80%, var(--ds-blue) 100%); }
+html body .fp-inline[data-tone="violet"]:not(#DS) { --fp-g: linear-gradient(120deg, #00125E 0%, #001DAE 55%, #7D63DC 100%); }
+html body .fp-inline[data-tone="teal"]:not(#DS) { --fp-g: linear-gradient(120deg, #00125E 0%, #001DAE 50%, #168F9B 100%); }
+html body .fp-inline[data-tone="pink"]:not(#DS) { --fp-g: linear-gradient(120deg, #00125E 0%, #3C229D 55%, #ED2780 100%); }
 html body .main .fp-inline:not(.on):not(.has-side):not(#DS) { display: block; max-width: 880px; padding: 0; border: 0; background: none; }
 html body .main .fp-inline:not(.on):not(.has-side) .fp-side:not(#DS), html body .main .fp-inline.has-side:not(.on) .fp-side :is(.fp-title, .fp-sub):not(#DS) { display: none; }
 html body .fp-inline:not(.on) .fp-main:not(#DS) { max-width: none; }
 html body .fp-inline:not(.on) .fp-stage:not(#DS) { aspect-ratio: auto; border: 0; background: none; overflow: visible; border-radius: var(--ds-r-panel); }
 html body .fp-inline.on .fp-stage:not(#DS) { border: 0; padding: 6px; background: var(--fp-g); box-shadow: 0 10px 28px rgba(32, 28, 91, .2); }
 html body .fp-inline.on .fp-stage canvas:not(#DS) { border-radius: 7px; background: #fff; object-fit: contain; }
-html body .fp-inline.on .fp-main:is(:fullscreen, .fp-max) .fp-stage:not(#DS) { padding: 0; background: #0B0B12; box-shadow: none; }
+html body .fp-inline.on .fp-main:is(:fullscreen, .fp-max) .fp-stage:not(#DS) { padding: 0; background: #000000; box-shadow: none; }
 html body .fp-poster:not(#DS) { position: relative; display: flex; align-items: flex-end; gap: 18px; width: 100%; aspect-ratio: 16 / 7; min-height: 190px; padding: 24px 26px; border: 0; border-radius: var(--ds-r-panel); text-align: left; color: #fff; cursor: pointer; overflow: hidden; background: radial-gradient(55% 140% at 100% 0%, rgba(255, 255, 255, .18) 0%, rgba(255, 255, 255, 0) 60%), var(--fp-g); box-shadow: 0 10px 30px rgba(32, 28, 91, .18); transition: transform .2s cubic-bezier(.32, .72, 0, 1), box-shadow .2s; }
 html body .fp-poster:not(#DS)::before { content: ""; position: absolute; right: 26px; top: 24px; width: 40%; aspect-ratio: 16 / 9; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .24); background: linear-gradient(rgba(255, 255, 255, .18) 0 16px, rgba(255, 255, 255, .06) 16px); }
 html body .fp-poster:hover:not(#DS) { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(32, 28, 91, .28); }
 html body .fp-poster:focus-visible:not(#DS) { outline: 3px solid #fff; outline-offset: -6px; }
 html body .fp-pi:not(#DS) { position: relative; z-index: 1; flex: none; width: 64px; height: 64px; border-radius: 50%; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); transition: transform .2s cubic-bezier(.32, .72, 0, 1); }
-html body .fp-pi:not(#DS)::after { content: ""; position: absolute; left: 26px; top: 20px; border-left: 20px solid #1570EF; border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+html body .fp-pi:not(#DS)::after { content: ""; position: absolute; left: 26px; top: 20px; border-left: 20px solid var(--ds-blue); border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
 html body .fp-poster:hover .fp-pi:not(#DS) { transform: scale(1.07); }
 html body .fp-poster .fp-tx:not(#DS) { position: relative; z-index: 1; min-width: 0; }
 html body .fp-poster .fp-tx small:not(#DS) { display: block; margin-bottom: 8px; font: 600 12px/1 var(--ds-head) !important; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .78) !important; -webkit-text-fill-color: currentColor !important; }
@@ -556,13 +573,11 @@ html body .main .fp-wrap > .btn:not(#DS):not(#DS2) { margin-top: 12px !important
 /* Flat rail and open reading (user, 25 Nov 2026: "why do we still have claymorphism"; "I don't like clicking to reveal the information"):
    rail icons stand flat on the white rail (no grey tile behind them); the open page keeps its light blue band, left bar and blue icon.
    Claude setup explanations are open cards: a clear heading, body text at reading size, lists in two columns when wide. */
-html body.in-proj nav.sidebar .rl-b > svg:not(#DS):not(#DS2) { background: transparent !important; padding: 4px !important; border-radius: 0 !important; }
-html body.in-proj nav.sidebar .rl-b.active > svg:not(#DS):not(#DS2) { background: transparent !important; color: var(--ds-blue) !important; }
 html body .main .cs-read:not(#DS):not(#DS2) { border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel, 14px) !important; box-shadow: none !important; background: #fff !important; }
 html body .main .cs-read > .card-h:not(#DS):not(#DS2) { background: transparent !important; border-bottom: 0 !important; padding: 20px 24px 4px !important; }
 html body .main .cs-read > .card-h h3:not(#DS):not(#DS2) { display: flex; align-items: center; gap: 10px; font: 600 18px/1.3 var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 !important; }
-html body .main .cs-read .card-b :is(.muted, .small.muted, .xs.muted):not(#DS):not(#DS2) { color: #475569 !important; }
-html body .main .cs-read > .card-b:not(#DS):not(#DS2) { padding: 10px 24px 22px 38px !important; font: 400 15px/1.65 var(--ds-body) !important; color: var(--ds-text, #33333D) !important; max-width: 1100px; }
+html body .main .cs-read .card-b :is(.muted, .small.muted, .xs.muted):not(#DS):not(#DS2) { color: var(--ds-text2) !important; }
+html body .main .cs-read > .card-b:not(#DS):not(#DS2) { padding: 10px 24px 22px 38px !important; font: 400 15px/1.65 var(--ds-body) !important; color: var(--ds-text, #283648) !important; max-width: 1100px; }
 html body .main .cs-read > .card-b :is(p, li, .small):not(#DS):not(#DS2) { font-size: 15px !important; line-height: 1.65 !important; }
 @media (min-width: 1200px) { html body .main .cs-read > .card-b > ul:not(#DS):not(#DS2) { columns: 2; column-gap: 40px; } html body .main .cs-read > .card-b li:not(#DS):not(#DS2) { break-inside: avoid; } }
 /* Mockup tab: bold words read at the size of their line; card titles are 17 px headings; the count chips keep their figure look (27 Nov 2026) */
@@ -573,3 +588,364 @@ html body.in-proj .main section.mk .mk-link :is(.mk-vk, .mk-vp):not(#DS):not(#DS
 @media (max-width: 600px) { html body header.navbar .co-pill:not(#DS) { font-size: 0 !important; gap: 0 !important; padding: 0 8px !important; } html body header.navbar .co-pill:not(#DS) svg { width: 18px !important; height: 18px !important; } }
 /* the BRD and guide paper show table headers as typed, like the Word export; the edit is saved from what is shown, so the page-wide capitals stored "COLUMN 1" (QA 27 Nov 2026) */
 html body .paper th:not(#DS) { text-transform: none !important; }
+
+/* ---------- Fields and cards, Facilio geometry (27 Nov 2026; docs/design/delivery-studio-design-system.md §3) ----------
+   Inputs, selects and text areas: white, 1 px #DBDBDB, 8 px corners, caption-grey placeholder; focus: blue border and a 3 px selection-blue ring.
+   Labels 12/500 ink. Checkboxes and radios follow the blue. Cards are flat (a hairline, no shadow). */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):not(.paper *):not(#DS) { background-color: #fff !important; border: 1px solid var(--ds-border-strong) !important; color: var(--ds-ink) !important; box-shadow: none !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input, select, textarea)::placeholder { color: var(--ds-muted) !important; opacity: 1; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus):not(.paper *):not(#DS) { border-color: var(--ds-muted) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):focus:not(.paper *):not(#DS) { border-color: var(--ds-blue) !important; box-shadow: 0 0 0 3px var(--ds-info-bd) !important; outline: none !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input, select, textarea):disabled:not(#DS) { background-color: var(--ds-subtle) !important; color: var(--ds-muted) !important; cursor: not-allowed; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input[type="checkbox"], input[type="radio"]):not(#DS) { accent-color: var(--ds-blue); }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.field > label, .fld > label, label.lbl, .form-row > label):not(#DS) { color: var(--ds-ink) !important; font: 500 12px/18px var(--ds-head) !important; }
+html body :is(.main, .adm-main) .card:not(#DS) { box-shadow: none !important; }
+html body :is(.main, .adm-main) table:not(.paper table):not(.brd-doc table):not(.xls-table):not(#DS) tbody tr:hover > td { background-color: var(--ds-canvas); }
+
+/* ---------- Facilio widgets, shared (27 Nov 2026; docs/design/delivery-studio-design-system.md §3):
+   KPI tiles: a flat white card with a hairline, label 12/500 caption grey in sentence case, figure 24/600 ink (no uppercase, no coloured numbers).
+   Chips, pills and sheet tabs: Facilio's 4 px corners (no round pills); the chosen one selection blue with blue text. ---------- */
+html body :is(.main, .adm-main) .kpi:not(#DS) { background: #fff !important; background-image: none !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: none !important; }
+html body :is(.main, .adm-main) .kpi:not(#DS)::before, html body :is(.main, .adm-main) .kpi:not(#DS)::after { display: none !important; }
+html body :is(.main, .adm-main) .kpi .kpi-l:not(#DS) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body :is(.main, .adm-main) .kpi .kpi-v:not(#DS) { color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; font: 500 32px/38px var(--ds-head) !important; letter-spacing: 0 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) :is(button, a, span, label):is(.pt-sh, [class*="chip"], [class*="pill"]):not(.btn):not([class*="dot"]):not(#DS) { border-radius: var(--ds-r-badge) !important; }
+html body :is(.main, .adm-main) .pt-sh:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border-strong) !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-head) !important; box-shadow: none !important; }
+html body :is(.main, .adm-main) .pt-sh:is([aria-selected="true"], .on, .active):not(#DS) { background: var(--ds-selected) !important; border-color: var(--ds-info-bd) !important; color: var(--ds-blue) !important; font-weight: 500 !important; }
+
+/* ---------- Text menu format (user, 27 Nov 2026: "icons format or text sidebar format"): the Facilio way, like its module tabs and section navigation:
+   white, 14 px ink text, grey icons, the open page on a grey square (#EAE9E9, 4 px corners) in 14/500, no blue bar; section captions 12 px caption grey. ---------- */
+html body:not(.nav-top) nav.sidebar:not(#DS) { background: #fff !important; border-right: 1px solid var(--ds-border) !important; }
+html body:not(.nav-top) nav.sidebar :is(.sb-item, .sb-title):not(#DS) { border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-title:not(#DS) { font-weight: 500 !important; }
+html body:not(.nav-top) nav.sidebar :is(.sb-item, .sb-title) svg:not(#DS) { color: var(--ds-icon) !important; }
+html body:not(.nav-top) nav.sidebar .sb-item:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; }
+html body:not(.nav-top) nav.sidebar .sb-item.active:not(#DS) { background: var(--ds-muted-fill) !important; color: var(--ds-ink) !important; font-weight: 500 !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-item.active:not(#DS)::before { display: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-sec:not(#DS) span { color: var(--ds-muted) !important; font: 500 12px/18px var(--ds-head) !important; }
+html body:not(.adm-compact) .adm-nav .adm-ni.on:not(#DS) { background: var(--ds-muted-fill) !important; color: var(--ds-ink) !important; border-radius: var(--ds-r-badge) !important; font-weight: 500 !important; }
+html body:not(.adm-compact) .adm-nav .adm-ni.on:not(#DS) :is(span, svg) { color: var(--ds-ink) !important; }
+html body:not(.adm-compact) .adm-nav .adm-ni.on:not(#DS)::before { display: none !important; }
+
+/* ---------- Module tabs in the top bar (Icons format; Facilio shell.global-header: logo, module tabs, then the switcher, bell and profile at the right end).
+   The tabs of the open stage sit after the logo, flat, 14 px, the open one on a grey square; they scroll sideways when they do not fit.
+   Several sections of one stage sit side by side with a hairline between them. The project chip moves to the right, where Facilio puts its site switcher. ---------- */
+html body header.navbar:not(#DS) { gap: 12px !important; }
+html body header.navbar > .left:not(#DS) { flex: 1 1 auto !important; min-width: 0 !important; }
+html body header.navbar > .center:not(#DS) { flex: 0 0 auto !important; margin-left: auto !important; }
+html body header.navbar .nb-tabs:not(#DS) { order: 4; flex: 1 1 auto; min-width: 0; margin-left: 4px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+html body header.navbar .nb-tabs:not(#DS)::-webkit-scrollbar { display: none; }
+html body header.navbar .nb-tabs nav.mt-bar:not(#DS) { display: flex !important; align-items: center !important; gap: 0 !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; position: static !important; }
+html body header.navbar .nb-tabs nav.mt-bar :is(.mt-in, .mt-in.here):not(#DS) { display: flex !important; align-items: center !important; gap: 2px !important; padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; min-width: 0 !important; flex: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-in + .mt-in:not(#DS) { border-left: 1px solid var(--ds-border-strong) !important; margin-left: 8px !important; padding-left: 8px !important; }
+html body header.navbar .nb-tabs nav.mt-bar :is(.mt-cap, .mt-sec, .mt-ic):not(#DS) { display: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-list:not(#DS) { display: flex !important; flex-wrap: nowrap !important; gap: 2px !important; padding: 0 !important; margin: 0 !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-t:not(#DS) { flex: none !important; white-space: nowrap !important; min-height: 32px !important; height: 32px !important; padding: 0 12px !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; background: transparent !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-head) !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-t:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-t.active:not(#DS) { background: var(--ds-muted-fill) !important; font-weight: 500 !important; color: var(--ds-ink) !important; }
+@media (max-width: 1500px) { html body.nav-top header.navbar .left > .title:not(#DS), html body.nav-top header.navbar .left > .title + .divider:not(#DS) { display: none !important; } }
+/* in the top bar only the open section's pages show (a Facilio module's tabs); the stage's other sections are in the rail flyout */
+html body header.navbar .nb-tabs nav.mt-bar .mt-in:not(.here):not(#DS) { display: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-in.here:not(#DS) { border-left: 0 !important; margin-left: 0 !important; padding-left: 0 !important; }
+/* Icons format: the right end of the top bar is compact like Facilio's (a small switcher, then icon buttons), so the module tabs get the room.
+   Search, Guide me and Preview as customer show only their icon (32 x 32); their names stay as tooltips and accessible names. */
+html body header.navbar .nb-proj:not(#DS) { max-width: 220px !important; }
+html body header.navbar .nb-proj .nb-pt small:not(#DS) { display: none !important; }
+html body header.navbar .nb-proj .nb-pt b:not(#DS) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+html body header.navbar :is(.gs-btn, .co-pill, [data-act="custPreview"]):not(#DS) { flex: 0 0 32px !important; max-width: 32px !important; width: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; justify-content: center !important; font-size: 0 !important; gap: 0 !important; overflow: hidden !important; }
+html body header.navbar :is(.gs-btn, .co-pill, [data-act="custPreview"]) :is(span, kbd, b):not(#DS) { display: none !important; }
+html body header.navbar :is(.gs-btn, .co-pill, [data-act="custPreview"]) svg:not(#DS) { width: 18px !important; height: 18px !important; flex: none; }
+html body header.navbar .nb-tabs.ovf:not(#DS) { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+
+/* one font everywhere (coverage register, 27 Nov 2026: 205 surfaces had headings in Plus Jakarta Sans or text in Inter set directly by older layers). Code, the BRD and Excel previews and the sign-in page keep theirs. */
+html body *:not(code):not(pre):not(kbd):not(samp):not(.paper):not(.paper *):not(.xls-table):not(.xls-table *):not(.brd-doc *):not(.auth):not(.auth *):not(#DS) { font-family: var(--ds-body) !important; }
+
+/* ---------- Values measured in a signed-in Facilio org (27 Nov 2026, docs/reports/facilio-org-ui-study-2026-11-27.md); where they differ from the demo
+   tenant measured first, the live product wins. ---------- */
+html body:not(#DS) { --ds-r-card: 8px; --ds-r-panel: 8px; --ds-req: #DE3500; --ds-kpi-bar: #0074D1; --ds-pop-ring: 0 0 0 .5px var(--ds-border); }
+/* top bar: translucent white with a 16 px blur, no hairline or shadow */
+html body header.navbar:not(#DS) { background: rgba(255, 255, 255, .5) !important; -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; border-bottom: 0 !important; box-shadow: none !important; }
+/* the project chip is Facilio's site switcher: #FAFAFA, 8 px corners */
+html body header.navbar .nb-proj:not(#DS) { background: var(--ds-canvas) !important; border-radius: var(--ds-r-btn) !important; }
+/* rail: 60 wide, hover #F5F5F5 */
+html body.nav-top .shell:not(#DS) { grid-template-columns: 60px 1fr !important; }
+html body.nav-top .shell > nav.sidebar:not(#DS) { width: 60px !important; min-width: 60px !important; border-right: 0 !important; }
+html body.in-proj nav.sidebar .rl-b:not(#DS) { width: 60px !important; }
+html body.in-proj nav.sidebar .rl-b:hover:not(.active):not(#DS) > svg { background: var(--ds-subtle) !important; }
+/* menus, flyouts and popovers: 4 px corners, a half-pixel hairline ring and the Facilio elevation */
+html body :is(.rl-fly, #userPop, .rv-menu-p):not(#DS) { border-radius: var(--ds-r-badge) !important; border: 0 !important; box-shadow: var(--ds-pop-ring), var(--ds-sh-float) !important; }
+/* page header: one #FAFAFA panel with a hairline and 8 px corners (the Facilio module header) */
+html body :is(.main .page-header, .adm-main .adm-hero):not(#DS) { background: var(--ds-canvas) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; padding: 12px 16px !important; margin: 0 0 16px !important; }
+/* table header labels 12/400 */
+html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(.xls-table):not(#DS) th, html body table.rv-table thead th:not(#DS) { font: 400 12px/18px var(--ds-head) !important; color: var(--ds-text2) !important; padding-top: 7px !important; padding-bottom: 7px !important; }
+/* KPI tiles keep 12 px corners and get the 6 px top bar (status tones keep their colour) */
+html body :is(.main, .adm-main) .kpi:not(#DS) { border-radius: 12px !important; box-shadow: inset 0 6px 0 var(--ds-kpi-bar) !important; padding-top: 18px !important; }
+html body :is(.main, .adm-main) .kpi.k-green:not(#DS) { box-shadow: inset 0 6px 0 var(--ds-ok) !important; }
+html body :is(.main, .adm-main) .kpi.k-amber:not(#DS) { box-shadow: inset 0 6px 0 var(--ds-warn) !important; }
+html body :is(.main, .adm-main) .kpi.k-red:not(#DS) { box-shadow: inset 0 6px 0 var(--ds-bad) !important; }
+/* form labels 12/400, the required mark #DE3500, focus a blue border with no ring */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.field > label, .fld > label, label.lbl, label.f, .form-row > label):not(#DS) { font: 400 12px/18px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(label.f, .field > label) :is(.req, .rq, b.req, em.req):not(#DS) { color: var(--ds-req) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):focus:not(.paper *):not(#DS) { box-shadow: none !important; }
+/* Tasks as a Facilio list page (27 Nov 2026): the sheets are a view selector in the toolbar, the list has the full width, settings sit in a gear menu */
+html body .main .pt-split.pt-flat:not(#DS) { display: block !important; }
+html body .main .pt-bar:not(#DS) { display: flex !important; flex-wrap: wrap; align-items: center !important; gap: 8px !important; }
+html body .main .pt-views .rv-menu-p:not(#DS) { left: 0 !important; right: auto !important; min-width: 280px !important; max-height: 60vh; overflow: auto; }
+html body .main .pt-views .rv-menu-p .pt-sh:not(#DS) { display: flex !important; justify-content: space-between !important; width: 100% !important; border: 0 !important; background: transparent !important; border-radius: var(--ds-r-badge) !important; padding: 8px 12px !important; text-align: left; }
+html body .main .pt-views .rv-menu-p .pt-sh:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body .main .pt-views .rv-menu-p .pt-sh:is(.on, [aria-selected="true"]):not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; }
+html body .main .pt-vsum:not(#DS) { border-radius: var(--ds-r-badge) !important; font-weight: 500 !important; }
+html body .main .pt-vsum .pt-shn:not(#DS), html body .main .pt-views .pt-shn:not(#DS) { margin-left: 8px; color: var(--ds-muted); font-weight: 400; }
+html body .main :is(.pt-more, .pt-cfg) .rv-menu-p .btn:not(#DS) { justify-content: flex-start !important; width: 100% !important; }
+html body .main .pt-cfg > summary:not(#DS)::after, html body .main .pt-views > summary:not(#DS)::after { margin-left: 6px; }
+html body .main .pt-cfg > summary.icon:not(#DS)::after { display: none; }
+/* ---------- Text menu format, the Facilio way (user, 27 Nov 2026: "fix the sidebar, which doesn't match the Facilio theme"): a #FAFAFA panel like Facilio's
+   side panels, rows like its menus and rail flyout (4 px corners, 14 px, #F5F5F5 hover), the open page in the selection blue, plain grey counts, neutral stage
+   numbers with the current stage on the rail's violet, no caption lines, a thin grey scrollbar. ---------- */
+html body:not(.nav-top) nav.sidebar:not(#DS) { background: var(--ds-canvas) !important; border-right: 1px solid var(--ds-border) !important; padding: 12px 8px !important; scrollbar-width: thin; scrollbar-color: var(--ds-border-strong) transparent; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar:not(#DS)::-webkit-scrollbar { width: 6px; } html body:not(.nav-top) nav.sidebar:not(#DS)::-webkit-scrollbar-thumb { background: var(--ds-border-strong); border-radius: 3px; } html body:not(.nav-top) nav.sidebar:not(#DS)::-webkit-scrollbar-track { background: transparent; }
+html body:not(.nav-top) nav.sidebar .search:not(#DS) { margin: 0 4px 8px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html body:not(.nav-top) nav.sidebar .search input:not(#DS) { height: 32px !important; border-radius: var(--ds-r-btn) !important; background: #fff !important; border: 1px solid var(--ds-border-strong) !important; box-shadow: none !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body:not(.nav-top) nav.sidebar .sb-sec:not(#DS) { padding: 16px 12px 4px !important; margin: 0 !important; border: 0 !important; background: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-sec:not(#DS)::before, html body:not(.nav-top) nav.sidebar .sb-sec:not(#DS)::after, html body:not(.nav-top) nav.sidebar .sb-sec span:not(#DS)::after, html body:not(.nav-top) nav.sidebar .sb-sec span:not(#DS)::before { display: none !important; content: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-sec span:not(#DS) { font: 500 12px/18px var(--ds-head) !important; color: var(--ds-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body:not(.nav-top) nav.sidebar .sb-title:not(#DS) { min-height: 36px !important; padding: 8px 12px !important; gap: 12px !important; border-radius: var(--ds-r-badge) !important; background: transparent !important; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-title:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body:not(.nav-top) nav.sidebar .sb-title svg:not(#DS) { width: 16px !important; height: 16px !important; color: var(--ds-text2) !important; }
+html body:not(.nav-top) nav.sidebar .sb-n:not(#DS) { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-head) !important; }
+html body:not(.nav-top) nav.sidebar .sb-chev:not(#DS) { color: var(--ds-muted) !important; opacity: 1 !important; }
+html body:not(.nav-top) nav.sidebar .sb-no:not(#DS) { width: 20px !important; height: 20px !important; min-width: 20px !important; border-radius: var(--ds-r-badge) !important; background: var(--ds-muted-fill) !important; color: var(--ds-text2) !important; box-shadow: none !important; font: 500 12px/20px var(--ds-head) !important; font-style: normal !important; text-align: center; }
+html body:not(.nav-top) nav.sidebar .sb-cur .sb-no:not(#DS) { background: var(--ds-nav-sel) !important; color: #fff !important; }
+html body:not(.nav-top) nav.sidebar .sb-done .sb-no:not(#DS) { background: var(--ds-ok-bg) !important; color: var(--ds-ok) !important; box-shadow: inset 0 0 0 1px var(--ds-ok-bd) !important; }
+html body:not(.nav-top) nav.sidebar .sb-item:not(#DS) { min-height: 36px !important; padding: 8px 12px 8px 44px !important; border-radius: var(--ds-r-badge) !important; background: transparent !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-item:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; }
+html body:not(.nav-top) nav.sidebar .sb-item.active:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; font-weight: 500 !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .sb-item.active:not(#DS)::before { display: none !important; }
+
+/* ---------- Chat panel (the Assistant), the Facilio way (user, 27 Nov 2026: "update the chat UI ... all theme has to be matched"): Facilio's dialog recipe
+   (white, 8 px corners, a hairline ring and the medium elevation), a 16/500 header over a hairline, 32 px ghost icon buttons, chips at 4 px, a composer that is a
+   Facilio field (1px #DBDBDB, 8 px, blue border on focus), and the floating button as Facilio's dark floating control (#283648, 8 px corners) instead of a glowing circle. ---------- */
+html body #asst:not(#DS) { border: 0 !important; border-radius: var(--ds-r-panel) !important; box-shadow: var(--ds-pop-ring), var(--ds-sh-high) !important; }
+html body #asst :is(.as-h, .as-head, header):not(#DS) { border-bottom: 1px solid var(--ds-border) !important; }
+html body #asst :is(.as-h, .as-head, header) :is(b, h2, h3, strong):not(#DS) { font: 500 16px/24px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body #asst :is(.as-ib, .as-mic):not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; border-radius: var(--ds-r-btn) !important; background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--ds-text2) !important; }
+html body #asst :is(.as-ib, .as-mic):hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body #asst .as-send:not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; border-radius: var(--ds-r-btn) !important; background: var(--ds-blue) !important; box-shadow: none !important; }
+html body #asst :is(.hp-chip, .as-chip):not(#DS) { border-radius: var(--ds-r-badge) !important; background: var(--ds-canvas) !important; border: 1px solid var(--ds-border-strong) !important; box-shadow: none !important; font: 400 12px/18px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body #asst :is(.as-in, .as-compose, .as-box):not(#DS) { border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; background: #fff !important; }
+html body #asst :is(.as-in, .as-compose, .as-box):focus-within:not(#DS) { border-color: var(--ds-blue) !important; }
+html body #asstTab:not(#DS) { width: 44px !important; height: 44px !important; border-radius: var(--ds-r-btn) !important; background: var(--ds-ink) !important; box-shadow: var(--ds-sh-low) !important; }
+html body #asstTab:hover:not(#DS) { background: var(--ds-text2) !important; }
+/* the older dropdown menus (details.mnu, e.g. Data onboarding and Mockup) as Facilio menus: white, 4 px corners, a hairline ring, the medium elevation, 14 px rows */
+html body .mnu-list:not(#DS) { background: #fff !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; box-shadow: var(--ds-pop-ring), var(--ds-sh-float) !important; padding: 4px !important; }
+html body .mnu-list :is(button, a):not(#DS) { border-radius: var(--ds-r-badge) !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; background: transparent !important; border: 0 !important; }
+html body .mnu-list :is(button, a):hover:not(#DS) { background: var(--ds-subtle) !important; }
+
+/* ---------- Forms as Facilio form pages (user, 27 Nov 2026: "every form and subform ... the format of how you see them in the demo org"; study §5):
+   the side panel becomes a full page under the top bar on Facilio's light grey: a header bar (icon + title 16/500, hairline, 8 px), the form as one
+   centred 720 px white card, and a footer bar with the actions on the right. Wide panels (tables inside) get 1100 px. Same markup, so every form keeps its fields and save. ---------- */
+html body #drawer.scrim.is-open:not(#DS) { top: 62px !important; background: var(--ds-canvas) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-radius: 0 !important; overflow: auto !important; }
+html body #drawer .drawer:not(#DS) { position: relative !important; inset: auto !important; transform: none !important; width: min(784px, calc(100% - 48px)) !important; max-width: none !important; height: auto !important; min-height: calc(100% - 32px) !important; margin: 16px auto !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; display: flex !important; flex-direction: column !important; gap: 12px !important; }
+html body #drawer .drawer.wide:not(#DS) { width: min(1100px, calc(100% - 48px)) !important; }
+html body #drawer .drawer > .drawer-h:not(#DS) { position: sticky !important; top: 0 !important; z-index: 2; background: rgba(255, 255, 255, .92) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-panel) !important; padding: 12px 32px !important; box-shadow: none !important; }
+html body #drawer .drawer > .drawer-h :is(h2, h3, b):not(#DS) { font: 500 16px/24px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body #drawer .drawer > .drawer-b:not(#DS) { flex: 1 0 auto !important; overflow: visible !important; background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; padding: 24px 32px !important; max-height: none !important; }
+html body #drawer .drawer > .drawer-f:not(#DS) { position: sticky !important; bottom: 0 !important; z-index: 2; background: rgba(255, 255, 255, .92) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-panel) !important; padding: 12px 32px !important; display: flex !important; justify-content: flex-end !important; gap: 8px !important; box-shadow: none !important; }
+html body #drawer .drawer > .drawer-b :is(h3, h4, .sec-h):not(#DS) { font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+
+/* ---------- Settings pages in the Facilio Setup layout (user, 27 Nov 2026; study §7, its structure in today's Facilio colours): the section tabs become a
+   240 px left navigation panel (#FAFAFA, hairline, 8 px; rows 36 px, 14 px, 4 px corners; the open section in the selection blue), the content on the right. ---------- */
+html body .main .page:has(> .tabs):has(> .page-body.st-page):not(#DS) { display: grid !important; grid-template-columns: 240px minmax(0, 1fr) !important; column-gap: 24px !important; align-items: start !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > :not(.tabs):not(.page-body):not(#DS) { grid-column: 1 / -1 !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs:not(#DS) { grid-column: 1 !important; display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 2px !important; padding: 8px !important; background: var(--ds-canvas) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; position: sticky !important; top: 76px !important; overflow: visible !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab:not(#DS) { justify-content: flex-start !important; text-align: left !important; min-height: 36px !important; padding: 8px 12px !important; margin: 0 !important; border-radius: var(--ds-r-badge) !important; box-shadow: none !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab:hover:not(.active):not(#DS) { background: var(--ds-subtle) !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab.active:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; font-weight: 500 !important; box-shadow: none !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .page-body:not(#DS) { grid-column: 2 !important; min-width: 0 !important; }
+
+/* ---------- Badges, chips and tiles everywhere: Facilio's 4 px corners (coverage register, 27 Nov 2026: round pills left on Project cycle, Tasks, Solution
+   document, Traceability, What's new, the chat panel's area chips, Discover more samples, and inline border-radius:999px spans) ---------- */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(.tl-goff, .lc-badge, .kb-ty, .sd-src, .tq-p, .wn-k, .wn-a, .pt-st, .aa-sev, label.chk, .ki-area, .sd-here, [class*="-badge"], [class*="-chip"], [class*="-tag"], [class*="-pill"]):not(.btn):not([class*="dot"]):not([role="switch"]):not(#DS) { border-radius: var(--ds-r-badge) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(span, a, label, b, em, small)[style*="radius:999"]:not(#DS), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(span, a, label, b, em, small)[style*="radius: 999"]:not(#DS), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(span, a, label, b, em, small)[style*="radius:99px"]:not(#DS), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(span, a, label, b, em, small)[style*="radius: 99px"]:not(#DS) { border-radius: var(--ds-r-badge) !important; }
+html body :is(.main, .drawer) .tg2-tile:not(#DS) { border-radius: var(--ds-r-btn) !important; }
+/* the stage step marker ("You are here", "Behind") at 12 px, the smallest size Facilio uses for text */
+html body .main .sd-here:not(#DS) { font-size: 12px !important; }
+
+/* ---------- Stage F list pages (27 Nov 2026; docs/design/delivery-studio-design-system.md §4 List): header = title, one line, New <record> + More (V.moreMenu);
+   one toolbar row (.pt-bar: view selector V.viewMenu, V.listSearch, filters, count); one table card. Every button inside a More menu is a plain 14 px menu row,
+   whatever its variant in the page code (primary, danger, sm), so a page keeps its markup and data-act hooks. ---------- */
+html body .main .ls-more .rv-menu-p :is(.btn, a.btn):not(#DS) { justify-content: flex-start !important; width: 100% !important; min-height: 36px !important; padding: 8px 12px !important; background: transparent !important; box-shadow: none !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; text-align: left; white-space: nowrap; }
+html body .main .ls-more .rv-menu-p :is(.btn, a.btn) *:not(#DS) { color: inherit !important; }
+html body .main .ls-more .rv-menu-p :is(.btn, a.btn):hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body .main .ls-more .rv-menu-p .btn.danger:not(#DS) { color: var(--ds-bad) !important; }
+html body .main .ls-more .rv-menu-p :is(.btn, a.btn):disabled:not(#DS) { color: var(--ds-muted) !important; background: transparent !important; }
+html body .main .ls-more .rv-menu-p .ls-sep:not(#DS) { height: 1px; margin: 4px 0; background: var(--ds-border); }
+html body .main .ls-more .rv-menu-p .ls-cap:not(#DS) { padding: 6px 12px 2px; color: var(--ds-muted) !important; font: 500 12px/18px var(--ds-head) !important; }
+html body .main .page-header .ph-acts:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html body .main .pt-bar.ls-bar:not(#DS) { margin: 0 0 12px !important; }
+html body .main .pt-bar.ls-bar .pt-count:not(#DS) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-head) !important; }
+html body .main .wf-bar.ls-bar:not(#DS) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 0 !important; }
+html body .main .wf-bar.ls-bar .wf-note:not(#DS) { flex: 1 1 360px; min-width: 0; margin: 0 !important; }
+
+/* ---------- Stage F record pages (§4 Record; study §4): Back as a quiet link, the ID 14/500 caption grey, the title 16/500 with its status pill, a ⋯/More menu;
+   a main column of section cards and a side column (327 px in the org) of small widgets with a label-over-value field grid. ---------- */
+html body .main .page-header.rc-head .btn.rc-back:not(.primary):not(#DS) { display: inline-flex !important; padding: 0 !important; min-height: 0 !important; height: auto !important; background: none !important; box-shadow: none !important; border: 0 !important; color: var(--ds-text2) !important; font: 400 14px/20px var(--ds-body) !important; margin: 0 0 6px !important; }
+html body .main .page-header.rc-head .t > p.rc-id:not(#DS) { margin: 0 !important; color: var(--ds-muted) !important; font: 500 14px/20px var(--ds-head) !important; }
+html body .main .rc-head h1 .tag:not(#DS) { vertical-align: 2px; margin-left: 8px; font: 400 12px/18px var(--ds-body) !important; }
+html body .main .page-body.rc-page:not(#DS) { max-width: none !important; display: grid !important; grid-template-columns: minmax(0, 1fr) 327px; gap: 16px; align-items: start; }
+html body .main .rc-page .rc-main:not(#DS) { min-width: 0; background: #fff; border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); padding: 16px; }
+html body .main .rc-page .rc-side:not(#DS) { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 16px; }
+html body .main .rc-grid:not(#DS) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+html body .main .rc-grid dt:not(#DS) { color: var(--ds-ink) !important; font: 500 12px/18px var(--ds-head) !important; margin: 0; }
+html body .main .rc-grid dd:not(#DS) { color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { html body .main .page-body.rc-page:not(#DS) { grid-template-columns: minmax(0, 1fr); } html body .main .rc-page .rc-side:not(#DS) { position: static; } }
+
+/* ---------- Stage F dashboards (§4 Dashboard; study §2): a section band (16/500 on #FAFAFA, 40 high, 4 px), widget cards (white, hairline, 12 px, padding 16,
+   title 14/500) and KPI cards (12 px, the 6 px top bar from the shared .kpi rule, label 12/400 grey, figure 32/500, a 12 px grey line under it). ---------- */
+html body :is(.main, .adm-main) .dw-band:not(#DS) { display: flex !important; align-items: center !important; min-height: 40px !important; padding: 0 12px !important; margin: 0 0 12px !important; background: var(--ds-canvas) !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 500 16px/24px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body :is(.main, .adm-main) .dw-band:not(#DS)::before, html body :is(.main, .adm-main) .dw-band:not(#DS)::after { display: none !important; content: none !important; }
+html body :is(.main, .adm-main) .dw-card:not(#DS) { background: #fff !important; background-image: none !important; border: 1px solid var(--ds-border) !important; border-radius: 12px !important; box-shadow: none !important; }
+html body :is(.main, .adm-main) :is(.cs-card, .proj-card, .rp-tile).dw-card:not(#DS) { padding: 16px !important; }
+/* the dashboard list (Dashboard Gallery categories), Facilio's 280 px left panel: #FAFAFA, hairline, 8 px; rows 36 px, 14 px, 4 px corners, the chosen one selection blue */
+html body .main .dw-list:not(#DS) { background: var(--ds-canvas) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; box-shadow: none !important; padding: 8px !important; align-self: start; }
+html body .main .dw-list > .card-h:not(#DS) { background: transparent !important; border: 0 !important; padding: 4px 8px 8px !important; }
+html body .main .dw-list > .card-h h3:not(#DS) { font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body .main .dw-list .list-item:not(#DS) { min-height: 36px; padding: 8px !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; background: transparent !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-text2) !important; cursor: pointer; }
+html body .main .dw-list .list-item:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body .main .dw-list .list-item.sel:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; font-weight: 500 !important; }
+html body :is(.main, .adm-main) .dw-card :is(.dw-h, > header h3, > header h2):not(#DS) { margin: 0 0 12px !important; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body :is(.main, .adm-main) button.kpi:not(#DS) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important; gap: 4px !important; min-height: 108px !important; padding: 18px 16px 12px !important; text-align: left !important; cursor: pointer; }
+html body :is(.main, .adm-main) button.kpi:hover:not(#DS) { border-color: var(--ds-border-strong) !important; }
+html body :is(.main, .adm-main) .kpi :is(.cs-stat-s, .kpi-s):not(#DS) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-head) !important; }
+/* Tasks grid (coverage register: round status pills and 11.5 px initials): the status a 4 px pill, the owner initials at 12 px */
+html body .main .pt-grid .pt-st:not(#DS) { border-radius: var(--ds-r-badge) !important; font-size: 12px !important; }
+html body .main .pt-grid .pt-av:not(#DS) { font-size: 12px !important; }
+
+/* ---------- Search fields, one box each (user, 27 Nov 2026: "fix the search bars"; study §1 and §3: 32 px in menus, 40 px on pages, 8 px corners, a #DBDBDB
+   hairline, the icon inside, focus = the box border turns Facilio blue, no second ring). The menu search: the wrapper is the field, the input is bare. ---------- */
+html body:not(.nav-top) nav.sidebar .search:not(#DS) { display: flex !important; align-items: center !important; gap: 8px !important; height: 32px !important; margin: 0 4px 8px !important; padding: 0 10px !important; background: #fff !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; }
+html body:not(.nav-top) nav.sidebar .search:focus-within:not(#DS) { border-color: var(--ds-blue) !important; }
+html body:not(.nav-top) nav.sidebar .search svg:not(#DS) { position: static !important; flex: none !important; width: 16px !important; height: 16px !important; color: var(--ds-muted) !important; margin: 0 !important; }
+html body:not(.nav-top) nav.sidebar .search input:not(#DS) { flex: 1 1 auto !important; min-width: 0 !important; height: 30px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; }
+/* text fields show focus with their blue border only (Facilio), not the 2 px outline as well */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], nav.sidebar, header.navbar) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):focus-visible:not(#DS) { outline: none !important; }
+html body :is(.main, .adm-main) :is(.tl-search, .tk-sw, .fx-qw) input:focus:not(#DS) { border-color: var(--ds-blue) !important; }
+
+/* ---------- Page header as Facilio's module header panel: the panel rule above (#FAFAFA, hairline, 8 px) lost to the older transparent header rule at the top
+   of this file, whose selector list weighs one class more. The doubled class gives this one the same weight, and it comes later. ---------- */
+html body :is(.main .page-header.page-header, .adm-main .adm-hero.adm-hero):not(#DS) { background: var(--ds-canvas) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; padding: 12px 16px !important; margin: 0 0 16px !important; box-shadow: none !important; }
+/* the header panel carries no inner lines: an older layer drew a hairline over the actions and another under the panel */
+html body .main .page-header .ph-acts:not(#DS) { border: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
+html body .main .page-header:not(#DS)::after { display: none !important; content: none !important; }
+/* Tasks grid rows like Facilio list rows: 40 px, one line, long text cut with an ellipsis (the full text is in the task) */
+html body .main .pt-grid tbody td:not(#DS) { height: 40px !important; padding-top: 6px !important; padding-bottom: 6px !important; vertical-align: middle !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html body .main .pt-grid .pt-av:not(#DS) { display: inline-grid !important; vertical-align: middle !important; margin-right: 6px !important; }
+/* the icon rail flush on the page like Facilio's (study §1: no background, border or corners; D-04 in the test register) */
+html body nav.sidebar > .rl:not(#DS) { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+/* task-type chips as Facilio pills (study §3: one blue pill, ink text), not a colour per type; status keeps its dot and word */
+html body :is(.main, .drawer) .kb-ty:not(#DS) { background: var(--ds-selected) !important; border: 1px solid var(--ds-info-bd) !important; color: var(--ds-ink) !important; border-radius: var(--ds-r-badge) !important; font: 400 12px/18px var(--ds-body) !important; padding: 1px 6px !important; }
+html body .main .pt-bar.ls-bar:not(#DS) { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; }
+
+/* ---------- Project search as Facilio's search palette (measured in the org, 27 Nov 2026): 656 px wide, 100 px from the top, centred, white, 8 px corners,
+   the high elevation, no dimmed backdrop; a 40 px #F5F5F5 field with no border; rows 42 px with a 24 px #F3F7FF icon tile, 14 px #384A62 text and a chevron,
+   the chosen row on the selection blue; a 34 px footer of key hints in small grey key chips. ---------- */
+html body .gs-panel:not(#DS) { position: fixed; z-index: 9000; top: 100px; left: 50%; transform: translateX(-50%); width: min(656px, calc(100vw - 32px)); max-height: calc(100vh - 140px); display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 0 2px rgba(5, 16, 30, .05), 0 8px 8px rgba(5, 16, 30, .03), 0 16px 40px rgba(5, 16, 30, .12); padding: 8px; font-family: var(--ds-body); }
+html body .gs-panel .gs-f:not(#DS) { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; background: var(--ds-subtle); border-radius: 8px; color: var(--ds-text2); cursor: text; flex: none; }
+html body .gs-panel .gs-f input:not(#DS) { flex: 1 1 auto; min-width: 0; height: 38px !important; border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; padding: 0 !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body .gs-panel .gs-out:not(#DS) { overflow: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
+html body .gs-panel .gs-h:not(#DS) { padding: 8px 8px 4px; color: var(--ds-muted); font: 500 12px/18px var(--ds-head); }
+html body .gs-panel .gs-note:not(#DS) { padding: 10px 8px; color: var(--ds-muted); font: 400 12px/18px var(--ds-body); }
+html body .gs-panel .gs-r:not(#DS) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px; border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer; color: var(--ds-text2); font: 400 14px/20px var(--ds-body); }
+html body .gs-panel .gs-r:is(:hover, .on):not(#DS) { background: var(--ds-selected); }
+html body .gs-panel .gs-ic:not(#DS) { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--ds-selected); color: var(--ds-blue); }
+html body .gs-panel .gs-ic svg:not(#DS) { width: 14px; height: 14px; }
+html body .gs-panel .gs-t1:not(#DS) { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+html body .gs-panel .gs-t1 b:not(#DS) { font: 500 14px/20px var(--ds-body); color: var(--ds-ink); }
+html body .gs-panel :is(.gs-k, .gs-x):not(#DS) { font: 400 12px/18px var(--ds-body); color: var(--ds-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .gs-panel .gs-ch:not(#DS) { flex: none; color: var(--ds-muted); display: grid; }
+html body .gs-panel mark:not(#DS) { background: var(--ds-warn-bg); color: inherit; border-radius: 2px; }
+html body .gs-panel .gs-foot:not(#DS) { flex: none; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; min-height: 34px; padding: 8px 8px 0; margin-top: 8px; border-top: 1px solid var(--ds-border); color: var(--ds-text2); font: 400 12px/18px var(--ds-body); }
+html body .gs-panel .gs-foot kbd:not(#DS) { display: inline-block; margin-right: 4px; padding: 0 5px; border: 1px solid var(--ds-border-strong); border-radius: 4px; background: var(--ds-canvas); font: 400 12px/18px var(--ds-body); color: var(--ds-text2); }
+
+/* ---------- Settings in the Facilio Setup frame (the org's Setup, 27 Nov 2026; today's Facilio colours, not Setup's older ones): a 240 px left panel
+   (#FAFAFA, hairline, 8 px) with a search and collapsible categories (14/500), pages 36 px, 14 px, 4 px corners, the open one in the selection blue with a 2 px
+   blue edge; the page on the right with its own header and its sections as a tab row. ---------- */
+html body .main .su-wrap:not(#DS) { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+html body .main .su-nav:not(#DS) { position: sticky; top: 72px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--ds-canvas); border: 1px solid var(--ds-border); border-radius: var(--ds-r-panel); max-height: calc(100vh - 96px); overflow: auto; }
+html body .main .su-nav .tl-search:not(#DS) { width: 100% !important; margin: 0 0 6px !important; }
+html body .main .su-nav .tl-search input:not(#DS) { height: 36px !important; }
+html body .main .su-g > summary:not(#DS) { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 8px; border-radius: var(--ds-r-badge); cursor: pointer; list-style: none; color: var(--ds-ink); font: 500 14px/20px var(--ds-head); }
+html body .main .su-g > summary:not(#DS)::-webkit-details-marker { display: none; }
+html body .main .su-g > summary:not(#DS)::before { content: ""; width: 6px; height: 6px; margin: 0 4px; border-right: 1.5px solid var(--ds-icon); border-bottom: 1.5px solid var(--ds-icon); transform: rotate(-45deg); transition: transform .12s ease-out; }
+html body .main .su-g[open] > summary:not(#DS)::before { transform: rotate(45deg); }
+html body .main .su-g > summary:hover:not(#DS) { background: var(--ds-subtle); }
+html body .main .su-i:not(#DS) { display: flex; width: 100%; min-height: 36px; align-items: center; padding: 8px 12px 8px 30px; border: 0; border-radius: var(--ds-r-badge); background: transparent; text-align: left; cursor: pointer; color: var(--ds-ink); font: 400 14px/20px var(--ds-body); box-shadow: none; }
+html body .main .su-i:hover:not(.on):not(#DS) { background: var(--ds-subtle); }
+html body .main .su-i.on:not(#DS) { background: var(--ds-selected); color: var(--ds-blue); font-weight: 500; box-shadow: inset 2px 0 0 var(--ds-blue); }
+html body .main .su-none:not(#DS) { padding: 8px; color: var(--ds-muted); font: 400 12px/18px var(--ds-body); }
+html body .main .su-main > .page-header:not(#DS) { margin-top: 0 !important; }
+@media (max-width: 1100px) { html body .main .su-wrap:not(#DS) { grid-template-columns: minmax(0, 1fr); } html body .main .su-nav:not(#DS) { position: static; max-height: none; } }
+
+/* ---------- Top bar like the org's (27 Nov 2026): module tabs that do not fit go into a ⋯ menu (182 px, 4 px corners, the hairline ring and the medium
+   elevation), so the tab strip no longer scrolls under a fade; the project switcher is a button like Facilio's site switcher (#FAFAFA, 8 px, 32 high, a chevron). ---------- */
+html body header.navbar .nb-tabs:not(#DS) { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-list:not(#DS) { overflow: visible !important; }
+html body header.navbar .mt-more > summary.mt-t:not(#DS) { list-style: none; cursor: pointer; padding: 0 10px !important; font-weight: 700 !important; letter-spacing: 1px; }
+html body header.navbar .mt-more > summary:not(#DS)::-webkit-details-marker { display: none; }
+html body header.navbar .mt-more > summary:not(#DS)::after { display: none !important; content: none !important; }
+html body header.navbar .mt-more .rv-menu-p:not(#DS) { left: 0 !important; right: auto !important; min-width: 182px !important; padding: 4px !important; }
+html body header.navbar .mt-more .rv-menu-p .btn:not(#DS) { justify-content: flex-start !important; width: 100% !important; min-height: 41px !important; padding: 0 12px !important; border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; white-space: nowrap; }
+html body header.navbar .mt-more .rv-menu-p .btn:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body header.navbar button.nb-proj:not(#DS) { display: inline-flex !important; align-items: center !important; gap: 8px !important; height: 32px !important; padding: 0 8px !important; border: 0 !important; cursor: pointer; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; text-align: left; }
+html body header.navbar button.nb-proj:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body header.navbar button.nb-proj .nb-chev:not(#DS) { flex: none; color: var(--ds-icon); }
+/* the palette field: no border or ring of its own, even on focus (the panel is a [role=dialog], which the general field focus rule also targets) */
+html body #gsPal .gs-f input.gs-in:not(#DS), html body #gsPal .gs-f input.gs-in:focus:not(#DS) { border: 0 !important; box-shadow: none !important; outline: none !important; background: transparent !important; border-radius: 0 !important; }
+
+/* ---------- One clean Back (user, 27 Nov 2026: "provide clean back button"), Facilio's record header "← Back": a quiet 32 px text button, arrow and words in
+   #384A62 14/400, no frame, a soft grey on hover, the blue focus mark. A record page has its own Back in its header, so the page-level one is not shown there. ---------- */
+html body .main :is(.nav-back, .rc-head .btn.rc-back):not(#DS) { display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 32px !important; min-height: 32px !important; padding: 0 10px 0 6px !important; margin: 0 0 8px -6px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; border-radius: var(--ds-r-btn) !important; color: var(--ds-text2) !important; font: 400 14px/20px var(--ds-body) !important; text-decoration: none !important; cursor: pointer; width: auto !important; }
+html body .main :is(.nav-back, .rc-head .btn.rc-back):hover:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
+html body .main :is(.nav-back, .rc-head .btn.rc-back):focus-visible:not(#DS) { outline: 2px solid var(--ds-blue) !important; outline-offset: 1px !important; }
+html body .main .page:has(.rc-head) > .nav-back:not(#DS) { display: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-t[hidden]:not(#DS) { display: none !important; }
+html body header.navbar .nb-tabs nav.mt-bar:not(#DS) { overflow: visible !important; }
+html body #gsPal .gs-r:not(#DS) { display: flex !important; height: auto !important; min-height: 42px !important; align-items: center !important; grid-template-columns: none !important; padding: 8px !important; }
+html body #gsPal .gs-r .gs-t1:not(#DS) { display: flex !important; flex-direction: column !important; gap: 0 !important; }
+html body #gsPal .gs-out > *:not(#DS) { flex-shrink: 0 !important; }
+html body #gsPal .gs-r:not(#DS) { margin: 0 !important; }
+
+/* ---------- Documents & Files in the Facilio Docs layout (the org's document page, 27 Nov 2026): a #FAFAFA filter band with filter chips (icon-less here),
+   the search and a Table / Grid switch; one card with the count at its top; names as blue links with a file icon; the folder as a small grey chip. ---------- */
+html body .main .dc-fbar:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; margin: 0 0 12px; background: var(--ds-canvas); border: 1px solid var(--ds-border); border-radius: var(--ds-r-panel); }
+html body .main .dc-fchip select:not(#DS) { height: 32px !important; min-width: 0 !important; width: auto !important; padding: 0 28px 0 12px !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; background-color: #fff !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body .main .dc-fbar .tl-search:not(#DS) { width: 260px !important; }
+html body .main .dc-fbar .tl-search input:not(#DS) { height: 32px !important; }
+html body .main .dc-card:not(#DS) { padding: 0 !important; overflow: hidden; }
+html body .main .dc-card .dc-top:not(#DS) { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border-bottom: 1px solid var(--ds-border); }
+html body .main .dc-card .tbl-wrap:not(#DS) { border: 0 !important; border-radius: 0 !important; }
+html body .main .docs-name:not(#DS) { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--ds-blue); font: 400 14px/20px var(--ds-body); cursor: pointer; text-align: left; }
+html body .main .docs-name:hover:not(#DS) { text-decoration: underline; }
+html body .main .dc-fi:not(#DS) { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--ds-r-badge); background: var(--ds-selected); color: var(--ds-blue); }
+html body .main .dc-chip:not(#DS) { display: inline-block; padding: 1px 6px; border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-badge); background: var(--ds-subtle); color: var(--ds-text2); font: 500 12px/18px var(--ds-body); white-space: nowrap; }
+html body .main .dc-grid:not(#DS) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 12px; }
+html body .main .dc-tile:not(#DS) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid var(--ds-border); border-radius: var(--ds-r-panel); background: #fff; min-width: 0; }
+html body .main .dc-tile .dc-ta:not(#DS) { display: flex; gap: 4px; margin-top: 4px; }
+html body .main :is(.docs-tbl, .dc-tile) button.docs-name:not(#DS), html body .main :is(.docs-tbl, .dc-tile) button.docs-name *:not(svg *):not(#DS) { color: var(--ds-blue) !important; font-weight: 400 !important; }
+/* Training & Guides switch (User Guide Builder / Video to Guide) as a plain Facilio tab row, not two dark cards (user, 27 Nov 2026: "fix these buttons") */
+html body .main nav.tabs.tp-tabs:not(#DS) { display: flex !important; gap: 0 !important; padding: 0 !important; margin: 0 0 16px !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--ds-border) !important; border-radius: 0 !important; box-shadow: none !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab:not(#DS) { display: inline-flex !important; align-items: center !important; gap: 6px !important; height: 40px !important; min-height: 40px !important; padding: 0 12px !important; margin: 0 0 -1px !important; background: transparent !important; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; width: auto !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab:hover:not(.active):not(#DS) { color: var(--ds-ink) !important; background: var(--ds-subtle) !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab.active:not(#DS) { color: var(--ds-blue) !important; font-weight: 500 !important; border-bottom-color: var(--ds-blue) !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab .pt-shn:not(#DS) { color: var(--ds-muted) !important; font-weight: 400 !important; }
+/* the chat composer as one Facilio field (user, 27 Nov 2026: "fix this ui as well in chat assistant"): one hairline box, blue on focus; the text area inside it
+   has no border or ring of its own; the tools are 32 px square ghost buttons, Send a 32 px blue square, the mode chip 4 px */
+html body #asst .as-crow:not(#DS) { border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; background: #fff !important; box-shadow: none !important; outline: none !important; padding: 8px !important; }
+html body #asst .as-crow:focus-within:not(#DS) { border-color: var(--ds-blue) !important; box-shadow: none !important; }
+html body #asst .as-crow textarea#asM:not(#DS), html body #asst .as-crow textarea#asM:focus:not(#DS) { border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; padding: 2px 4px !important; resize: none !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body #asst .as-tools .as-mic:not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; background: transparent !important; box-shadow: none !important; color: var(--ds-text2) !important; }
+html body #asst .as-tools .as-mic:hover:not(#DS), html body #asst .as-tools .as-mic[aria-pressed="true"]:not(#DS) { background: var(--ds-subtle) !important; }
+html body #asst .as-tools .as-send:not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; background: var(--ds-blue) !important; box-shadow: none !important; color: #fff !important; }
+html body #asst .as-tools .as-send:hover:not(#DS) { background: var(--ds-blue-h) !important; }
+html body #asst .as-tools .as-chip#asMode:not(#DS) { height: 28px !important; padding: 0 8px !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-badge) !important; background: var(--ds-canvas) !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 500 12px/18px var(--ds-head) !important; }
+html body #asst .as-comp:not(#DS) { box-shadow: none !important; background: transparent !important; }
