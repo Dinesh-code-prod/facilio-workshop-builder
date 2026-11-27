@@ -6,7 +6,7 @@ const args = process.argv.slice(2), flag = n => (args.find(a => a.startsWith('--
 const OUT = args.find(a => !a.startsWith('--')) || 'tests/ui/out/qa-ui-register.json';
 const only = flag('only') ? flag('only').split(',') : null, skip = (flag('skip') || '').split(',').filter(Boolean), LIMIT = Number(flag('timeout') || 240) * 1000;
 // helpers and long animation or film tools, not pass/fail checks
-const NOT_CHECKS = ['devserver', 'use-edge', 'csp-watch', '_shot_login', 'intro-frames', 'road-frames', 'road-frames-live', 'tree-slide', 'shots', 'report', 'wide', 'public'];
+const NOT_CHECKS = ['devserver', 'use-edge', 'csp-watch', '_shot_login', 'intro-frames', 'road-frames', 'road-frames-live', 'tree-slide', 'shots', 'report', 'wide', 'public', 'exports'];   // exports: superseded by exports-all (see its header)
 // checks default to different ports; every one is pointed at one server, except those whose first argument is an output folder
 const BASE = flag('base') || 'http://localhost:4173', OUT_FIRST = ['audit', 'exports', 'exports-all', 'ref-theme-sweep'];
 const all = fs.readdirSync('tests/ui').filter(f => f.endsWith('.mjs')).map(f => f.replace(/\.mjs$/, '')).filter(n => !NOT_CHECKS.includes(n));

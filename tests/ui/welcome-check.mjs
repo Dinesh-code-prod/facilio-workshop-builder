@@ -8,7 +8,8 @@ const res = []; const check = (n, ok, d) => { res.push(ok); console.log((ok ? 'o
 async function run(label, url, skip) {
   await p.goto(BASE + url); await p.reload(); await p.waitForSelector('[data-act="openWelcome"]', { timeout: 10000 }); await p.waitForTimeout(700);
   const box = await p.$eval('[data-act="openWelcome"]', e => { const r = e.getBoundingClientRect(); return { h: Math.round(r.height), bg: getComputedStyle(e).backgroundColor, img: getComputedStyle(e).backgroundImage, vis: r.width > 0 }; });
-  check(label + ': highlighted button shown', box.vis && (box.bg === 'rgb(21, 112, 239)' || /gradient/.test(box.img)) && box.h >= 44, JSON.stringify(box));
+  // since 5c3cb0b (23 Nov 2026) the sign-in page itself is Facilio blue, so the button is a light glass one on it; 40 px since 992e130 (7 Nov)
+  check(label + ': highlighted button shown', box.vis && (box.bg === 'rgb(21, 112, 239)' || /gradient/.test(box.img) || /^rgba\(255, 255, 255, 0\.[1-9]/.test(box.bg)) && box.h >= 40, JSON.stringify(box));
   await p.screenshot({ path: `${OUT}/${label}-signin.png` });
   const t0 = Date.now(); await p.click('[data-act="openWelcome"]');
   const started = await p.waitForFunction(() => window.__ri && document.querySelector('.ri canvas'), null, { timeout: 5000 }).then(() => true, () => false); check(label + ': road journey starts', started);

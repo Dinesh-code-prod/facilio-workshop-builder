@@ -1,3 +1,6 @@
+// SUPERSEDED (27 Nov 2026) by tests/ui/exports-all.mjs, which seeds its own project and checks every export listed here (same names) with the current
+// buttons. This older audit opens the longest-named project of the local data and expects the customer "Emirates National Engineering", which the
+// local data no longer has, and several of its export buttons have moved since. Kept for reference; tools/qa-run-ui.mjs leaves it out.
 // On this PC run with the Edge channel: PW_CHANNEL=msedge node tests/ui/exports.mjs
 // Export audit: triggers every generated export from the real UI (button clicks in a browser, against the local preview
 // server and its mock platform), saves each downloaded file and checks its CONTENT, not just that a file arrived:

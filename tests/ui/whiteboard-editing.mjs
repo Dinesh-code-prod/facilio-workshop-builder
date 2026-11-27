@@ -11,14 +11,14 @@ const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }
 const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
 await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => { const r = await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Whiteboard editing', customer: 'Acme' }) }); return (await r.json()).project.id; });
-await p.goto(BASE + `/#/p/${pid}/whiteboard`); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await p.waitForTimeout(1200);
+await p.goto(BASE + `/#/p/${pid}/whiteboard`); const late = p.waitForResponse(/\/mailtasks\?/, { timeout: 15000 }).catch(() => { }); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await late; await p.waitForTimeout(600);   // the page is drawn again about 1 s (helper banner) and 3 s (open mail tasks) after it opens; start after that
 await p.click('[data-act="wbNew"]'); await p.fill('#wbName', 'Editing test'); await p.click('#drawer .btn.primary'); await p.waitForSelector('#wbSvg'); await p.waitForTimeout(500);
 
 const ST = () => p.evaluate(() => { const s = window.FWBViews.whiteboardState; return JSON.parse(JSON.stringify({ nodes: s.B.nodes, edges: s.B.edges, sel: [...s.sel] })); });
 const screen = id => p.evaluate(i => { const s = window.FWBViews.whiteboardState; const n = s.B.nodes.find(x => x.id === i); const v = s.B.view; const r = document.getElementById('wbSvg').getBoundingClientRect(); return { x: r.left + v.x + (n.x + n.w / 2) * v.z, y: r.top + v.y + (n.y + n.h / 2) * v.z }; }, id);
 const pathOf = eid => p.evaluate(i => { const g = document.querySelector(`#wbSvg [data-e="${i}"] path:nth-of-type(2)`); return g ? g.getAttribute('d') : null; }, eid);
 async function dragNode(id, dx, dy, mods) { const c = await screen(id); if (mods) await p.keyboard.down(mods); await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + dx / 2, c.y + dy / 2, { steps: 4 }); await p.mouse.move(c.x + dx, c.y + dy, { steps: 4 }); await p.mouse.up(); if (mods) await p.keyboard.up(mods); await p.waitForTimeout(150); }
-async function addFlows(q, n) { await p.click('[data-act="wbFlows"]'); await p.waitForSelector('#wbFlist .wb-fi'); await p.fill('#wbFq', q); await p.waitForTimeout(150); const ins = await p.$$('#wbFlist .wb-fi:not([hidden]) input'); for (const i of ins.slice(0, n)) await i.check(); await p.click('#wbFlowsGo'); await p.waitForTimeout(600); }
+async function addFlows(q, n) { await p.click('[data-act="wbFlows"]'); await p.waitForSelector('#wbFlist .wb-fi'); await p.fill('#wbFq', q); await p.waitForTimeout(150); const ins = await p.$$('#wbFlist .wb-fi:not([hidden]) input:not([value^="pre:"]):not([value^="cf:"])'); for (const i of ins.slice(0, n)) await i.check(); await p.click('#wbFlowsGo'); await p.waitForTimeout(600); }
 
 // one work order flow
 await addFlows('work order', 1);

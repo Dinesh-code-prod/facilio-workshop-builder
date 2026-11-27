@@ -2,8 +2,8 @@
 // same line, so it never ran and the sessions were never saved (8 days unseen). This flags a `//` comment that holds statements: an assignment or a
 // call ending in `;`, followed by another one. Prose comments do not look like that. Scans src/, work/server/ and work/src/.
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
-const files = ['src', 'work/server', 'work/src'].flatMap(d => fs.readdirSync(d).filter(f => /\.(m?js)$/.test(f)).map(f => path.join(d, f)));
-const STMT = /[A-Za-z_$][\w$.]*(\[[^\]]*\])?\s*(=[^=>]|\()[^;]{0,200};\s*[A-Za-z_$][\w$.]*(\[[^\]]*\])?\s*(=[^=>]|\()[^;]{0,200};/;   // two statements in a row
+const files = ['src', 'work/server', 'work/src', 'tests', 'tests/ui'].flatMap(d => fs.readdirSync(d).filter(f => /\.(m?js)$/.test(f)).map(f => path.join(d, f)));
+const STMT = /(?:await\s+)?[A-Za-z_$][\w$.]*(\[[^\]]*\])?\s*(=[^=>]|\()[^;]{0,200};\s*(?:await\s+)?[A-Za-z_$][\w$.]*(\[[^\]]*\])?\s*(=[^=>]|\()[^;]{0,200};/;   // two statements in a row (an await in front counts)
 const bad = [];
 for (const f of files) fs.readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
   // the comment part: a `//` outside strings, regex literals and URLs (a rough cut: the code before it ends with ; , { } or ) and the `//` is followed by a space)

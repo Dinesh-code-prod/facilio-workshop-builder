@@ -6,7 +6,7 @@ const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; c
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Privacy', customer: 'P' }) })).json()).project.id);
 await p.goto(BASE + `/?nointro#/p/${pid}/privacy`); await p.reload(); await p.waitForSelector('h1:has-text("Privacy and data")', { timeout: 20000 }); await p.waitForTimeout(800);
-const txt = await p.locator('main').innerText();
+const txt = await p.locator('main').textContent();   // textContent: the parts are folded since 7c6f118 (7 Nov 2026, "Help tabs: fold long parts")
 check('the page shows what is stored, retention, cookies and the terms', /What is stored and who can see it/.test(txt) && /How long data is kept/.test(txt) && /no cookies of its own/.test(txt) && /Terms of use/.test(txt));
 const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-act="dsrDownload"]')]); check('Download my data gives a JSON file', /\.json$/.test(dl.suggestedFilename()));
 await p.click('[data-act="dsrRequest"]'); await p.waitForSelector('.dialog [data-r="1"]'); await p.click('.dialog [data-r="1"]'); await p.waitForTimeout(800); check('a deletion request is recorded and shown', /Deletion request/.test(await p.locator('main').innerText()));

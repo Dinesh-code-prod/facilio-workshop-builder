@@ -7,11 +7,11 @@
 // Usage: node tests/ui/whiteboard-hover-delete.mjs [baseUrl] [outDir]   (start the preview first: npm run preview)
 import { chromium } from 'playwright'; import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://localhost:4173'; const OUT = process.argv[3] || 'tests/ui/out'; fs.mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await b.newPage({ viewport: { width: 1440, height: 1200 } });
 const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d ? '  (' + d + ')' : '')); };
 await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => { const r = await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Whiteboard delete', customer: 'Acme' }) }); return (await r.json()).project.id; });
-await p.goto(BASE + `/#/p/${pid}/whiteboard`); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await p.waitForTimeout(1200);
+await p.goto(BASE + `/#/p/${pid}/whiteboard`); const late = p.waitForResponse(/\/mailtasks\?/, { timeout: 15000 }).catch(() => { }); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await late; await p.waitForTimeout(600);   // the page is drawn again about 1 s (helper banner) and 3 s (open mail tasks) after it opens; start after that
 await p.click('[data-act="wbNew"]'); await p.fill('#wbName', 'Delete test'); await p.click('#drawer .btn.primary'); await p.waitForSelector('#wbSvg'); await p.waitForTimeout(500);
 
 const ST = () => p.evaluate(() => { const s = window.FWBViews.whiteboardState; return JSON.parse(JSON.stringify({ nodes: s.B.nodes, edges: s.B.edges, sel: [...s.sel], undo: s.undo.length })); });
