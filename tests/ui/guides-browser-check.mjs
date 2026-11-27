@@ -1,9 +1,10 @@
 // On this PC run with the Edge channel: PW_CHANNEL=msedge node tests/ui/guides-browser-check.mjs http://localhost:4191 [outDir]
 // Training guides & videos, file-browser style (24 Nov 2026), and the guide document page, at 1920x1080 on a project shaped like the live one
 // (a UAT guide with 19 sections, some still empty; a user guide; nine videos still to make; one ready video):
-// one blue button per screen, + New menu, folders first and a new folder at the top highlighted, Back (button and browser) out of a folder,
-// a row click puts its actions in the command bar, Enter opens, tiles and sort, Videos to make folded; the guide's first section shows on the paper
-// without scrolling, the tool switch and "What the drafts read" sit behind one chip. No page errors.
+// the FTR > UAT guide > Training path, one Ask-Claude form (four kinds; UAT asks for the window, environment and testers) whose one blue button is Ask Claude,
+// New folder, folders first and a new folder at the top highlighted, Back (button and browser) out of a folder, a row click puts its actions in the command bar,
+// Enter opens, tiles, Videos to make folded; the guide's first section shows on the paper without scrolling and the paper scrolls inside its box (27 Nov 2026),
+// the tool switch and "What the drafts read" sit behind one chip. No page errors.
 import { chromium } from 'playwright'; import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://localhost:4173'; const OUT = process.argv[3] || 'tests/ui/out'; fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -21,20 +22,32 @@ await p.evaluate(() => { const F = window.FWB, w = {}; for (let i = 1; i <= 9; i
 await p.waitForTimeout(600);
 
 // it opens on Tiles: Module-guide cards under one heading per kind (25 Nov 2026)
-const tileHeads = await p.$$eval('.fb .tr-sec h2', h => h.map(x => x.textContent.trim()));
+const tileHeads = await p.$$eval('.fb .tr-sec:not(.gf-lib) h2', h => h.map(x => x.textContent.trim()));
 check('the page opens on Tiles: cards under User guides, UAT guides and Videos', tileHeads.join('|') === 'User guides|UAT guides|Videos' && (await p.locator('.fb .ll-wrap.fb-item .ll-card').count()) >= 4, tileHeads.join('|'));
 check('the UAT guide (plan kind uat) is a card under UAT guides', /UAT guide/.test(await p.textContent('.fb .ll-grid[aria-label="UAT guides"]')) && !(await p.$('.fb .ll-card[data-view="uatguide"]')));   // the UAT guide page is not in the menu, so the library does not open it
 await p.screenshot({ path: `${OUT}/guides-browser-tiles-first.png` });
 await p.click('[data-act="fbView"][data-v="list"]'); await p.waitForTimeout(300);
 
+// the path and the one form
+check('the path shows FTR report, UAT guide, Training guides, with Training open', /FTR report.*UAT guide.*Training guides/s.test(await p.textContent('.gf-path')) && /Training guides/.test(await p.textContent('.gf-step.on')));
+check('the form offers four kinds', (await p.evaluate(() => [...document.querySelectorAll('.gf-kind button')].map(x => x.textContent).join(','))) === 'User guide,Training guide,UAT guide,Video script');
+await p.click('[data-act="gfKind"][data-v="uat"]'); await p.waitForTimeout(200);
+check('UAT asks for the testing window, where they test and the testers, not the reader', (await p.locator('#gfFrom, #gfTo, #gfEnv, #gfTesters').count()) === 4 && !(await p.locator('#gfAud').count()));
+await p.fill('#gfFrom', '2026-12-01'); await p.fill('#gfTo', '2026-12-12'); await p.fill('#gfEnv', 'https://sandbox.example.com'); await p.fill('#gfTesters', 'Priya, agent'); await p.click('[data-act="gfSend"]'); await p.waitForTimeout(1500);
+const job = ((await api('GET', '/projects/' + pid + '/jobs')).jobs || []).find(j => j.kind === 'make_guide');
+check('Ask Claude queues one make_guide job for UAT with the facts in its note', job && job.params.section === 'uat' && /UAT window: 2026-12-01 to 2026-12-12\. Environment: https:\/\/sandbox\.example\.com\. Testers: Priya, agent\./.test(job.params.note), job && job.params.note);
+await p.evaluate(() => window.FWBViews.studioJobs.load(true)); await p.waitForTimeout(800); await p.evaluate(() => window.FWBViews.render()); await p.waitForTimeout(200);
+check('the status line says it was sent to Claude', /Sent to your Claude: UAT guide/.test(await p.textContent('.gf-st')));
+await p.click('[data-act="gfKind"][data-v="user"]'); await p.waitForTimeout(200);
+await p.screenshot({ path: `${OUT}/guides-browser-form.png` });
 // the list
-const pr = await primaries(); check('one blue button on the page: + New', pr.length === 1 && /\+ New/.test(pr[0]), pr.join(' | '));
+const pr = await primaries(); check('one blue button on the page: Ask Claude', pr.length === 1 && /Ask Claude/.test(pr[0]), pr.join(' | '));
 check('the list has column headers Name, Type, Status, Modified', /Name.*Type.*Status.*Modified/s.test(await p.textContent('.fb-head')));
 check('the nine videos still to make are folded into one closed "Videos to make" group', /Videos to make\s*9/.test(await p.textContent('.fb-group > summary')) && !(await p.evaluate(() => document.querySelector('.fb-group').open)));
 check('ready items lead, newest first', (await p.evaluate(() => [...document.querySelectorAll('.fb-list:not(.fb-group *) .tr-row .fb-name')].map(x => x.textContent))).join('|') !== '', (await p.evaluate(() => [...document.querySelectorAll('.page-body > .fb-list .tr-row .fb-name')].map(x => x.textContent))).join(' | '));
 await p.screenshot({ path: `${OUT}/guides-browser-list.png` });
-await p.click('.fb-new > summary'); check('+ New offers Guide, Video and Folder', (await p.evaluate(() => [...document.querySelectorAll('.fb-new .tr-more-m .btn')].map(x => x.textContent.trim()))).join(',') === 'Guide,Video,Folder');
-await p.click('.fb-new [data-act="tgFolderNew"]'); await p.fill('#tgf_n', 'Technicians'); await p.click('[data-act="tgFolderMake"]'); await p.waitForTimeout(500);
+check('no + New menu and no wizard', !(await p.locator('.fb-new, .tr-wz').count()));
+await p.click('.fb-bar [data-act="tgFolderNew"]'); await p.fill('#tgf_n', 'Technicians'); await p.click('[data-act="tgFolderMake"]'); await p.waitForTimeout(500);
 check('the new folder is the first row, selected, highlighted and focused', await p.evaluate(() => { const r = document.querySelector('.fb-list .fb-item'); return /Technicians/.test(r.textContent) && r.classList.contains('sel') && r.classList.contains('fb-flash') && document.activeElement === r; }));
 check('with a folder selected its actions show in the command bar', /Open.*Rename.*Delete folder/s.test(await p.textContent('.fb-sel')));
 await p.screenshot({ path: `${OUT}/guides-browser-newfolder.png` });
@@ -54,12 +67,9 @@ await p.goBack(); await p.waitForTimeout(400);
 check('the browser Back button leaves the folder too (still on this page)', !(await p.locator('.fb-back').count()) && (await p.locator('.fb-bar').count()) === 1 && /\/guides/.test(p.url()));
 // tiles and sort
 await p.click('[data-act="fbView"][data-v="tiles"]'); await p.waitForTimeout(200);
-check('Tiles shows the folder first as a large card under Folders', (await p.textContent('.fb .tr-sec h2')).trim() === 'Folders' && /Technicians/.test(await p.textContent('.fb .ll-grid .ll-wrap.fb-item')));
+check('Tiles shows the folder first as a large card under Folders', (await p.textContent('.fb .tr-sec:not(.gf-lib) h2')).trim() === 'Folders' && /Technicians/.test(await p.textContent('.fb .ll-grid .ll-wrap.fb-item')));
 await p.screenshot({ path: `${OUT}/guides-browser-tiles.png` });
-await p.click('[data-act="fbView"][data-v="list"]'); await p.selectOption('#fbSort', 'name'); await p.waitForTimeout(200);
-const names = await p.evaluate(() => [...document.querySelectorAll('.page-body > .fb-list .tr-row:not(.tr-folder) .fb-name')].map(x => x.textContent));
-check('Sort by name orders the items A to Z', names.join('|') === names.slice().sort((a, c) => a.localeCompare(c, undefined, { sensitivity: 'base' })).join('|'), names.join(' | '));
-await p.selectOption('#fbSort', 'newest');
+await p.click('[data-act="fbView"][data-v="list"]'); await p.waitForTimeout(200);
 await p.click('.fb-group > summary'); await p.waitForTimeout(200);
 check('opening Videos to make shows quiet "Make in Comet" actions, never a blue button', (await p.locator('.fb-group .tr-row [data-act="trVidOpen"].link').count()) === 9 && (await primaries()).length === 1);
 
@@ -67,6 +77,8 @@ check('opening Videos to make shows quiet "Make in Comet" actions, never a blue 
 await p.evaluate(() => { const S = window.FWB.S; S.ui.ugOpen = 'ugUat'; S.ui.ugTab = 'doc'; window.FWBViews.go('guidebuilder'); }); await p.waitForSelector('.dp-word .paper', { timeout: 15000 }); await p.waitForTimeout(500);
 const vis = await p.evaluate(() => { const box = document.querySelector('.paper-scroll').getBoundingClientRect(), h = document.querySelector('.dp-sec h1').getBoundingClientRect(); return { boxTop: Math.round(box.top), h1Top: Math.round(h.top), inBox: h.top >= box.top && h.bottom <= box.bottom, inWin: h.bottom <= innerHeight }; });
 check('the UAT guide shows its first section on the paper without scrolling', vis.inBox && vis.inWin, JSON.stringify(vis));
+const sc = await p.evaluate(() => { const ps = document.querySelector('.paper-scroll'), w = document.querySelector('.dp-word'); ps.scrollTop = 600; return { box: Math.round(w.getBoundingClientRect().height), ph: ps.clientHeight, sh: ps.scrollHeight, top: ps.scrollTop }; }); await p.evaluate(() => { document.querySelector('.paper-scroll').scrollTop = 0; });
+check('the paper scrolls inside its box like the BRD (the box keeps its height)', sc.sh > sc.ph && sc.top === 600 && sc.ph <= sc.box, JSON.stringify(sc));
 check('all 19 sections are on the paper, empty ones say so', (await p.locator('.dp-sec').count()) === 19 && (await p.locator('.dp-sec .dp-none').count()) === 9);
 check('no tool switch, explainer or "What the drafts read" above the document; one inputs chip instead', !(await p.locator('.tp-tabs:visible, .pg:visible, .tp-srcs:visible').count()) && (await p.locator('.ug-tabrow .ug-chip').count()) === 1, await p.textContent('.ug-chip'));
 const gp = await primaries(); check('one blue button on the guide page (Approve, for the owner)', gp.length <= 1, gp.join(' | '));

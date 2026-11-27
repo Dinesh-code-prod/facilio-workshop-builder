@@ -772,3 +772,45 @@ html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(sp
 html body :is(.main, .drawer) .tg2-tile:not(#DS) { border-radius: var(--ds-r-btn) !important; }
 /* the stage step marker ("You are here", "Behind") at 12 px, the smallest size Facilio uses for text */
 html body .main .sd-here:not(#DS) { font-size: 12px !important; }
+/* document views (BRD, FTR, guides): the one grid row keeps the box height, so the outline and the paper scroll inside it instead of being cut off */
+html body .word:not(#DS) { grid-template-rows: minmax(0, 1fr) !important; }
+html body .word > .word-main:not(#DS), html body .word > .word-nav:not(#DS) { min-height: 0 !important; }
+/* guide flow (27 Nov 2026): the FTR -> UAT guide -> Training path, Claude's status line, the one Ask-Claude form */
+html body .gf-path:not(#DS) { display: flex; align-items: stretch; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
+html body .gf-path .gf-step:not(#DS) { flex: 1 1 220px; display: flex; align-items: center; gap: 10px; text-align: left; background: #fff; border: 1px solid #EAE9E9; border-radius: 12px; padding: 10px 12px; cursor: pointer; color: #283648; font: inherit; min-height: 56px; }
+html body .gf-path .gf-step:hover:not(#DS) { border-color: #DBDBDB; background: #FAFAFA; }
+html body .gf-path .gf-step.on:not(#DS) { border-color: #0024D6; box-shadow: inset 0 0 0 1px #0024D6; }
+html body .gf-path .gf-step:focus-visible:not(#DS) { outline: 2px solid #0024D6; outline-offset: 2px; }
+html body .gf-path .gf-no:not(#DS) { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #F1F3F8; color: #283648; font-size: 13px; font-weight: 600; flex: none; }
+html body .gf-path .gf-step.on .gf-no:not(#DS) { background: #0024D6; color: #fff; }
+html body .gf-path .gf-tx:not(#DS) { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+html body .gf-path .gf-tx b:not(#DS) { font-size: 14px; font-weight: 500; }
+html body .gf-path .gf-tx small:not(#DS) { font-size: 12px; color: #607796; }
+html body .gf-path .gf-tag:not(#DS) { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #607796; white-space: nowrap; }
+html body .gf-path .gf-tag i:not(#DS) { width: 7px; height: 7px; border-radius: 50%; background: #DBDBDB; }
+html body .gf-path .gf-tag.ok i:not(#DS) { background: #49B83F; }
+html body .gf-path .gf-tag.next:not(#DS) { color: #0024D6; font-weight: 500; }
+html body .gf-path .gf-tag.next i:not(#DS) { background: #0024D6; }
+html body .gf-path .gf-arr:not(#DS) { align-self: center; color: #DBDBDB; font-size: 18px; }
+html body .gf-st:not(#DS) { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 0 0 14px; border: 1px solid #EAE9E9; border-radius: 12px; background: #fff; }
+html body .gf-st .gf-dot:not(#DS) { width: 8px; height: 8px; border-radius: 50%; background: #0024D6; flex: none; }
+html body .gf-st.run .gf-dot:not(#DS) { animation: gfPulse 1.4s ease-in-out infinite; }
+html body .gf-st.ask:not(#DS) { background: #FFF8E1; border-color: #F5DE8A; }
+html body .gf-st.ask .gf-dot:not(#DS) { background: #E2BC00; }
+html body .gf-st.err:not(#DS) { background: #FDEDEE; border-color: #F6C6CA; }
+html body .gf-st.err .gf-dot:not(#DS) { background: #D93848; }
+html body .gf-st .sp:not(#DS) { flex: 1; }
+@keyframes gfPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { html body .gf-st.run .gf-dot:not(#DS) { animation: none; } }
+html body .gf-make:not(#DS) { margin: 0 0 12px; }
+html body .gf-make .gf-kind:not(#DS) { margin: 0 0 10px; flex-wrap: wrap; }
+html body .gf-make .gf-lead:not(#DS) { margin: 0 0 12px; max-width: 760px; }
+html body .gf-make .gf-hint:not(#DS) { margin: -4px 0 12px; }
+html body .gf-make .gf-grid:not(#DS) { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0 0 10px; }
+html body .gf-make .gf-grid .gf-wide:not(#DS) { grid-column: 1 / -1; }
+html body .gf-make .gf-grid :is(select, input, textarea):not(#DS) { width: 100%; }
+html body .gf-make .gf-docs:not(#DS) { gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 0; }
+html body .gf-lib:not(#DS) { margin-top: 18px; }
+html body .gf-make .gf-pkg:not(#DS) { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin: 0 0 12px; border: 1px solid #EAE9E9; border-radius: 8px; background: #FAFAFA; }
+html body .gf-make .gf-pkg .gf-pkg-t:not(#DS) { flex: 1 1 320px; min-width: 0; }
+html body .gf-make .gf-pkg .tr-chk:not(#DS) { margin: 0; }

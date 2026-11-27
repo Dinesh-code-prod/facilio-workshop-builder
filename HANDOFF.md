@@ -1,5 +1,10 @@
 # Handoff
 
+**GUIDES, UAT GUIDE AND FTR: ONE ASK-CLAUDE FLOW (27 Nov 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Plan and status: `docs/plans/GUIDES-UAT-FTR-FLOW-2026-11-27.md`.
+- Training, UAT guide and FTR pages show the FTR > UAT guide > Training path, Claude's status line and one Ask-Claude form; Claude's drafts are filed as guides; the live org package travels with guide and FTR requests. The guide document scrolls inside its box.
+- Not checked: a real Claude run end to end; `tests/ui/guide-draft-check.mjs` stops at a reload where the "Text you had not saved" box covers the page (not confirmed whether it predates this change).
+- Left uncommitted on purpose: another session's QA work (BRD lock in api.mjs, kickoff.js, quickfacts.js, rangefilter.js, package.json, .gitignore, launch.json, tests/ui route fixes, new tests and tools/qa-run-ui.mjs).
+
 **CONNECTOR TOOLS MERGED: 40 TO 32 (27 Nov 2026, branch `feat/facilio-reference-ds`, NOT on main, NOT deployed).** The facilio.work platform allows 40 tools, and the connector was full.
 - **Merged:**
   - `transcripts`: action list, read, search, minutes. Was get_transcripts, get_transcript, search_transcripts, get_mom_pack.

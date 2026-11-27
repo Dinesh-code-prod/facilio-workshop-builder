@@ -1,6 +1,6 @@
 /* UAT = the FTR report + the UAT guide, both written by the person's Claude (job make_ftr, and make_guide uat).
    FTR Report page: tab Report (HTML per module, use case, test case and result, read from Claude's saved draft) and tab Excel (the existing workbook editor).
-   UAT guide page: ask Claude, read the draft, open it. No form to fill in: the test cases come from the FTR. Loaded after src/pageguide.js, which wraps the same page. */
+   UAT guide page: the path, what Claude is doing, the guide it made, and one form (src/guideslist.js V.guideFlow). Loaded after src/pageguide.js, which wraps the same page. */
 (function (root) {
   'use strict';
   const F = root.FWB, V = root.FWBViews; if (!F || !V || !V.ftr || !V.ftrReport) return;
@@ -18,8 +18,10 @@
   const tab = () => (S.ui.ftrTab === 'excel' ? 'excel' : 'report');
   ACT.ftrTabSet = a => { S.ui.ftrTab = a.getAttribute('data-v'); V.render(); };
 
-  ACT.ftrWrite = a => send(a, { kind: 'make_ftr', section: 'write', note: 'Write or refresh the FTR report for every module in scope.' }, 'Sent to Claude. The report shows here when it is ready.');
-  ACT.ftrCheck = a => send(a, { kind: 'make_ftr', section: 'check', note: 'Check the organisation configuration against the test cases, test through the Facilio connector and take pictures.' }, 'Sent to Claude. It checks the organisation and adds results and pictures.');
+  // the newest live org package of the project travels as the ref (Claude reads it through project_jobs file_urls), so the report follows what is really configured
+  const withPkg = (job, said) => { const pk = V.guideFlow && V.guideFlow.pkg(); return [pk ? Object.assign(job, { ref: pk.id }) : job, said + (pk ? ' It also reads the live org package ' + pk.name + '.' : '')]; };
+  ACT.ftrWrite = a => send(a, ...withPkg({ kind: 'make_ftr', section: 'write', note: 'Write or refresh the FTR report for every module in scope.' }, 'Sent to Claude. The report shows here when it is ready.'));
+  ACT.ftrCheck = a => send(a, ...withPkg({ kind: 'make_ftr', section: 'check', note: 'Check the organisation configuration against the test cases, test through the Facilio connector and take pictures.' }, 'Sent to Claude. It checks the organisation and adds results and pictures.'));
   ACT.ftrChange = () => V.drawer('Change the FTR report', '<label class="f" for="fr_n">What should change?</label><textarea id="fr_n" rows="4" maxlength="500" placeholder="For example: add a test case for approvals in Work Orders, or shorten the steps."></textarea><p class="small muted">Claude changes the report and the HTML view. It keeps results it has not re-tested.</p>', '<span class="spacer"></span><button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="ftrChangeGo">Ask Claude</button>');
   ACT.ftrChangeGo = a => { const n = (document.getElementById('fr_n') || {}).value || ''; if (!n.trim()) { V.toast('Write what should change.', 4000, true); return; } V.closeDrawer(); send(a, { kind: 'make_ftr', section: 'change', note: n.replace(/\s+/g, ' ').trim().slice(0, 500) }, 'Sent to Claude.'); };
   // ---------- the FTR report as an editable document, drafted like the BRD (user, 24 Nov 2026) ----------
@@ -67,24 +69,24 @@
       if (V.isCustomer && V.isCustomer() && !latestFtr()) return h.apply(this, arguments);
       I().load(['ai']); const out = h.apply(this, arguments);
       if (tab() === 'excel') return typeof out === 'string' ? out.replace('<div class="page-body">', () => '<div class="page-body">' + tabs('excel')) : out;
-      return '<div class="page-header"><div class="t"><h1>FTR Report</h1><p>Every module, its use cases, test cases and results. Claude writes it; you can also keep the Excel version.</p></div></div><div class="page-body">' + tabs('report') + (I().ready(['ai']) ? reportPage() : '<div class="muted" style="padding:20px">Loading…</div>') + '</div>';
+      return '<div class="page-header"><div class="t"><h1>FTR Report</h1><p>Every module, its use cases, test cases and results. Claude writes it; you can also keep the Excel version.</p></div></div><div class="page-body">' + (V.guidePath ? V.guidePath('ftr') : '') + tabs('report') + (I().ready(['ai']) ? reportPage() : '<div class="muted" style="padding:20px">Loading…</div>') + '</div>';
     };
     o.mount = function () { if (tab() === 'excel' && m) return m.apply(this, arguments); };
   };
   wrapFtr();
 
   // ---------- UAT guide ----------
-  ACT.uatgMake = a => send(a, { kind: 'make_guide', section: 'uat', note: 'Built from the FTR report test cases: what each tester tries, module by module, in plain words.' }, 'Sent to Claude. The UAT guide shows here when it is ready.');
-  ACT.uatgChange = () => V.drawer('Change the UAT guide', '<label class="f" for="ug_n">What should change?</label><textarea id="ug_n" rows="4" maxlength="500" placeholder="For example: add a section for approvers, or make the steps shorter."></textarea>', '<span class="spacer"></span><button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="uatgChangeGo">Ask Claude</button>');
-  ACT.uatgChangeGo = a => { const n = (document.getElementById('ug_n') || {}).value || ''; if (!n.trim()) { V.toast('Write what should change.', 4000, true); return; } V.closeDrawer(); send(a, { kind: 'change_guide', section: 'uat', note: n.replace(/\s+/g, ' ').trim().slice(0, 500) }, 'Sent to Claude.'); };
+  ACT.uatgChange = () => V.drawer('Change the UAT guide', '<label class="f" for="ug_n">What should change?</label><textarea id="ug_n" rows="4" maxlength="500" placeholder="For example: add a section for approvers, or make the steps shorter."></textarea><p class="small muted">Claude changes it and keeps the rest. The new draft is filed next to this one.</p>', '<span class="spacer"></span><button class="btn" data-act="closeDrawer">Cancel</button><button class="btn primary" data-act="uatgChangeGo">Ask Claude</button>');
+  ACT.uatgChangeGo = a => { const n = (document.getElementById('ug_n') || {}).value || ''; if (!n.trim()) { V.toast('Write what should change.', 4000, true); return; } V.closeDrawer(); send(a, { kind: 'change_guide', section: 'uat', note: n.replace(/s+/g, ' ').trim().slice(0, 500) }, 'Sent to your Claude.'); };
   V.uatguide = { html() {
     if (V.isCustomer()) return '';
-    I().load(['ai', 'ugd']); const head = '<div class="page-header"><div class="t"><h1>UAT guide</h1><p>What your testers try, built from the FTR report. UAT is the FTR report plus this guide.</p></div></div>';
-    if (!I().ready(['ai', 'ugd'])) return head + '<div class="page-body"><div class="muted" style="padding:20px">Loading…</div></div>';
-    const d = drafts('uat')[0], f = V.ftrFacts(), can = !ro();
-    const asks = can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 14px"><button type="button" class="btn primary" data-act="uatgMake">' + (d ? 'Refresh with Claude' : 'Make the UAT guide with Claude') + '</button>' + (d ? '<button type="button" class="btn" data-act="uatgChange">Change it</button>' : '') + '<button type="button" class="btn" data-act="nav" data-view="ftr">Open the FTR report</button><button type="button" class="btn" data-act="nav" data-view="guides">Add reference documents (optional)</button></div>' : '';
-    const warn = f.ftr ? '' : '<div class="notice" style="margin:0 0 12px">There is no FTR report yet, so Claude writes the guide from the use cases. <a href="#" data-act="nav" data-view="ftr">Make the FTR report first</a> for better results.</div>';
-    const card = d ? '<div class="card"><div class="card-h"><b>' + esc(d.title || 'UAT guide') + '</b><span class="small muted">' + (d.status === 'approved' ? 'Approved' : 'Draft') + ' · v' + esc(d.version || 1) + ' · ' + esc(when(d._created)) + '</span></div><div class="card-b"><p class="small" style="white-space:pre-wrap">' + esc(String(d.content || '').replace(/[#*|`]/g, '').slice(0, 900)) + (String(d.content || '').length > 900 ? '…' : '') + '</p><button type="button" class="btn sm" data-act="aiOpen" data-id="' + esc(d.id) + '">Open and approve</button></div></div>' : '<div class="card"><div class="card-b"><b>No UAT guide yet.</b><p class="small muted">Claude writes it from the FTR report and the project records. Nothing to fill in.</p></div></div>';
-    return head + '<div class="page-body">' + asks + warn + card + '</div>';
+    I().load(['ai', 'ugd', 'utc']); const head = '<div class="page-header"><div class="t"><h1>UAT guide</h1><p>What the customer testers try, module by module, and where they record results. Claude writes it from the confirmed requirements and the FTR report.</p></div></div>';
+    if (!I().ready(['ai', 'ugd', 'utc']) || !V.guideFlow) return head + '<div class="page-body"><div class="muted" style="padding:20px">Loading…</div></div>';
+    const G = V.guideFlow; G.fileDrafts();
+    const g = I().list('ugd').filter(x => G.kindOf(x) === 'uat').sort((p, q) => String(q._at || q.updatedAt || '').localeCompare(String(p._at || p.updatedAt || '')))[0], utc = I().list('utc').length, can = !ro();
+    const row = (title, sub, btns) => '<div class="ev-row" style="align-items:center"><span class="ev-t"><b>' + esc(title) + '</b><div class="xs muted">' + sub + '</div></span>' + btns + '</div>';
+    const mine = g || utc ? '<div class="card"><div class="card-h"><b>Your UAT guide</b></div><div class="card-b">' + (g ? row(g.title || 'UAT guide', (g.status === 'approved' ? 'Approved' : 'Draft to review') + ' · ' + (g.sections || []).length + ' sections' + (g.byClaude ? ' · written by Claude' : ''), '<button type="button" class="btn sm primary" data-act="trGuideOpen" data-id="' + esc(g.id) + '">Open the guide</button>' + (can ? '<button type="button" class="btn sm" data-act="uatgChange">Change it</button>' : '')) : '')
+      + (utc ? row('Test cases as a checklist', 'Made from the ' + utc + ' test case' + (utc === 1 ? '' : 's') + ' of the FTR when you download it', '<button type="button" class="btn link sm" data-act="utcGuide">Download</button>') : '') + '</div></div>' : '';
+    return head + '<div class="page-body gf">' + V.guidePath('uatguide') + G.claudeStatus(['uat']) + mine + (can ? G.makeCard(G.st(), false, 'uat', !!g) : '') + '</div>';
   } };
 })(typeof window !== 'undefined' ? window : globalThis);

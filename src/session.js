@@ -17,6 +17,7 @@
     d.querySelectorAll('#drawer input, #drawer textarea, .dialog input, .dialog textarea, main textarea, main [contenteditable="true"], #asst textarea').forEach((el, i) => {
       if (out.length >= 40) return; const type = (el.getAttribute('type') || 'text').toLowerCase(); if (el.tagName === 'INPUT' && !/^(text|email|url|tel|search|number|date)$/.test(type)) return;
       const v = String(el.isContentEditable ? el.innerText : el.value || '').trim(); if (v.length < 3 || v.length > 20000) return;
+      if (el.hasAttribute('data-saved') && el.value === el.defaultValue) return;   // a field that only shows what is already saved, untouched: nothing to lose
       const lab = (el.id && d.querySelector('label[for="' + el.id + '"]')) || el.closest('label') || null; const label = (lab ? lab.textContent : el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.id || 'Text').trim().slice(0, 60);
       const key = el.id ? '#' + (root.CSS && root.CSS.escape ? root.CSS.escape(el.id) : el.id) : el.getAttribute('data-txt') ? '[data-txt="' + el.getAttribute('data-txt') + '"]' : '';   // how to find this field again; none: only the Copy list can give it back
       const k = (el.id || el.getAttribute('data-txt') || el.getAttribute('data-cell') || '') + '|' + v.slice(0, 40); if (seen.has(k)) return; seen.add(k); out.push({ label, value: v, key, drawer: !!el.closest('#drawer, .dialog'), chat: !!el.closest('#asst'), bound: el.hasAttribute('data-bind') });

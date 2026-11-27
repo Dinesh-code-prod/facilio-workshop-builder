@@ -1,6 +1,7 @@
 /* User Guide Builder — guided drafting, modelled on the BRD Draft workflow.
    A guide records its set-up (W.plan: modules, readers' roles, level of detail, the sources to use, an optional walkthrough). Each section has a
-   brief, and is written (or rewritten) on its own through the shared AI service (POST /ai/guide-section, operation "document"), so one section can
+   brief, and is written (or rewritten) on its own: by the person's Claude (Open in Claude through the job queue and the watcher; the main way, one section or the whole
+   guide in one request) or as a quick draft by the shared AI service (POST /ai/guide-section, operation "document"), so one section can
    be regenerated without touching the others. Rules that keep people in control:
    - a section the person has edited is never overwritten: a regeneration comes back as a proposal (replace / add below / discard), and the guide is
      saved as a version first when a proposal replaces edited text;
@@ -112,6 +113,19 @@
   }
   ACT.ugClaude = a => { const i = Number(a.getAttribute('data-i')); const g = W(); const sec = g && g.sections[i]; if (!sec) return; if (!g.plan) { toast('Set up this guide first (modules, readers, sources)', 5000, true); ACT.ugPlan(); return; }
     V.claudeHandoff({ title: 'Guide section: ' + sec.title, url: `/api/projects/${S.project.id}/ai/guide-section`, body: secBody(sec, g), skipPack: a.getAttribute('data-add') === '1', extra: 'If you have a recorded walkthrough of this process, attach it to the chat as well.', onReply: r => gen(i, { reply: r }).catch(() => { }) }); };
+  /** split Claude's whole-guide reply by its "## " headings (pure): { 'section title (lower case)': 'text' } */
+  const byHeading = md => { const out = {}; String(md || '').split(/^##\s+/m).slice(1).forEach(p => { const nl = p.indexOf('\n'), t = (nl < 0 ? p : p.slice(0, nl)).replace(/[#*]/g, '').trim().toLowerCase(); if (t) out[t] = (nl < 0 ? '' : p.slice(nl + 1)).trim(); }); return out; };
+  V.ugByHeading = byHeading;
+  ACT.ugClaudeAll = () => { const g = W(); if (!g) return; if (!g.plan) { toast('Set up this guide first (modules, readers, sources)', 5000, true); ACT.ugPlan(); return; } const secs = g.sections || []; if (!secs.length) { toast('Add the sections first', 4000, true); return; }
+    const p = g.plan, uat = p.kind === 'uat', skill = uat ? 'facilio-uat-guide' : 'guidebook-builder';
+    const prompt = 'Write the ' + (uat ? 'UAT guide' : 'user guide') + ' "' + g.title + '" for this project. Use the Delivery Studio connector to read what the project settled: get_pack task ' + (uat ? 'uat' : 'guide') + ', get_document workshop (modules in scope, roles, flows, forms), get_requirements status Confirmed and get_use_cases' + (uat ? ', and get_records kind utc' : '') + '. Follow the Facilio skill ' + skill + ' (connector_help (topic skills)) for tone and structure. Use only what the project records confirm; write [Missing: what] for anything they do not say.\n'
+      + 'Modules: ' + ((p.modules || []).join(', ') || 'all in scope') + '. Readers: ' + ((p.roles || []).join(', ') || 'not set') + '. Level of detail: ' + (p.level || 'steps') + '.\n'
+      + 'Write these sections, in this order. Start each with a line "## " and its exact title:\n' + secs.map(x => '- ' + x.title + (x.brief ? ': ' + x.brief : '')).join('\n') + '\n\nREPLY IN MARKDOWN ONLY: the sections, with no introduction or closing remarks.';
+    const body = Object.assign(secBody(secs[0], g), { title: 'Whole guide' });
+    V.claudeHandoff({ title: 'Guide: ' + g.title, prompt, url: `/api/projects/${S.project.id}/ai/guide-section`, body, replyBody: reply => Object.assign({}, body, { reply: '# Guide\n\n' + reply }),   // the server drops a reply's first heading line: this keeps the first section's
+      onReply: async r => { const parts = byHeading(r && r.text); let n = 0;
+        for (const sec of (W().sections || []).slice()) { const txt = parts[String(sec.title || '').trim().toLowerCase()]; if (!txt) continue; const i = W().sections.findIndex(x => x.id === sec.id); try { await gen(i, { reply: { text: txt, provider: 'Claude', model: 'your Claude', sources: (r && r.sources) || [] }, quiet: true }); n++; } catch (e) { /* the section shows its own error */ } }
+        toast(n ? n + ' section' + (n === 1 ? '' : 's') + ' written by Claude. Sections you had edited came back as proposals.' : 'Claude answered, but no section title matched. Use Paste Claude\'s reply on a section.', 7000, !n); } }); };
   ACT.ugGen = a => { const i = Number(a.getAttribute('data-i')); gen(i).catch(() => { }); };
   ACT.ugGenAll = async () => {
     const g = W(); if (!g || runAll) return; runAll = true; const todo = g.sections.map((s, i) => [s, i]).filter(([s]) => s.gen === 'pending' || s.gen === 'error' || !hasText(s)); let ok = 0, failed = 0;
@@ -157,7 +171,7 @@
     const steps = ['Set up', 'Draft sections', 'Review and edit', 'Check', 'Approve and export'];
     const p = g.plan; const planLine = p ? `${p.kind === 'uat' ? '<b>UAT guide</b> · ' : ''}${esc((p.modules || []).join(', ') || 'All modules')} · ${esc((p.roles || []).join(', ') || 'readers not set')} · ${esc((LEVELS.find(x => x[0] === p.level) || ['', ''])[1])} · sources: ${esc(SRC.filter(x => p.sources[x[0]]).map(x => x[1]).join(', ') || 'none')}${p.vid ? ' + walkthrough' : ''}` : 'Not set up yet: choose modules, readers and sources so sections can be generated.';
     return `<div class="card ug-top"><ol class="ug-steps" aria-label="Progress">${steps.map((t, i) => `<li class="${i < step ? 'done' : i === step ? 'on' : ''}"${i === step ? ' aria-current="step"' : ''}>${esc(t)}</li>`).join('')}</ol>
-      <div class="ug-plan"><span class="small"><b>Set-up:</b> ${planLine}</span>${can ? `<span class="row" style="gap:6px"><button class="btn sm" data-act="ugPlan">${ico('edit')}Set-up</button>${p ? `<button class="btn sm primary" data-act="ugGenAll"${runAll ? ' disabled' : ''}>${ico('spark')}${runAll ? 'Writing…' : 'Write empty sections'}</button>` : ''}</span>` : ''}</div>
+      <div class="ug-plan"><span class="small"><b>Set-up:</b> ${planLine}</span>${can ? `<span class="row" style="gap:6px"><button class="btn sm" data-act="ugPlan">${ico('edit')}Set-up</button>${p ? `<button class="btn sm primary" data-act="ugClaudeAll">${ico('spark')}Write the guide with Claude</button><button class="btn sm" data-act="ugGenAll"${runAll ? ' disabled' : ''} title="A fast first pass with the app's own AI; Claude gives the final text">${runAll ? 'Writing…' : 'Quick draft (app AI)'}</button>` : ''}</span>` : ''}</div>
       <div class="ug-stat small muted">${written}/${secs.length} sections have text · ${aiN} written with AI${st ? ` · <b class="ug-warn">${st} with changed sources</b>` : ''}${props ? ` · <b class="ug-warn">${props} proposal(s) to review</b>` : ''}${miss ? ` · <b class="ug-warn">${miss} with [Missing] markers</b>` : ''}</div></div>`;
   }
   function secBar(i, can) {
@@ -169,8 +183,8 @@
     if (s.edited) out.push(tag('green', 'Edited by a person'));
     if (stale(g, s)) out.push(`<span title="The records this section was written from have changed since. Review it, or regenerate (your edits are kept as a proposal).">${tag('orange', 'Sources changed')}</span>`);
     if (s.proposal) out.push(`<button class="btn sm" data-act="ugProposal" data-id="${esc(s.id)}">${ico('eye')}Review AI proposal</button>`);
-    if (can) out.push(`<button class="btn sm" data-act="ugClaude" data-i="${i}" title="Write this section in your own Claude">In Claude</button><button class="btn sm" data-act="ugClaude" data-add="1" data-i="${i}" title="Bring back the text Claude wrote for this section">Add from Claude</button>`);
-    if (can) out.push(`<button class="btn sm" data-act="ugBrief" data-i="${i}" title="${esc(s.brief || 'Say what this section should cover')}">Brief</button><button class="btn sm" data-act="ugGen" data-i="${i}"${busy.has(s.id) ? ' disabled' : ''}>${ico('spark')}${hasText(s) ? 'Regenerate' : 'Generate'}</button>`);
+    if (can) out.push(`<button class="btn sm" data-act="ugClaude" data-i="${i}" title="Your Claude writes this section and it comes back here">${ico('spark')}${hasText(s) ? 'Rewrite with Claude' : 'Write with Claude'}</button><button class="btn sm" data-act="ugClaude" data-add="1" data-i="${i}" title="Paste the text Claude wrote for this section">Paste Claude's reply</button>`);
+    if (can) out.push(`<button class="btn sm" data-act="ugBrief" data-i="${i}" title="${esc(s.brief || 'Say what this section should cover')}">Brief</button><button class="btn sm link" data-act="ugGen" data-i="${i}"${busy.has(s.id) ? ' disabled' : ''} title="A fast first pass with the app's own AI">${hasText(s) ? 'Quick redraft' : 'Quick draft'}</button>`);
     return out.length ? `<div class="ug-sbar">${out.join('')}</div>` : '';
   }
   // quality checks added to the builder's own

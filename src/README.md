@@ -203,7 +203,7 @@ Test plans and cases, the FTR workbook, delivery and go-live readiness.
 | [ftrresult.js](ftrresult.js) | The results file a consultant downloads from the FTR checklist page (src/ftrhtml.js), checked and summed (pure code, also run by tests/ftr_html.mjs). |
 | [golive.js](golive.js) | Go-live readiness (stage 4, fifth tab): one read-only page that says what stands between the project and go-live, read from what the Studio already holds (confirmed requirements and their test... |
 | [golivehub.js](golivehub.js) | Go-live & hypercare: one menu entry with two sub-tabs, each showing an existing page (Go-live, Hypercare). |
-| [uatftr.js](uatftr.js) | UAT = the FTR report plus the UAT guide, both written by the person's Claude: the FTR Report page and the UAT guide page. |
+| [uatftr.js](uatftr.js) | UAT = the FTR report plus the UAT guide, both written by the person's Claude: the FTR Report page (its requests carry the live org package) and the UAT guide page (the FTR > UAT guide > Training path, Claude's status, the guide made, the shared Ask-Claude form fixed to UAT). |
 | [ftrreport.js](ftrreport.js) | FTR report as a page and as one HTML file: modules, their use cases, test cases and results, read from the draft Claude saves. Pure code (tests/ftrreport.mjs). |
 | [uat.js](uat.js) | UAT test cases (Delivery > UAT, team only): the module-wise testing workspace. |
 | [uatguide.js](uatguide.js) | UAT guide, module by module, as customer-shareable HTML (pure code, also run by tests/uat_guide.mjs). |
@@ -221,7 +221,7 @@ The customer user guide builder, video to guide and the learning library.
 | [guideintel.js](guideintel.js) | Guide intelligence: turns a parsed organisation configuration (FWBParser.parsePackage output) into 1. |
 | [guidelearn.js](guidelearn.js) | Customer User Guide — module learning sections. |
 | [guidelib.js](guidelib.js) | Module learning library for the Customer User Guide — standard Facilio Connected CMMS content per business module: illustrative screens, overview, worked scenarios, standard fields, process, video... |
-| [guideslist.js](guideslist.js) | Training (stage 5): one simple page: make a guide with Claude (four kinds), the Comet videos (a row per prototype of the Mockup tab and per test scenario of UAT, with the brief and the link), what... |
+| [guideslist.js](guideslist.js) | Training (stage 5): the FTR > UAT guide > Training path, Claude's status line, one Ask-Claude form (user, training or UAT guide, video script; module, reader or the UAT facts; the live org package; documents), Claude drafts filed as guides by themselves, then every guide and video in folders (tiles or list). |
 | [docpaper.js](docpaper.js) | The document paper: guides (Document tab of the User Guide Builder) and the FTR report drafted on A4 sheets like the BRD preview, editable in place, and the same look as one self-contained HTML file. Pure code (tests/guide_docs.mjs). |
 | [guideextra.js](guideextra.js) | Project guides: guides the team adds for one project next to the standard Module guides (Word, text, Markdown or HTML, with pictures). |
 | [guideupdate.js](guideupdate.js) | Update the user guide from an organisation configuration ZIP (tabs "Update from configuration" and "Version history" in the User Guide Builder). |
