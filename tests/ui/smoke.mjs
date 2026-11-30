@@ -32,7 +32,9 @@ await page.locator('.page .btn', { hasText: /Add note|New note/ }).first().click
 // phone: menu opens, navigates, closes
 await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
 check('phone: project menu button visible', await page.isVisible('.nav-menu')); await page.click('.nav-menu'); await page.waitForTimeout(300);
-check('phone: menu opens', await page.isVisible('.sidebar .sb-item')); await page.locator('.sidebar .sb-item', { hasText: 'Governance' }).first().click(); await page.waitForTimeout(900);
+check('phone: menu opens', await page.isVisible('.sidebar .sb-item'));
+if (!(await page.locator('.sidebar .sb-item[data-view="governance"]').count())) { await page.click('.sidebar .sb-title[data-g="PMO"]'); await page.waitForTimeout(300); }   // Governance & RAID sits in the PMO group (Facilio look, deploy 545), closed until opened
+await page.locator('.sidebar .sb-item[data-view="governance"]').first().click(); await page.waitForTimeout(900);
 check('phone: menu item navigates and the menu closes', (await page.$eval('.page-header h1', e => e.textContent)).includes('Governance') && !(await page.evaluate(() => document.body.classList.contains('nav-open'))));
 check('phone: no sideways scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 await page.setViewportSize({ width: 1440, height: 900 });

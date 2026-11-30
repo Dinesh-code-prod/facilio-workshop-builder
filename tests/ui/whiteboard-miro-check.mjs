@@ -20,8 +20,8 @@ let s = await WS(); check('click-to-place: rectangle, triangle and a sticky note
 const nodeCentre = id => p.evaluate(id => { const W = window.FWBViews.whiteboardState; const n = W.B.nodes.find(x => x.id === id), v = W.B.view, r = document.getElementById('wbSvg').getBoundingClientRect(); return [r.left + v.x + (n.x + n.w / 2) * v.z, r.top + v.y + (n.y + n.h / 2) * v.z]; }, id);
 const rect = s.nodes[0].id; await p.mouse.click(...await nodeCentre(rect)); await p.waitForSelector('#wbCtxBar:not([hidden])');
 const barBox = await p.locator('#wbCtxBar').boundingBox(); const [rx, ry] = await nodeCentre(rect); check('the selection bar floats above the selected shape', barBox.y + barBox.height < ry && barBox.x <= rx && rx <= barBox.x + barBox.width,   /* over the shape: the wide bar is kept inside the board, so it is not always centred on a shape near the edge */ `bar y ${Math.round(barBox.y)} shape y ${Math.round(ry)}`);
-await p.click('#wbCtxBar [data-act="wbPopT"][data-p="fill"]'); await p.click('#wbPop_fill [data-c="#DDF4E4"]'); await p.selectOption('#wbCtxBar [data-change="wbFont"]', '24'); await p.click('#wbCtxBar [data-act="wbBold"]');
-s = await WS(); const r0 = s.nodes[0]; check('fill, font size and bold from the bar', r0.fill === '#DDF4E4' && r0.size === 24 && r0.b === true, JSON.stringify(r0));
+await p.click('#wbCtxBar [data-act="wbPopT"][data-p="fill"]'); await p.click('#wbPop_fill [data-c="#CBF3C7"]'); await p.selectOption('#wbCtxBar [data-change="wbFont"]', '24'); await p.click('#wbCtxBar [data-act="wbBold"]');
+s = await WS(); const r0 = s.nodes[0]; check('fill, font size and bold from the bar', r0.fill === '#CBF3C7' && r0.size === 24 && r0.b === true, JSON.stringify(r0));
 await p.click('#wbCtxBar [data-act="wbLock"]'); const c = await nodeCentre(rect); await p.mouse.move(...c); await p.mouse.down(); await p.mouse.move(c[0] + 120, c[1] + 90, { steps: 6 }); await p.mouse.up(); s = await WS();
 check('a locked shape stays in place', s.nodes[0].x === r0.x && s.nodes[0].y === r0.y && s.nodes[0].lock);
 await p.click('#wbCtxBar [data-act="wbLock"]');
