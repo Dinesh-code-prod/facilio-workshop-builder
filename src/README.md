@@ -34,6 +34,7 @@ The shell that draws the menu and top bar, loads the project, and the helpers ev
 | [feedback.js](feedback.js) | Feedback tab (Help menu, team only; server: work/server/_feedback.mjs). |
 | [ficons.js](ficons.js) | Facilio icon set (https://icons.facilio.run/): web-tab symbols used for the menu. |
 | [gsearch.js](gsearch.js) | Project search: a button in the top bar (separate from the menu search) that searches what the project has saved: requirements, decisions, actions, risks, change requests, UAT and build records,... |
+| [listtools.js](listtools.js) | List table tools (live Facilio list): the count, column settings and column search on top of a table that has data-lt. |
 | [guards.js](guards.js) | Confirmation guards for destructive actions that previously ran on a single click. |
 | [hoverlight.js](hoverlight.js) | Hover light: tells the CSS where the pointer is inside a box (KPI tile, project card, clickable card) so a soft light can follow it. |
 | [howto.js](howto.js) | "How to use this section" guides for Transcripts & Requirement Confirmation and Checks & Validations, and the short hints shown on each tab. |

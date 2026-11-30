@@ -6,7 +6,8 @@
   const F = root.FWB, V = root.FWBViews, S = F && F.S, API = root.FWBApi; if (!F || !V || !S || !API) return;
   const ACT = V.ACT; let real = null;
   ['post', 'put', 'patch', 'del'].forEach(m => { const o = API[m]; if (typeof o !== 'function') return; API[m] = function () {
-    if (S.custPreview) { const e = new Error('Preview only: nothing is saved while you view the project as the customer.'); e.status = 0; return Promise.reject(e); }
+    // a question to the customer's Assistant (POST .../ai/ask) changes nothing in the project, so the preview can ask it
+    if (S.custPreview && !(m === 'post' && /\/ai\/ask$/.test(String(arguments[0])))) { const e = new Error('Preview only: nothing is saved while you view the project as the customer.'); e.status = 0; return Promise.reject(e); }
     return o.apply(this, arguments); }; });
   V.canPreviewCustomer = () => !!(S.project && S.user && S.user.kind === 'consultant' && !S.custPreview && S.project.role !== 'viewer');
   ACT.custPreview = async () => {

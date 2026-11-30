@@ -27,7 +27,7 @@
   V.crTrackInbox = () => { if (!team()) return ''; load(); const cr = I().list('cr'); const own = new Set(cr.map(c => c.deltaId).concat(cr.map(c => c.id)));
     const loose = (X().list || []).filter(t => !own.has(t.id) && !own.has(t.scope));
     const ask = '<button class="btn sm" data-act="crxPull" title="Claude looks in the project\'s OneDrive folder for a contract that was not read before and saves what it changes">Read a new contract with Claude</button>';
-    if (!loose.length) return `<div class="card" style="margin-bottom:14px"><div class="card-b small" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="muted" style="flex:1;min-width:240px">A new contract after the kick-off (a change request, amendment or renewal)? Claude reads it and the change gets its own sessions, plan phase and BRD addendum. The approved kick-off stays as it is.</span>${ask}</div></div>`;
+    if (!loose.length) return '';   // nothing waiting: the page has no box (live Facilio list); "Read a new contract with Claude" is under the page's More menu
     return `<div class="card" style="margin-bottom:14px"><div class="card-h"><h3>New contracts read by Claude</h3><span class="small muted">${loose.length} not tied to a change request yet</span><span class="spacer"></span>${ask}</div><div class="card-b">${loose.map(t => `<div class="row" style="align-items:center;gap:10px;margin-bottom:6px"><span class="small" style="flex:1"><b>${esc((t.source && t.source.label) || 'New contract')}</b> <span class="muted">· ${esc(t.status)}</span></span><button class="btn sm primary" data-act="crxAdopt" data-id="${esc(t.id)}">Start a change track from it</button></div>`).join('')}</div></div>`; };
 
   async function claude(c) {

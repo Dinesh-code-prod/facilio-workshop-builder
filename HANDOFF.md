@@ -1,6 +1,6 @@
 # Handoff
 
-**QA AFTER THE BRD: UAT, FTR, guides, tasks and mail, go-live, handover, solution document (30 Nov 2026, branch `qa/full-product-2026-11-27` in the worktree `D:\facilio\fwb-qa`, committed, NOT pushed, NOT deployed; main merged in).** Report: `docs/reports/QA-POST-BRD-2026-11-30.md`.
+**QA AFTER THE BRD: UAT, FTR, guides, tasks and mail, go-live, handover, solution document (30 Nov 2026, branch `qa/full-product-2026-11-27` in the worktree `D:\facilio\fwb-qa`; merged into main and feat/simpler-studio and pushed 30 Nov 2026, NOT deployed).** Report: `docs/reports/QA-POST-BRD-2026-11-30.md`.
 - **Fixed (9):** confirmed requirements under a module outside the scope were counted nowhere (go-live said none existed, UAT drafted no test case); the demo's BRD and solution document showed 0 modules (scope and module names in the wrong shape); "video" guide requests failed at save (recipe named `vidguide`, now `vidscript`); the UAT guide preview showed raw table text; the Jira CSV let a formula through and mapped Low to Lowest; "Back to Uatrun"; a dead UAT blocker link; a self-contradicting go-live note.
 - **New guards:** `tests/ui/postbrd-journey-check.mjs` (20 steps, UAT to go-live; 7 fail on the old code); assertions in `tests/demo_project.mjs` and `tests/work_adapter.mjs`. After deploying, an admin resets the demo project so it picks up the new seed.
 - **Second round (same day, same branch):**
