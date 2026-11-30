@@ -82,7 +82,7 @@
     const meta = s ? [s.date ? V.fmtDate(s.date) + (s.start ? ' ' + s.start : '') : '', s.minutes ? s.minutes + ' min' : ''].filter(Boolean).map(esc).join(' &middot; ') : 'Every prepared question, across all sessions';
     const mods = s && s.modules.length ? `<div class="ws-mods">${s.modules.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : '';
     const legend = `<div class="ws-legend xs"><span><i class="a"></i>${c.answered} answered</span><span><i class="k"></i>${c.asked} asked</span><span><i class="s"></i>${c.skipped} skipped</span><span><i></i>${c.toask} to ask</span></div>`;
-    return `<div class="ws-brief"><div><h2 class="ws-bt">${esc(s ? s.title : 'All questions')}</h2><div class="small muted">${meta}${s && s.topics ? ' &middot; Topics: ' + esc(s.topics) : ''}</div>${mods}</div><div class="ws-brief-r"><div class="ws-prog"><div class="row" style="justify-content:space-between;gap:8px"><b class="small">${done} of ${vis.length} done</b><span class="xs muted">${vis.length ? Math.round(done * 100 / vis.length) : 0}%</span></div>${progBar(vis)}${legend}</div><button type="button" class="btn primary" data-act="wsPip" title="A small window that stays on top of Teams, Meet or Zoom and shows this session's questions still to ask">Float the questions over Teams or Zoom</button></div></div>`;
+    return `<div class="ws-brief"><div><h2 class="ws-bt">${esc(s ? s.title : 'All questions')}</h2><div class="small muted">${meta}${s && s.topics ? ' &middot; Topics: ' + esc(s.topics) : ''}</div>${mods}</div><div class="ws-brief-r"><div class="ws-prog"><div class="row" style="justify-content:space-between;gap:8px"><b class="small">${done} of ${vis.length} done</b><span class="xs muted">${vis.length ? Math.round(done * 100 / vis.length) : 0}%</span></div>${progBar(vis)}${legend}</div><button type="button" class="btn primary" data-act="wsPip" title="A window that stays on top of Teams, Meet or Zoom: one question at a time with a timer and the customer's answer. Share one window or tab, not the whole screen, to keep it off the customer's view.">Float the questions over Teams or Zoom</button></div></div>`;
   }
   // the question on screen: the one picked in the side list, else the next to ask
   const pickCur = vis => vis.find(q => q.id === U().cur) || vis.filter(isOpenQ).sort(askOrder)[0] || null;
@@ -171,12 +171,14 @@
     const pd = F.doc('design_proposals') || { items: [] }; const r = SL.mergeProposals(pd.items || [], incoming, now); S.docs.design_proposals.data = Object.assign({}, pd, { items: r.items }); F.markDirty('design_proposals');
     mods.forEach(m => by[m].forEach(q => save(q.id, { made: Object.assign({}, q.made, { solution: true }) }))); toast(r.added + ' proposal' + (r.added === 1 ? '' : 's') + ' sent to the Solution tab' + (skipped ? ' (' + skipped + ' answers without a module in scope were left out)' : '') + '. Open Solution to review and accept.', 8000); rerender();
   });
-  let pip = null, pipSel = '';   // pipSel: the module tab open in the floating window
-  // The floating question window (user, 16 Nov 2026: "neater, module wise, in the session's timing"): the questions still to ask, grouped by module in the
-  // order the session takes them, each module with its share of the session's time; Must first inside a module; one tap for Answered, Asked or Skip.
-  function pipDraw() {
-    if (!pip || pip.closed) { pip = null; return; } const d = pip.document; let all = []; try { all = questions(); } catch (e) { return; }
-    const vis = visible(all), open = vis.filter(q => q.status === 'toask' || q.status === 'asked'), done = vis.length - open.length, s = curSession();
+  // pipSel: the module tab open in the list view; pipView: 'one' (one question at a time, with its timer) or 'all' (the module list); pipT: the open question's timer
+  let pip = null, pipSel = '', pipView = 'one', pipCur = '', pipT = { id: '', start: 0, acc: 0, run: true, budget: 120 }, pipNoteT = 0;
+  const PIP_MIN = { must: 3, should: 2, could: 1.5 };   // minutes per question when the session has no length
+  const pel = (d, tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // The floating question window (user, 16 Nov 2026: "neater, module wise, in the session's timing"; 30 Nov 2026: one question at a time with a timer, bigger):
+  // the questions still to ask, grouped by module in the order the session takes them, each module with its share of the session's time; Must first inside a module.
+  function pipQueue() {
+    const all = questions(); const vis = visible(all), open = vis.filter(q => q.status === 'toask' || q.status === 'asked'), done = vis.length - open.length, s = curSession();
     const nz = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const order = s ? (s.modules || []).map(nz).filter(Boolean) : [];
     const near = (x, m) => x === m || (x.length >= 5 && m.includes(x)) || (m.length >= 5 && x.includes(m));
     const rank = q => { const ks = [q.module, q.moduleLabel].map(nz).filter(Boolean); const i = order.findIndex(m => ks.some(k => near(k, m))); return i < 0 ? 999 : i; };
@@ -184,16 +186,24 @@
     // a tab is named after the session's own module ("Centralised Help Desk (Service Requests)"), so a question filed as "Service Request" joins it instead of making a second tab
     const raw = s ? (s.modules || []) : []; const labelOf = q => { const i = rank(q); return i < 999 && raw[i] ? String(raw[i]) : q.module ? q.moduleLabel : 'Contract-wide'; };
     const groups = []; open.slice().sort((a, b) => rank(a) - rank(b) || pr(a) - pr(b)).forEach(q => { const label = labelOf(q); let g = groups.find(x => x.label === label); if (!g) groups.push(g = { label, qs: [] }); g.qs.push(q); });
-    const el = (tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const clock = m => { const h = Math.floor(m / 60) % 24, mm = Math.round(m % 60); return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
     const t0 = s && /^\d{1,2}:\d{2}/.test(s.start || '') ? Number(s.start.split(':')[0]) * 60 + Number(s.start.split(':')[1]) : null; const total = s && s.minutes ? s.minutes : 0;
+    let at = t0; const slot = {}; groups.forEach(g => { const share = total ? Math.max(5, Math.round(total * g.qs.length / open.length)) : 0; slot[g.label] = { share, from: at }; if (at != null) at += share; });
+    // seconds for one question: its module's slot shared over the module's questions, or a default by priority when the session has no length
+    const per = q => { const g = groups.find(x => x.qs.includes(q)); const sl = g && slot[g.label]; return Math.round(60 * (sl && sl.share ? sl.share / g.qs.length : (PIP_MIN[q.priority] || 2))); };
+    return { vis, open, done, s, t0, total, groups, slot, clock, per };
+  }
+  function pipDraw() {
+    if (!pip || pip.closed) { pip = null; return; } const d = pip.document; let P; try { P = pipQueue(); } catch (e) { return; }
+    const { vis, open, done, s, t0, total, groups, slot, clock } = P; const el = (tag, cls, text) => pel(d, tag, cls, text);
+    d.body.className = 'v-' + pipView; d.querySelectorAll('button[data-view]').forEach(b => b.setAttribute('aria-pressed', b.getAttribute('data-view') === pipView ? 'true' : 'false'));
     d.getElementById('pqTitle').textContent = s ? s.title : 'All questions';
     d.getElementById('pqSub').textContent = [s && s.date ? V.fmtDate(s.date) : '', t0 != null ? clock(t0) + (total ? '–' + clock(t0 + total) : '') : '', open.length + ' to go', done + ' done'].filter(Boolean).join(' · ');
     d.getElementById('pqBar').style.width = (vis.length ? Math.round(done / vis.length * 100) : 0) + '%';
+    if (pipView === 'one') { pipOne(d, P); return; }
     const list = d.getElementById('pqList'); list.textContent = ''; const tabs = d.getElementById('pqTabs'); tabs.textContent = '';
     if (!open.length) { list.appendChild(el('div', 'empty', vis.length ? 'Every question of this session is asked or answered.' : 'No questions for this session yet.')); return; }
     // one tab per module, in the session's order, with its time slot; only the open tab's questions are listed
-    let at = t0; const slot = {}; groups.forEach(g => { const share = total ? Math.max(5, Math.round(total * g.qs.length / open.length)) : 0; slot[g.label] = { share, from: at }; if (at != null) at += share; });
     if (!groups.some(g => g.label === pipSel)) pipSel = groups[0].label;
     groups.forEach(g => { const b = el('button', 'tab' + (g.label === pipSel ? ' on' : ''), ''); b.type = 'button'; b.setAttribute('data-g', g.label); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', g.label === pipSel ? 'true' : 'false'); b.appendChild(el('span', '', g.label)); b.appendChild(el('em', '', String(g.qs.length))); tabs.appendChild(b); });
     groups.filter(g => g.label === pipSel).forEach(g => {
@@ -210,27 +220,91 @@
       list.appendChild(box);
     });
   }
+  // one question at a time: its module, the question in large type, its timer, why to ask, the customer's answer, and Answered / Asked, waiting / Skip
+  function pipOne(d, P) {
+    const box = d.getElementById('pqOne'); box.textContent = ''; const order = []; P.groups.forEach(g => g.qs.forEach(q => order.push({ q, g: g.label })));
+    if (!order.length) { pipCur = ''; box.appendChild(pel(d, 'div', 'empty', P.vis.length ? 'Every question of this session is asked or answered.' : 'No questions for this session yet.')); return; }
+    let i = order.findIndex(o => o.q.id === pipCur); if (i < 0) i = 0; const { q, g } = order[i]; pipCur = q.id;
+    if (pipT.id !== q.id) pipT = { id: q.id, start: Date.now(), acc: 0, run: pipT.run, budget: P.per(q) };
+    const top = pel(d, 'div', 'meta'); top.appendChild(pel(d, 'span', 'pill', g)); if (q.priority === 'must') top.appendChild(pel(d, 'span', 'must', 'Must'));
+    if (q.status === 'asked') top.appendChild(pel(d, 'span', 'pill wait', 'Asked, waiting')); top.appendChild(pel(d, 'span', 'pos', 'Question ' + (i + 1) + ' of ' + order.length)); box.appendChild(top);
+    box.appendChild(pel(d, 'h2', 'qt', q.text));
+    const tr = pel(d, 'div', 'timer'); tr.innerHTML = '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="#EAE9E9" stroke-width="5"/><circle id="pqRing" cx="28" cy="28" r="24" fill="none" stroke="#0024D6" stroke-width="5" stroke-linecap="round" stroke-dasharray="150.8" transform="rotate(-90 28 28)"/></svg>';
+    const tt = pel(d, 'div', 'tt'); const lb = pel(d, 'b'); lb.id = 'pqLeft'; const of = pel(d, 'span'); of.id = 'pqOf'; tt.append(lb, of); tr.appendChild(tt);
+    const pz = pel(d, 'button', 'ghost', pipT.run ? 'Pause' : 'Resume'); pz.type = 'button'; pz.id = 'pqPause'; pz.setAttribute('data-pause', '1'); tr.appendChild(pz); box.appendChild(tr);
+    if (q.why) box.appendChild(pel(d, 'p', 'why', 'Why ask: ' + q.why));
+    const lab = pel(d, 'label', 'lbl', 'Customer’s answer'); lab.htmlFor = 'pqNote'; const ta = pel(d, 'textarea'); ta.id = 'pqNote'; ta.rows = 3; ta.placeholder = 'Type what the customer said'; ta.value = q.note || ''; if (ro()) ta.disabled = true; box.append(lab, ta);
+    const acts = pel(d, 'div', 'acts'); [['answered', 'Answered', 'primary'], ['asked', 'Asked, waiting', ''], ['skipped', 'Skip', 'ghost']].forEach(([v, label, cls]) => { const b = pel(d, 'button', cls, label); b.type = 'button'; b.setAttribute('data-mark', v); if (ro()) b.disabled = true; acts.appendChild(b); }); box.appendChild(acts);
+    const nav = pel(d, 'div', 'nav'), nx = order[i + 1]; const pv = pel(d, 'button', 'ghost', '‹ Previous'); pv.type = 'button'; pv.setAttribute('data-nav', '-1'); pv.disabled = i === 0;
+    const nb = pel(d, 'button', 'ghost', 'Next ›'); nb.type = 'button'; nb.setAttribute('data-nav', '1'); nb.disabled = !nx; nav.append(pv, pel(d, 'span', 'next', nx ? 'Next: ' + nx.q.text : 'Last question'), nb); box.appendChild(nav);
+    pipRing(d);
+  }
+  // the ring empties as the question's time is used; past its time it turns orange and says so in words (it never moves on by itself)
+  function pipRing(d) {
+    const r = d.getElementById('pqRing'); if (!r) return; const t = pipT; const sec = Math.floor((t.acc + (t.run ? Date.now() - t.start : 0)) / 1000); const left = t.budget - sec, over = left < 0, a = Math.abs(left);
+    r.setAttribute('stroke-dashoffset', String(Math.round(1508 * Math.min(1, sec / Math.max(1, t.budget))) / 10)); r.setAttribute('stroke', over ? '#FD8635' : '#0024D6');
+    d.getElementById('pqLeft').textContent = (over ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0') + (over ? ' over time' : ' left');
+    d.getElementById('pqOf').textContent = over ? 'Move on, or mark it Asked, waiting' : 'of ' + Math.round(t.budget / 6) / 10 + ' min for this question';
+  }
+  const pipOrder = () => { const ids = []; try { pipQueue().groups.forEach(g => g.qs.forEach(q => ids.push(q.id))); } catch (e) { /* the window keeps the last drawing */ } return ids; };
+  function pipMark(st) {
+    if (ro() || !pip || !pipCur) return; const ids = pipOrder(), id = pipCur, i = ids.indexOf(id); clearTimeout(pipNoteT);
+    const ta = pip.document.getElementById('pqNote'); const patch = { status: st }; if (ta) patch.note = ta.value; save(id, patch);
+    pipCur = ids[i + 1] || ids.find(x => x !== id) || ''; pipDraw(); rerender();
+  }
+  function pipNav(n) { const ids = pipOrder(), j = ids.indexOf(pipCur) + n; if (j >= 0 && j < ids.length) { pipCur = ids[j]; pipDraw(); } }
+  function pipPause() { const t = pipT; if (t.run) { t.acc += Date.now() - t.start; t.run = false; } else { t.start = Date.now(); t.run = true; } if (!pip) return; const b = pip.document.getElementById('pqPause'); if (b) b.textContent = t.run ? 'Pause' : 'Resume'; pipRing(pip.document); }
+  function pipNoteSave(d) { const ta = d.getElementById('pqNote'); clearTimeout(pipNoteT); if (ta && pipCur && !ro()) save(pipCur, { note: ta.value }); }
   ACT.wsPip = async () => {
     if (!('documentPictureInPicture' in window)) { toast('This browser cannot float a window above the call. Use Chrome or Edge, or put this page in its own window beside the call.', 7000, true); return; }
     if (pip && !pip.closed) { pip.focus(); return; }
-    try { pip = await window.documentPictureInPicture.requestWindow({ width: 400, height: 600 }); } catch (e) { toast('The floating window was not opened: ' + (e.message || 'blocked'), 6000, true); return; }
-    const d = pip.document; const st = d.createElement('style');
-    st.textContent = 'body{margin:0;font:14px/1.45 Inter,system-ui,"Segoe UI",Arial,sans-serif;color:#192432;background:#F5F5F5}'
-      + 'header{position:sticky;top:0;z-index:2;background:#fff;padding:12px 14px 10px;border-bottom:1px solid #EAE9E9}h1{font-size:15px;line-height:1.3;margin:0;color:#00125E}.sub{font-size:12px;color:#607796;margin-top:2px}'
-      + '.bar{height:6px;background:#EAE9E9;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#49B83F;border-radius:99px;transition:width .3s}'
-      + '#pqList{padding:2px 0 12px}.grp{margin:10px 10px 0;background:#fff;border-radius:14px;box-shadow:0 0 0 1px #EAE9E9,0 1px 2px rgba(16,24,40,.04);overflow:hidden}'
-      + '.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px;background:#FAFAFA;border-bottom:1px solid #DBE9FF}.gh b{font-size:13px;color:#00125E}.gh span{font-size:11.5px;color:#555757;white-space:nowrap}'
+    try { pip = await window.documentPictureInPicture.requestWindow({ width: 460, height: 720 }); } catch (e) { toast('The floating window was not opened: ' + (e.message || 'blocked'), 6000, true); return; }
+    const d = pip.document; const st = d.createElement('style'); const font = new URL('vendor/fonts/roboto-latin-wght.woff2', document.baseURI).href;
+    st.textContent = '@font-face{font-family:Roboto;font-style:normal;font-weight:100 900;src:url("' + font + '") format("woff2")}*{box-sizing:border-box}'
+      + 'body{margin:0;font:14px/1.45 Roboto,"Segoe UI",Arial,sans-serif;color:#283648;background:#F5F5F5}'
+      + 'header{position:sticky;top:0;z-index:2;background:#fff;padding:14px 16px 12px;border-bottom:1px solid #EAE9E9}.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}h1{font-size:16px;font-weight:500;line-height:1.3;margin:0;color:#283648}.sub{font-size:12.5px;color:#607796;margin-top:2px}'
+      + '.views{display:flex;flex:none;background:#F5F5F5;border-radius:8px;padding:2px}.views button{border:0;background:transparent;padding:5px 10px;font-size:12.5px;border-radius:6px;color:#607796}.views button:hover{color:#0024D6}.views button[aria-pressed=true]{background:#fff;color:#0024D6;box-shadow:0 0 0 1px #DBDBDB}'
+      + '.bar{height:6px;background:#EAE9E9;border-radius:99px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:#0024D6;border-radius:99px;transition:width .3s}'
+      + '.v-all #pqOne,.v-one #pqList,.v-one #pqTabs{display:none}'
+      + '#pqOne{margin:12px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #EAE9E9;padding:18px}.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}'
+      + '.pill{font-size:12px;font-weight:500;color:#0024D6;background:#F3F7FF;border-radius:4px;padding:2px 8px}.pill.wait{color:#414242;background:#F5F5F5}.must{font-size:12px;font-weight:500;color:#B61919;background:#FFF2F2;border-radius:4px;padding:2px 8px}.pos{margin-left:auto;font-size:12.5px;color:#607796}'
+      + '.qt{font-size:21px;font-weight:500;line-height:1.4;margin:14px 0 16px;color:#283648}'
+      + '.timer{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#FAFAFA;border-radius:8px}.tt{flex:1;display:flex;flex-direction:column}.tt b{font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}.tt span{font-size:12.5px;color:#607796}'
+      + '.why{font-size:13.5px;color:#607796;margin:14px 0 0}.lbl{display:block;font-size:12.5px;font-weight:500;color:#414242;margin:16px 0 6px}'
+      + 'textarea{width:100%;font:inherit;font-size:14.5px;color:#283648;border:1px solid #DBDBDB;border-radius:8px;padding:10px 12px;resize:vertical;min-height:76px}textarea:focus,#pqOne button:focus-visible{outline:none;border-color:#0024D6;box-shadow:0 0 0 3px #DBE9FF}'
+      + '#pqOne .acts{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;margin-top:14px}#pqOne button{font-size:14px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #DBDBDB;background:#fff;color:#283648}'
+      + '#pqOne button:hover{border-color:#0024D6;color:#0024D6}#pqOne button.primary{background:#0024D6;border-color:#0024D6;color:#fff}#pqOne button.primary:hover{background:#2E65FF}#pqOne button.ghost{border-color:transparent;background:transparent;color:#607796}#pqOne button.ghost:hover{color:#0024D6}'
+      + '.nav{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #EAE9E9}.nav .next{flex:1;min-width:0;font-size:12.5px;color:#607796;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pqOne .nav button{height:32px;padding:0 8px}'
+      + '.tip{margin:4px 16px 16px;font-size:12px;color:#607796;line-height:1.5}.tip b{font-weight:500;color:#414242}'
+      + '#pqList{padding:2px 0 12px}.grp{margin:10px 10px 0;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #EAE9E9;overflow:hidden}'
+      + '.gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 12px;background:#FAFAFA;border-bottom:1px solid #EAE9E9}.gh b{font-size:13px;font-weight:500;color:#283648}.gh span{font-size:11.5px;color:#607796;white-space:nowrap}'
       + '.q{padding:10px 12px;border-top:1px solid #F5F5F5}.gh+.q{border-top:0}.t{display:flex;gap:8px;align-items:flex-start}.t span{flex:1}.dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:#A8AAAA}'
-      + '.must .dot{background:#DD6C6C}.should .dot{background:#FD8635}.must-tag{flex:none;font-style:normal;font-size:10.5px;font-weight:600;color:#B61919;background:#FFF2F2;border-radius:99px;padding:1px 7px;margin-top:2px}.asked .t span{color:#555757}'
-      + '.b{display:flex;gap:6px;margin:8px 0 0 16px;flex-wrap:wrap}button{font:inherit;font-size:12px;font-weight:500;padding:5px 12px;border-radius:999px;border:1px solid #C4D1E4;background:#fff;color:#414242;cursor:pointer}'
-      + 'button:hover{border-color:#0024D6;color:#0024D6}button.ans{background:#0024D6;border-color:#0024D6;color:#fff}button.ans:hover{background:#2E65FF;color:#fff}button.on{background:#F3F7FF;border-color:#0024D6;color:#0024D6}button.skip{border-color:transparent;color:#607796}button:disabled{opacity:.5;cursor:default}'
+      + '.must .dot{background:#DD6C6C}.should .dot{background:#FD8635}.must-tag{flex:none;font-style:normal;font-size:10.5px;font-weight:500;color:#B61919;background:#FFF2F2;border-radius:4px;padding:1px 7px;margin-top:2px}.asked .t span{color:#555757}'
+      + '.b{display:flex;gap:6px;margin:8px 0 0 16px;flex-wrap:wrap}button{font:inherit;font-size:12px;font-weight:500;padding:5px 12px;border-radius:8px;border:1px solid #DBDBDB;background:#fff;color:#414242;cursor:pointer}'
+      + 'button:hover{border-color:#0024D6;color:#0024D6}button.ans{background:#0024D6;border-color:#0024D6;color:#fff}button.ans:hover{background:#2E65FF;color:#fff}button.on{background:#F3F7FF;border-color:#0024D6;color:#0024D6}button.skip{border-color:transparent;color:#607796}button:disabled{opacity:.45;cursor:default}'
       + '.empty{margin:24px 16px;text-align:center;color:#555757}'
-      + '.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px -2px 0;padding:2px;scrollbar-width:thin}.tab{flex:none;display:flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:12.5px;background:#F5F5F5;border:1px solid transparent;color:#414242}.tab em{font-style:normal;font-size:11px;background:#fff;border-radius:99px;padding:0 6px;color:#555757}'
+      + '.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px -2px 0;padding:2px;scrollbar-width:thin}.tab{flex:none;display:flex;align-items:center;gap:6px;border-radius:8px;padding:5px 12px;font-size:12.5px;background:#F5F5F5;border:1px solid transparent;color:#414242}.tab em{font-style:normal;font-size:11px;background:#fff;border-radius:4px;padding:0 6px;color:#555757}'
       + '.tab:hover{border-color:#B5CBFF;color:#0024D6}.tab.on{background:#0024D6;color:#fff;border-color:#0024D6}.tab.on em{background:rgba(255,255,255,.25);color:#fff}';
     d.head.appendChild(st); d.title = 'Questions for the call';
-    const h = d.createElement('header'); h.innerHTML = '<h1 id="pqTitle"></h1><div class="sub" id="pqSub"></div><div class="bar"><i id="pqBar"></i></div><nav class="tabs" id="pqTabs" role="tablist" aria-label="Modules"></nav>'; d.body.appendChild(h); const l = d.createElement('div'); l.id = 'pqList'; d.body.appendChild(l);
-    d.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button[data-g]'); if (t) { pipSel = t.getAttribute('data-g'); pipDraw(); d.getElementById('pqList').scrollTop = 0; return; } const b = e.target.closest && e.target.closest('button[data-q]'); if (!b || ro()) return; save(b.getAttribute('data-q'), { status: b.getAttribute('data-s') }); pipDraw(); rerender(); });
-    const tm = setInterval(pipDraw, 3000); pip.addEventListener('pagehide', () => { clearInterval(tm); pip = null; }); pipDraw();
+    const h = d.createElement('header'); h.innerHTML = '<div class="hrow"><div><h1 id="pqTitle"></h1><div class="sub" id="pqSub"></div></div><div class="views" role="group" aria-label="View"><button type="button" data-view="one">One at a time</button><button type="button" data-view="all">All</button></div></div><div class="bar"><i id="pqBar"></i></div><nav class="tabs" id="pqTabs" role="tablist" aria-label="Modules"></nav>';
+    d.body.appendChild(h); const one = d.createElement('main'); one.id = 'pqOne'; d.body.appendChild(one); const l = d.createElement('div'); l.id = 'pqList'; d.body.appendChild(l);
+    // a web page cannot hide itself from a screen share; sharing one window or one tab keeps this card out of what the customer sees
+    const tip = d.createElement('p'); tip.className = 'tip'; tip.innerHTML = '<b>Keys:</b> A answered · W asked, waiting · S skip · ← → move · Space pause.<br><b>Sharing your screen?</b> Share one window or one browser tab, not the entire screen, and this card stays out of what the customer sees.'; d.body.appendChild(tip);
+    d.addEventListener('click', e => {
+      const c = s => e.target.closest && e.target.closest(s); const v = c('button[data-view]'); if (v) { pipView = v.getAttribute('data-view') === 'all' ? 'all' : 'one'; pipDraw(); return; }
+      const t = c('button[data-g]'); if (t) { pipSel = t.getAttribute('data-g'); pipDraw(); d.getElementById('pqList').scrollTop = 0; return; }
+      const m = c('button[data-mark]'); if (m) { pipMark(m.getAttribute('data-mark')); return; } const n = c('button[data-nav]'); if (n) { pipNav(Number(n.getAttribute('data-nav'))); return; } if (c('button[data-pause]')) { pipPause(); return; }
+      const b = c('button[data-q]'); if (!b || ro()) return; save(b.getAttribute('data-q'), { status: b.getAttribute('data-s') }); pipDraw(); rerender();
+    });
+    d.addEventListener('input', e => { if (e.target.id !== 'pqNote' || ro()) return; clearTimeout(pipNoteT); const id = pipCur, val = e.target.value; pipNoteT = setTimeout(() => save(id, { note: val }), 500); });
+    d.addEventListener('focusout', e => { if (e.target.id === 'pqNote') { pipNoteSave(d); rerender(); } });
+    d.addEventListener('keydown', e => {
+      if (pipView !== 'one' || /^(TEXTAREA|INPUT)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const m = { a: 'answered', w: 'asked', s: 'skipped' }[e.key.toLowerCase()];
+      if (m) { e.preventDefault(); pipMark(m); } else if (e.key === 'ArrowRight') pipNav(1); else if (e.key === 'ArrowLeft') pipNav(-1); else if (e.key === ' ') { e.preventDefault(); pipPause(); }
+    });
+    // the timer ticks every second; every 3 seconds the window redraws from the page's data (changes made on the page show here), never while the answer is being typed
+    let n = 0; const tm = setInterval(() => { if (pipView === 'one') pipRing(d); if (++n % 3) return; const a = d.activeElement; if (a && a.id === 'pqNote') return; pipDraw(); }, 1000);
+    pip.addEventListener('pagehide', () => { clearInterval(tm); pipNoteSave(d); pip = null; }); pipDraw();
   };
   // keep the call text of the live box as a transcript of the project (Requirement sessions > Transcripts: stored, listed, downloadable, analysed like an uploaded file)
   ACT.wsSaveTranscript = a => V.busy(a, async () => {
