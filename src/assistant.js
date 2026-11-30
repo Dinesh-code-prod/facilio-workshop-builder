@@ -12,7 +12,8 @@
   const st = () => S.ui.asst || (S.ui.asst = { open: false, seen: {}, init: '', sig: '' });
   const L = () => root.FWBKickoffLogic, W = () => root.FWBWorkChat, J = () => V.studioJobs, I = () => V.items;
   const inProject = () => { const h = String((root.location && root.location.hash) || ''); return h.indexOf('#/p/') === 0; };   // the projects home keeps the last project loaded: the chat shows on project pages only
-  const team = () => !!(S.user && S.user.kind !== 'customer' && S.project && S.project.id && inProject() && (!V.isCustomer || !V.isCustomer()));
+  const team = () => !!(S.user && S.user.kind !== 'customer' && !S.custPreview && S.project && S.project.id && inProject() && (!V.isCustomer || !V.isCustomer()));
+  const cust = () => !!(S.user && S.project && S.project.id && inProject() && (S.user.kind === 'customer' || S.custPreview));   // a customer, or a team member previewing the customer view
   let panel = null, tab = null, ticks = 0;
   function ensure() {
     if (panel) return; panel = document.createElement('aside'); panel.id = 'asst'; panel.setAttribute('aria-label', 'Project assistant'); tab = document.createElement('button'); tab.id = 'asstTab'; tab.type = 'button'; tab.setAttribute('data-act', 'asstToggle'); tab.setAttribute('aria-label', 'Open or close the project assistant');
@@ -84,6 +85,15 @@
     out.forEach((m, i) => { if (!m.at && m.who !== 'sys') m.at = t0; if (m.who === 'claude' && !m.via) m.via = 'claude'; if (q && m.who === 'claude' && (!i || out[i - 1].who !== 'claude')) m.head = { q: q.length > 70 ? q.slice(0, 70) + '…' : q, full: q.slice(0, 70), area, view: vw && V[vw] && V[vw].html ? vw : '' }; });
     return out;
   }
+  // a message the panel has not shown before rises into place (180 ms, strong ease-out, a 40 ms stagger when several arrive); messages already shown, and the whole thread when
+  // the panel first draws, stay still, so a redraw never replays it. Reduced motion: a fade only. The live clock and times are left out of a message's identity.
+  const SEEN = new Set(), EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  function enterNew(el, seed) {
+    if (!el) return; const calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); let n = 0;
+    el.querySelectorAll('.ki-row').forEach(r => { const b = (r.querySelector('.ki-bub') || r).cloneNode(true); b.querySelectorAll('.as-live, em, time, .ki-at').forEach(x => x.remove());
+      const k = r.className + '|' + b.textContent.replace(/\s+/g, ' ').trim().slice(0, 160); if (SEEN.has(k)) return; SEEN.add(k); if (seed || !r.animate) return;
+      r.animate(calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: EASE_OUT, delay: Math.min(n++, 3) * 40, fill: 'backwards' }); });
+  }
   // replace only the top-level sections whose markup changed (a whole-body rewrite every few seconds was the flicker)
   function morph(el, html) { const t = document.createElement('div'); t.innerHTML = html; const nw = [...t.children], old = [...el.children];
     for (let i = 0; i < Math.max(nw.length, old.length); i++) { const o = old[i], n = nw[i]; if (o && n) { if ((o.dataset.base || o.outerHTML) !== n.outerHTML) { const h = n.outerHTML; el.replaceChild(n, o); n.dataset.base = h; } } else if (n) { const h = n.outerHTML; el.appendChild(n); n.dataset.base = h; } else if (o) o.remove(); } }
@@ -94,7 +104,8 @@
     const left = Math.ceil((eta - ms) / 6e4); if (em) em.textContent = (run ? 'Working ' : 'Waiting ') + clock(ms) + ' · ' + (left > 0 ? 'about ' + left + ' min left' : 'taking longer than usual, still ' + (run ? 'working' : 'in the queue')); el.classList.toggle('late', left <= 0); }); }
   setInterval(() => { if (document.body && document.body.classList.contains('asst-open')) tick(); }, 1000);
   function paint() {
-    ensure(); const show = team(); panel.hidden = tab.hidden = !show; if (!show) { document.body.classList.remove('asst-open'); return; }
+    ensure(); const show = team(); if (!show && cust()) { paintCust(); return; } panel.hidden = tab.hidden = !show; if (!show) { document.body.classList.remove('asst-open'); return; }
+    if (panel.dataset.mode === 'cust') { panel.dataset.mode = ''; panel.innerHTML = ''; st().sig = ''; }   // back from the customer preview: the team panel is drawn again
     const k = J() && J().K(); const jobs = k && Array.isArray(k.jobs) && k.pid === S.project.id ? L().jobRows(k.jobs).sort((x, y) => Date.parse(y.at || 0) - Date.parse(x.at || 0)) : [];   // newest first here; the thread below reverses it, so the newest chat is at the bottom
     const open = jobs.filter(j => j.open), ask = jobs.filter(j => j.status === 'needs_input').length;
     const a = st(); if (a.init !== S.project.id) { a.init = S.project.id; a.seen = {}; a.fin = null; a.open = false; jobs.forEach(j => { if (j.status !== 'claimed' && j.status !== 'needs_input') a.seen[key(j)] = 1; }); }   // work that finished before the project was opened does not pop the panel; work still running when it opens does
@@ -122,13 +133,13 @@
     // the chat shows its newest message whenever it opens, and when Claude asks something new (never the first conversation)
     const wantEnd = (a.open && !panel._open) || (!!ask1 && panel._ask !== ask1.id); panel._open = !!a.open; panel._ask = ask1 ? ask1.id : null;
     const toEnd = () => requestAnimationFrame(() => { const b = panel.querySelector('.as-body'); if (b) { b.style.scrollBehavior = 'auto'; b.scrollTop = b.scrollHeight; b.style.scrollBehavior = ''; } });
-    if (bodyEl) { const atEnd = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 90; morph(bodyEl, body); tick(); if (atEnd || wantEnd) bodyEl.scrollTop = bodyEl.scrollHeight; if (wantEnd) toEnd(); comp(); paintUsage(); loadUsage(); return; }   // the search box stays as it is while you type; each run shows its newest line
+    if (bodyEl) { const atEnd = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 90; morph(bodyEl, body); enterNew(bodyEl, false); tick(); if (atEnd || wantEnd) bodyEl.scrollTop = bodyEl.scrollHeight; if (wantEnd) toEnd(); comp(); paintUsage(); loadUsage(); return; }   // the search box stays as it is while you type; each run shows its newest line
     panel.innerHTML = '<div class="as-head"><div class="as-t"><i class="as-logo" aria-hidden="true">' + SYM + '</i><span class="as-tt"><b>Assistant</b><small>Ask, track and redirect Claude</small></span></div><div class="as-hb"><button type="button" class="as-ib" data-act="asstSearch" aria-label="Search the chat" title="Search the chat"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5 17 17"/></svg></button><button type="button" class="as-ib" data-act="asstToggle" aria-label="Close the assistant" title="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div></div>'
       // the Claude helper light and Ask Claude live here, not in the top bar (user, 23 Nov 2026: "move the claude buttons to the chat box ... so we get more space")
       + '<div class="as-claude">' + (V.helper ? V.helper.chip() : '') + (V.isCustomer && V.isCustomer() ? '' : '<button type="button" class="btn sm ask-claude" data-act="askClaude" title="Tell Claude what you want on this page: a document, an analysis, a solution update. It knows the page you are on.">✦ Ask Claude</button>') + '</div>'
       + '<div class="as-usage" id="asUse"></div><div class="as-search"' + (a.sq || a.q ? '' : ' hidden') + '><input type="search" id="asQ" placeholder="Search the chat" aria-label="Search the assistant chat" value="' + esc(a.q || '') + '"></div><div class="as-body">' + body + '</div><div class="as-comp"><div id="asAsk" class="as-ask" hidden></div><div id="asQuote" class="as-quote" hidden></div><div id="asAtt" class="as-att" hidden></div><input type="file" id="asF" multiple hidden data-change="asstFiles"><div class="as-crow"><textarea id="asM" rows="2" maxlength="4000" aria-label="Message to Claude" placeholder="Message Claude"></textarea><div class="as-tools"><div class="as-modewrap"><button type="button" class="as-chip" id="asMode" data-act="asstMode" aria-haspopup="menu" aria-expanded="false"></button><div class="as-menu" id="asMenu" role="menu" hidden></div></div>' + (V.isCustomer && V.isCustomer() ? '' : '<button type="button" class="as-mic" data-act="asstAttach" aria-label="Attach files for Claude" title="Attach files for Claude"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 9.5l-5.8 5.8a3.5 3.5 0 0 1-5-5l6.4-6.4a2.3 2.3 0 0 1 3.3 3.3l-6.3 6.3a1.2 1.2 0 0 1-1.7-1.7l5.6-5.6"/></svg></button>') + (SRec() ? '<button type="button" class="as-mic" id="asMic" data-act="asstMic" aria-pressed="false" aria-label="Speak your message" title="Speak"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>' : '') + '<button type="button" class="as-send" data-act="asstSend" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div></div></div>'; modeChip();
     comp();
-    const b0 = panel.querySelector('.as-body'); if (b0) b0.scrollTop = b0.scrollHeight; toEnd(); tick(); paintUsage(); loadUsage();   // opens at the newest message
+    const b0 = panel.querySelector('.as-body'); enterNew(b0, true); if (b0) b0.scrollTop = b0.scrollHeight; toEnd(); tick(); paintUsage(); loadUsage();   // opens at the newest message
   }
   // how long Claude usually takes: the middle of the last finished chat jobs (asked to done), else a fixed guess; a big task is several times longer
   function etaMin(size) {
@@ -137,11 +148,18 @@
     const small = Math.min(15, Math.max(2, Math.round(med || 5))); return size === 'heavy' ? Math.max(8, small * 3) : small;
   }
   const etaText = size => { const n = etaMin(size); return size === 'heavy' ? 'Claude will be back in about ' + n + '-' + (n * 2) + ' minutes with a plan first, then the work in steps. Keep working: the progress shows here.' : 'Claude will be back in about ' + n + ' minute' + (n === 1 ? '' : 's') + '. Keep working: the reply shows here.'; };
+  // speed (user, 30 Nov 2026: "click enter, make the chat immediately getting added"): the message is a bubble the moment Enter is pressed, with a working line while the
+  // Assistant decides who answers; every path below then reuses that bubble (youBubble) instead of drawing its own after the routing call
+  function youNow(note, box) { const a = st(); a.local = a.local || []; a.open = true; if (box) box.value = ''; const m = { who: 'you', text: note, at: hhmm(), ts: Date.now() };
+    a.think = { who: 'claude', via: 'app', text: 'Reading your message…', typing: true, ts: Date.now() + 1 }; a.local.push(m, a.think); a.pre = m; a.sig = ''; paint(); return m; }
+  const dropThink = () => { const a = st(); if (a.think) { a.local = (a.local || []).filter(x => x !== a.think); a.think = null; } };
+  function youBubble(note, extra) { const a = st(); a.local = a.local || []; dropThink(); if (a.pre && a.pre.text === note) { const m = Object.assign(a.pre, extra || {}); a.pre = null; return m; }
+    const m = Object.assign({ who: 'you', text: note, at: hhmm(), ts: Date.now() }, extra || {}); a.local.push(m); return m; }
   // DeepSeek runs inside the app: it answers from the records of the page the person is on and nothing is saved; the answer stays in this box.
   // routine text work (rewrite, summarise, reformat, extract) on what the person typed: DeepSeek answers at once; when it fails, the same request goes to Claude
   async function askRoutine(note, box, plan) {
     const a = st(); a.local = a.local || []; a.open = true; box.value = ''; const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    a.local.push({ who: 'you', text: note, at }); const wait = { who: 'claude', via: 'deepseek', text: 'DeepSeek is working on it…', typing: true }; a.local.push(wait); a.sig = ''; paint();
+    youBubble(note); const wait = { who: 'claude', via: 'deepseek', text: 'DeepSeek is working on it…', typing: true }; a.local.push(wait); a.sig = ''; paint();
     try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/assistant/do', { message: note.slice(0, 6000) }); wait.text = r.text + (r.notice ? '\n\n' + r.notice : ''); wait.typing = false; wait.actions = [{ label: 'Ask Claude to check this', act: 'asstEscalate', attrs: { t: ('Check and improve this answer to "' + note.slice(0, 200) + '": ' + r.text).slice(0, 560) } }]; }
     catch (e) { wait.typing = false; let sent = false; try { sent = await V.askClaude(note.slice(0, 560), { title: note.slice(0, 80) }); } catch (e2) { sent = false; }
       wait.who = sent ? 'claude' : 'bad'; wait.text = sent ? 'DeepSeek could not do this one (' + String(e.message || 'no answer').replace(/\.$/, '') + '), so I passed it to Claude.' : 'DeepSeek could not do this: ' + (e.message || 'try again'); if (!sent) wait.actions = [{ label: 'Ask Claude', act: 'asstEscalate', attrs: { t: note.slice(0, 560) }, primary: true }]; }
@@ -149,7 +167,7 @@
   }
   async function askDeepSeek(note, box, plan) {
     const a = st(); a.local = a.local || []; a.open = true; box.value = ''; const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    if (!(plan && plan.quiet)) a.local.push({ who: 'you', text: note, at }); const wait = { who: 'claude', via: 'project', text: 'Project AI is looking it up in the project records…', typing: true }; a.local.push(wait); a.sig = ''; paint();
+    if (!(plan && plan.quiet)) youBubble(note); const wait = { who: 'claude', via: 'project', text: 'Project AI is looking it up in the project records…', typing: true }; a.local.push(wait); a.sig = ''; paint();
     const askBody = { message: (plan && plan.intent && plan.intent.toLowerCase() !== note.toLowerCase() ? note + ' (meaning: ' + plan.intent + ')' : note).slice(0, 590), section: String(S.view || ''), task: plan && plan.route === 'help' ? 'app' : (plan && plan.task) || '', history: (a.local || []).filter(x => x.text && !x.typing && x !== wait && !(x.who === 'you' && x.text === note)).slice(-4).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) })), hint: (V.quickHint && V.quickHint(note)) || '' };
     try { let r; try { r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } catch (e1) { if (!/could not be reached|took too long|not answering|failed/i.test(String(e1 && e1.message))) throw e1; wait.text = 'DeepSeek was slow, trying once more…'; a.sig = ''; paint(); r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } wait.text = r.text + (r.notice ? '\n\n' + r.notice : ''); wait.typing = false; wait.who = 'claude'; wait.via = r.provider === 'claude' ? 'claude' : 'project'; wait.actions = []; if (plan && plan.view && V[plan.view] && V[plan.view].html) wait.actions.push({ label: 'Open ' + (plan.label || plan.view), act: 'koOpen', attrs: { view: plan.view } });
       if (r.escalate) { wait.actions.push({ label: 'Ask Claude to look deeper', act: 'asstEscalate', attrs: { t: note.slice(0, 560) }, primary: true }); wait.text += '\n\nThe records did not settle it. Claude can read the documents in full: ' + etaText('small'); } }
@@ -176,7 +194,7 @@
     const a = st(); a.local = a.local || []; a.open = true; box.value = ''; const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const looks = plan.parts.filter(p => p.route === 'lookup' || p.route === 'help'), works = plan.parts.filter(p => p.route === 'small' || p.route === 'heavy'), big = works.some(p => p.route === 'heavy');
     const where = p => (p.route === 'lookup' || p.route === 'help' ? 'answered here now' : p.route === 'heavy' ? 'Claude, a big one' : 'Claude');
-    a.local.push({ who: 'you', text: note, at, ts: Date.now() }); a.local.push({ who: 'sys', ts: Date.now() + 1, text: 'I split this into ' + plan.parts.length + ' parts: ' + plan.parts.map((p, i) => (i + 1) + ') ' + p.text + ' (' + where(p) + ')').join('; ') + '.' }); a.sig = ''; paint();
+    youBubble(note); a.local.push({ who: 'sys', ts: Date.now() + 1, text: 'I split this into ' + plan.parts.length + ' parts: ' + plan.parts.map((p, i) => (i + 1) + ') ' + p.text + ' (' + where(p) + ')').join('; ') + '.' }); a.sig = ''; paint();
     if (works.length) {
       const job = works.map((p, i) => (works.length > 1 ? (i + 1) + '. ' : '') + p.text).join('\n').slice(0, 4000);
       try { await J().post('/jobs', { kind: 'chat', note: job, ref: String(Date.now()), section: String(S.view || ''), size: big ? 'heavy' : 'small', tier: works.map(p => p.tier).filter(Boolean).sort((x, y) => LEVELS.indexOf(y) - LEVELS.indexOf(x))[0] || '' }); if (V.helper && V.helper.off() && V.ACT.helperOpen) V.ACT.helperOpen(); /* paused: the same click wakes the queue, so no second press is needed */ a.local.push({ who: 'sys', ts: Date.now() + 2, text: (big ? 'The Claude part is big, so Claude takes it as one request. ' : 'Claude takes the rest as one request. ') + (V.helper && V.helper.off() ? 'Claude is paused to save usage, so it waits: press Activate Claude and it starts at once.' : etaText(big ? 'heavy' : 'small')) + lookNote(note) + (big ? usageNote() : '') }); }
@@ -333,16 +351,21 @@
     if ((st().mode || 'auto') === 'auto' && V.chatCmd) { const c = V.chatCmd.match(note, { pages: navPages(), modules: asstMods(), today: new Date(), kickoffApproved: (F.doc('kickoff_pack') || {}).status === 'approved' }); if (c) { runCmd(c, note, box); return; } }
     if ((st().mode || 'auto') !== 'cl') { const q = V.quickFacts && V.quickFacts(note); if (q) { const a0 = st(); a0.local = a0.local || []; a0.open = true; box.value = ''; a0.local.push({ who: 'you', text: note, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); const r0 = { who: 'claude', via: 'app', text: q.text }; if (q.view && V[q.view] && V[q.view].html) r0.actions = [{ label: 'Open ' + q.view, act: 'koOpen', attrs: { view: q.view } }]; a0.local.push(r0); a0.sig = ''; paint(); return; } }   // an exact answer from the records: no AI, no wait
     let mode = st().mode || 'auto', plan = { route: mode === 'cl' ? 'small' : 'lookup', task: '', view: '' };
-    if (mode === 'auto') { try { plan = await root.FWBApi.post('/api/projects/' + S.project.id + '/assistant/route', { message: note.slice(0, 600), section: String(S.view || '') }); } catch (e) { plan = { route: CHANGE.test(note) ? 'small' : 'lookup', task: '', view: '' }; } }   // the size decides who works: look-ups at once, changes by Claude
-    const live = mode === 'auto' && await liveClaude();   // this person's Claude watcher runs: Claude answers in seconds, so in Auto it takes every question
+    youNow(note, box);   // your message shows now; who answers is decided after
+    const liveP = mode === 'auto' ? liveClaude() : Promise.resolve(false);   // this person's Claude watcher runs: Claude answers in seconds, so in Auto it takes every question
+    if (mode === 'auto') { const guess = { route: CHANGE.test(note) ? (BIGQ.test(note) ? 'heavy' : 'small') : 'lookup', task: '', view: '' };
+      const routeP = root.FWBApi.post('/api/projects/' + S.project.id + '/assistant/route', { message: note.slice(0, 600), section: String(S.view || '') }).catch(() => null);   // the size decides who works: look-ups at once, changes by Claude
+      // with the watcher on, every message goes to Claude anyway and the routing answer only sizes the job: it gets 1.5 s, not the 2-7 s it can take (measured live 30 Nov 2026)
+      plan = (await ((await liveP) ? Promise.race([routeP, new Promise(r => setTimeout(r, 1500, null))]) : routeP)) || guess; }
+    const live = mode === 'auto' && await liveP;
     if (!live && mode === 'auto' && Array.isArray(plan.parts) && plan.parts.length > 1) { await splitSend(note, plan, box); return; }   // several asks in one message: each goes to the right worker
-    if (plan.route === 'unclear' && mode !== 'cl' && plan.question && (plan.options || []).length > 1) { const au = st(); au.local = au.local || []; au.open = true; box.value = ''; au.local.push({ who: 'you', text: note, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); au.local.push({ who: 'claude', text: plan.question, actions: plan.options.map(o => ({ label: o, act: 'asstQuick', attrs: { t: (note + ' (' + o + ')').slice(0, 590) } })) }); au.sig = ''; paint(); return; }   // not sure what is meant: one short question with tap answers, instead of a wrong guess
+    if (plan.route === 'unclear' && mode !== 'cl' && plan.question && (plan.options || []).length > 1) { const au = st(); au.local = au.local || []; au.open = true; box.value = ''; youBubble(note); au.local.push({ who: 'claude', text: plan.question, actions: plan.options.map(o => ({ label: o, act: 'asstQuick', attrs: { t: (note + ' (' + o + ')').slice(0, 590) } })) }); au.sig = ''; paint(); return; }   // not sure what is meant: one short question with tap answers, instead of a wrong guess
     if (!live && (mode === 'dsw' || (mode === 'auto' && plan.engine === 'deepseek'))) { await askRoutine(note, box, plan); return; }
     if (!live && (plan.route === 'lookup' || plan.route === 'help') && mode !== 'cl' && (mode === 'ds' || plan.engine !== 'claude')) { await askDeepSeek(note, box, plan); return; }
     const voice = spoke; spoke = false; const meant = meantOf(note, plan);
     // ask before acting (user, 24 Nov 2026): a change goes to Claude only after a Yes when the reading differs from the words, the words were spoken, or the change is risky; a plain question never waits
     if (mode === 'auto' && (plan.route === 'small' || plan.route === 'heavy') && (meant || voice || RISKY.test(note))) {
-      const a1 = st(); a1.local = a1.local || []; a1.open = true; box.value = ''; a1.local.push({ who: 'you', text: note, at: hhmm(), ts: Date.now() }); const id = 'p' + Date.now();
+      const a1 = st(); a1.local = a1.local || []; a1.open = true; box.value = ''; youBubble(note); const id = 'p' + Date.now();
       PEND[id] = { note, raw, plan, live, m: say('I read this as: ' + (meant || note) + '. ' + (RISKY.test(note) ? 'This changes or sends something, so please check it first. ' : '') + 'Send it to Claude?', [{ label: 'Send to Claude', act: 'asstGo', attrs: { id }, primary: true }, { label: 'Edit', act: 'asstEdit', attrs: { id } }]) };
       return;
     }
@@ -350,16 +373,18 @@
   });
   // a change for Claude: the bubble shows at once, the job is written, and the chat says honestly when Claude starts
   const RISKY = /\b(send|e-?mail (the|to)|delete|remove all|sign-?off|approve|go-?live|production|invoice|price|fee)\b/i;
+  const BIGQ = /\b(all|every|whole|entire|full|complete)\b[^]*\b(brd|guides?|deck|reports?|plan|documents?|modules?|test cases?|ftr|project)\b|\b(brd|deck|ftr|user guide|training guide|handover pack)\b/i;   // only when routing was cut short: a guess at a big job, so the notice says it takes minutes
   const meantOf = (note, plan) => (plan && plan.intent && plan.intent.toLowerCase().replace(/[^a-z0-9]/g, '') !== note.toLowerCase().replace(/[^a-z0-9]/g, '') ? plan.intent : '');
   let spoke = false; const PEND = {};
   async function toClaude(note, raw, plan, live, box, bubble) {
     const big = plan.route === 'heavy', meant = meantOf(note, plan); const a2 = st(); a2.open = true; a2.local = a2.local || [];
     const jobNote = (meant ? (note + '\n(Understood as: ' + meant + ')') : note + (V.quickHint && V.quickHint(note) ? '\n(Reading: ' + V.quickHint(note) + ')' : '')).slice(0, 4000);
-    const sent = bubble ? { who: 'you', text: note, at: hhmm(), ts: Date.now(), pend: jobNote } : null; if (sent) { a2.local.push(sent); if (box) box.value = ''; a2.sig = ''; paint(); }   // your message is a bubble at once; the job's own copy (same text as sent) replaces it
+    const sent = bubble ? youBubble(note, { pend: jobNote }) : null; if (sent) { if (box) box.value = ''; a2.sig = ''; paint(); }   // your message is a bubble at once (already, when Enter drew it); the job's own copy (same text as sent) replaces it
     try { await J().post('/jobs', { kind: 'chat', note: jobNote, ref: String(Date.now()), section: String(S.view || ''), size: big ? 'heavy' : 'small', tier: plan.tier || '' }); } catch (e) { if (sent) { a2.local = a2.local.filter(x => x !== sent); if (box) box.value = raw; } a2.sig = ''; paint(); throw e; }   // nothing was sent: the bubble goes and your words come back
     const paused = !live && V.helper && V.helper.off();
     // one line about the wait, never two: the watcher says "Claude starts in a few seconds" itself, and a paused queue shows its Activate Claude note on the request
-    const txt = ((meant && bubble ? 'I read this as: ' + meant + '. ' : '') + (live || paused ? '' : (big ? 'This is a big task, so Claude takes it. ' : 'Claude takes this one. ') + etaText(big ? 'heavy' : 'small')) + lookNote(note) + (big ? usageNote() : '')).trim();
+    // a big task says so even with the watcher on (it takes minutes, not seconds), so nobody waits at the box wondering
+    const txt = ((meant && bubble ? 'I read this as: ' + meant + '. ' : '') + (live || paused ? (big && live ? 'This is a big task: Claude plans it first, then does it in steps, so it takes a few minutes, not seconds. Keep working: every step shows here. ' : '') : (big ? 'This is a big task, so Claude takes it. ' : 'Claude takes this one. ') + etaText(big ? 'heavy' : 'small')) + lookNote(note) + (big ? usageNote() : '')).trim();
     if (txt) a2.local.push({ who: 'sys', ts: Date.now(), text: txt }); a2.sig = ''; J().load(true); paint();
   }
   V.ACT.asstGo = el => V.busy(el, async () => { const id = el.getAttribute('data-id'), x = PEND[id]; if (!x) return; if (J().guard()) return; delete PEND[id]; x.m.actions = [];
@@ -387,6 +412,38 @@
   V.ACT.asstQuote = a => { const a1 = st(); a1.quote = String(a.getAttribute('data-q') || '').slice(0, 70); a1.sig = ''; paint(); const m = document.getElementById('asM'); if (m && a1.quote) m.focus(); };   // Reply under an answer: your next message says what it follows up on
   // the one Claude button (top bar): open the chat ready to type; the message carries the page you are on, so Claude works on it
   V.ACT.askClaude = () => { const a = st(); if (!a.open) { a.open = true; a.sig = ''; paint(); askUsage(); } setTimeout(() => { const m = document.getElementById('asM'); if (m) { const pg = (document.querySelector('.main h1') || {}).textContent || 'this page'; m.placeholder = 'What should Claude do on ' + pg.trim() + '? For example: export it as a document, analyse the file, update the solution.'; m.focus(); } }, 60); };
+  // ---- the customer's Assistant (user, 30 Nov 2026: "no Claude assistant for customers; help them with Delivery Studio AI only, for their point of view") ----
+  // Answers come from the customer's own project: quick facts from the records their browser holds (a real customer's browser only holds what they may see), else Delivery
+  // Studio AI on the server with audience customer (POST /ai/ask leaves out every team-only document and record). No Claude, no jobs, no changes, no files. In the team's
+  // Customer preview the quick facts are skipped, because a team member's browser holds team-only records too.
+  const CSUGG = ['What is waiting for us?', 'What happens next and when?', 'What is the status of the BRD?'];
+  function paintCust() {
+    panel.hidden = tab.hidden = false; const a = st(); if (a.cinit !== S.project.id) { a.cinit = S.project.id; a.cl = []; } a.cl = a.cl || [];
+    document.body.classList.toggle('asst-open', !!a.open); const tabH = FAB + '<span class="as-fab-t">Assistant</span>'; if (tab._h !== tabH) { tab._h = tabH; tab.className = ''; tab.innerHTML = tabH; tab.title = 'Ask about your project'; }
+    const body = a.cl.length ? a.cl.map(m => '<section class="as-run"><div class="ki-feed as-feed">' + W().feed([m]) + '</div></section>').join('')
+      : '<p class="as-empty">Ask about your project: what is waiting for you, what happens next, the plan dates, the BRD, UAT or training. Answers come from your project in Delivery Studio.</p><div class="as-sugg">' + CSUGG.map(q => '<button type="button" class="btn sm" data-act="custQuick" data-t="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>';
+    const bodyEl = panel.dataset.mode === 'cust' && panel.querySelector('.as-body');
+    if (bodyEl) { if (bodyEl._b !== body) { bodyEl._b = body; morph(bodyEl, body); enterNew(bodyEl, false); bodyEl.scrollTop = bodyEl.scrollHeight; } return; }
+    panel.dataset.mode = 'cust';
+    panel.innerHTML = '<div class="as-head"><div class="as-t"><i class="as-logo" aria-hidden="true">' + SYM + '</i><span class="as-tt"><b>Assistant</b><small>Ask about your project</small></span></div><div class="as-hb"><button type="button" class="as-ib" data-act="asstToggle" aria-label="Close the assistant" title="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div></div>'
+      + '<div class="as-body">' + body + '</div><div class="as-comp"><div class="as-crow"><textarea id="asM" rows="2" maxlength="590" aria-label="Your question" placeholder="Ask about your project"></textarea><div class="as-tools">'
+      + (SRec() ? '<button type="button" class="as-mic" id="asMic" data-act="asstMic" aria-pressed="false" aria-label="Speak your question" title="Speak"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>' : '')
+      + '<button type="button" class="as-send" data-act="custSend" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div></div></div>';
+    const b0 = panel.querySelector('.as-body'); b0._b = body; enterNew(b0, true); b0.scrollTop = b0.scrollHeight;
+  }
+  V.ACT.custQuick = el => { const box = document.getElementById('asM'); if (!box) return; box.value = el.getAttribute('data-t') || ''; return V.ACT.custSend(el); };
+  V.ACT.custSend = el => V.busy(el, async () => {
+    micOff(); const box = document.getElementById('asM'), note = box ? box.value.trim() : ''; if (!note) { V.toast('Write your question first.', 3000, true); return; }
+    const a = st(); a.open = true; a.cl = a.cl || []; box.value = ''; a.cl.push({ who: 'you', text: note, at: hhmm(), ts: Date.now() });
+    const q = S.user.kind === 'customer' && !S.custPreview && V.quickFacts ? V.quickFacts(note) : null, pages = navPages().map(p => p[0]);
+    if (q) { a.cl.push({ who: 'claude', via: 'app', text: q.text, actions: q.view && pages.includes(q.view) ? [{ label: 'Open the page', act: 'koOpen', attrs: { view: q.view } }] : [] }); paintCust(); return; }
+    const wait = { who: 'claude', via: 'project', by: 'Delivery Studio AI', text: 'Looking it up in your project…', typing: true }; a.cl.push(wait); paintCust();
+    const history = a.cl.filter(x => x !== wait && x.text && !x.typing).slice(-5, -1).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) }));
+    try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', { message: note.slice(0, 590), section: String(S.view || ''), audience: 'customer', history });
+      wait.text = r.text + (r.escalate && !/project team/i.test(r.text) ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; }
+    catch (e) { wait.typing = false; wait.who = 'bad'; wait.text = 'Delivery Studio AI could not answer just now (' + String(e.message || 'try again').replace(/\.$/, '') + '). Try again in a moment, or ask your Facilio project team.'; }
+    paintCust();
+  });
   V.ACT.asstToggle =() => { const a = st(); a.open = !a.open; a.sig = ''; paint(); if (a.open) askUsage(); };
   V.ACT.asstUsage = () => { askUsage(); };
   document.addEventListener('input', e => { if (e.target && e.target.id === 'asM') { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; } });   // the message box grows with the text
@@ -395,7 +452,9 @@
   V.asstViewOf = j => { const m = /Tab:\s*([a-z_]{2,24})\s*$/i.exec(String(j.summary || '')); if (m && V[m[1].toLowerCase()] && V[m[1].toLowerCase()].html) return m[1].toLowerCase(); return OPEN[j.kind] ? OPEN[j.kind][0] : ''; };   // the tab a finished job belongs to (the sidebar dot)
   setInterval(() => {   // every two seconds: keep the panel in step with the project that is open; ask for the jobs list now and then
     try { watchTick(); } catch (e) { /* the check is optional */ }
-    try { ticks++; if (team() && J()) { const k = J().K(); if (k.pid !== S.project.id || !k.jobs) J().load(false); else if (ticks % 7 === 0 && (st().open || k.jobs.some(j => ['waiting', 'claimed', 'needs_input'].includes(j.status)))) J().load(true); } paint(); } catch (e) { /* the panel is optional: never break a page */ }
+    // while Claude has a request of this project in hand the answer is fetched every 2 s, not every 14 s (a reply waited up to 14 s on the server, measured live 30 Nov 2026); idle, it stays 14 s.
+    // A request left waiting for hours (Claude paused) goes back to the slow check.
+    try { ticks++; if (team() && J()) { const k = J().K(), busy = Array.isArray(k.jobs) && k.jobs.some(j => j.status === 'claimed' || (['waiting', 'needs_input'].includes(j.status) && Date.now() - Date.parse(j.requestedAt || j.at || 0) < 15 * 6e4)); if (k.pid !== S.project.id || !k.jobs) J().load(false); else if (!k.loading && ((busy && !document.hidden) || (ticks % 7 === 0 && st().open))) J().load(true); } paint(); } catch (e) { /* the panel is optional: never break a page */ }
   }, 2000);
   // every Claude button shares J.post('/jobs'): when a request is sent the Assistant opens at once, so the person sees it was taken, what was asked, and how long it has waited
   V.asstRequested = () => { if (!team()) return; const a = st(); a.open = true; a.sig = ''; paint(); const b = panel && panel.querySelector('.as-body'); if (b) b.scrollTop = b.scrollHeight; };
