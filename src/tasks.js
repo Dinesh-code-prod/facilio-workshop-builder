@@ -18,6 +18,9 @@
   const QSTATUS = ['New', 'Needs Triage', 'Assigned', 'In Progress', 'Awaiting Internal Input', 'Awaiting Customer', 'Answered', 'Closed'];
   const QTYPES = ['Customer Question', 'Customer Response Required'];
   const CLOSED = ['Done', 'Cancelled'];
+  // the task record header's state buttons: from each status its usual next ones, the last one solid (the rest are under ⋮)
+  const TK_FLOW = { 'To Do': ['In Progress'], 'In Progress': ['Blocked', 'Done'], Blocked: ['In Progress'], 'Awaiting Customer': ['In Progress'], 'Awaiting Internal Input': ['In Progress'], 'In Review': ['In Progress', 'Done'], Done: ['In Progress'], Cancelled: ['To Do'] };
+  const TK_VERB = (from, to) => to === 'In Progress' ? (CLOSED.includes(from) ? 'Reopen' : from === 'To Do' ? 'Start' : 'Resume') : { Done: 'Mark done', Blocked: 'Block', 'To Do': 'Reopen', 'In Review': 'Send for review' }[to] || to;
   // columns: label, default width, how a cell is edited in the grid, and how it is read for sorting, filtering and export
   const COLS = {
     n: { l: 'ID', w: 74 }, title: { l: 'Task', w: 300, ed: 'text' }, type: { l: 'Type', w: 190, ed: 'sel', o: TYPES }, status: { l: 'Status', w: 150, ed: 'sel', o: STATUS },
@@ -247,6 +250,7 @@
   ACT.tkView = a => { const v = a.getAttribute('data-v'); S.ui.tkView = VIEWS.some(x => x[0] === v) ? v : 'list'; try { localStorage.setItem('fwb_tkview', S.ui.tkView); } catch (e) { } V.render(); };
   ACT.tkCalNav = a => { const d = Number(a.getAttribute('data-d')); const [y, m] = calMonth().split('-').map(Number); const t = d ? new Date(Date.UTC(y, m - 1 + d, 1)) : new Date(today() + 'T00:00:00Z'); S.ui.tkCalM = t.toISOString().slice(0, 7); V.render(); };
   ACT.tkMoveSel = el => moveTo(el.getAttribute('data-id'), el.value, 'sel');
+  ACT.tkState = a => V.busy(a, () => moveTo(a.getAttribute('data-id'), a.getAttribute('data-v')));   // the task record header's state buttons
   function mountBoard() {
     const kb = document.getElementById('kb'); if (!kb) return; let drag = null;
     // the status menu sits inside the card, which opens the task on click: keep clicks and taps on the menu from opening the drawer
@@ -360,7 +364,11 @@
     // a Facilio record page (stage F, 27 Nov 2026): Back, the ID, the title with its status; the tabs and the form in the main column, the key facts in a side widget
     const pill = V.tag(CLOSED.includes(t.status) ? 'green' : t.status === 'Blocked' ? 'red' : 'blue', t.status || 'To Do'); const fd = x => x ? (V.fmtDate ? V.fmtDate(x) : x) : '—';
     const facts = [['Status', t.status || 'To Do'], ['Priority', t.priority || '—'], ['Owner', t.owner ? who(t.owner) : 'Unassigned'], ['Due date', fd(t.due)], ['ETA', fd(t.eta)], ['Project stage', t.stage || '—'], ['Module / area', t.module || '—'], ['Type', t.type || '—'], ['Source', srcLabel(t)]];
-    return '<div class="page-header rc-head"><div class="t"><button type="button" class="btn link sm rc-back" data-act="nav" data-view="tasks">← Back to Tasks</button><p class="rc-id">' + esc(tid(t)) + '</p><h1>' + esc(t.title) + ' ' + pill + '</h1></div><div class="ph-acts">' + V.moreMenu('<button type="button" class="btn sm ghost" data-act="tkOpenTab" data-id="' + esc(t.id) + '">Open in a new tab</button>') + '</div></div>'
+    // the status flow as header buttons (live Facilio work order: Pause, then Resolve solid); the other statuses and Open in a new tab under ⋮
+    const flow = canEdit() ? (TK_FLOW[t.status || 'To Do'] || []) : [];
+    const stBtns = flow.map((x, i) => '<button type="button" class="btn' + (i === flow.length - 1 ? ' primary' : '') + '" data-act="tkState" data-id="' + esc(t.id) + '" data-v="' + esc(x) + '">' + esc(TK_VERB(t.status, x)) + '</button>').join('');
+    const kebab = '<button type="button" class="btn sm ghost" data-act="tkOpenTab" data-id="' + esc(t.id) + '">Open in a new tab</button>' + (canEdit() ? '<div class="ls-sep"></div><p class="ls-cap">Set the status</p>' + STATUS.filter(x => x !== (t.status || 'To Do') && !flow.includes(x)).map(x => '<button type="button" class="btn sm ghost" data-act="tkState" data-id="' + esc(t.id) + '" data-v="' + esc(x) + '">' + esc(x) + '</button>').join('') : '');
+    return '<div class="page-header rc-head"><div class="t"><button type="button" class="btn link sm rc-back" data-act="nav" data-view="tasks">← Back to Tasks</button><p class="rc-id">' + esc(tid(t)) + '</p><h1>' + esc(t.title) + ' ' + pill + '</h1></div><div class="ph-acts">' + stBtns + V.moreMenu(kebab, '<span aria-hidden="true">⋮</span><span class="sr-only">More actions</span>', 'rc-kebab') + '</div></div>'
       + '<div class="page-body pt-fullpage rc-page"><div class="rc-main"><div class="pt-fp-main">' + f.html + '</div><div class="pt-fp-foot">' + f.foot.split('data-act="closeDrawer"').join('data-act="nav" data-view="tasks"') + '</div></div>'
       + '<aside class="rc-side" aria-label="Task summary"><section class="card"><div class="card-h"><h3>Summary</h3></div><div class="card-b"><dl class="rc-grid">' + facts.map(([l, v]) => '<div><dt>' + esc(l) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div></section></aside></div>';
   } };

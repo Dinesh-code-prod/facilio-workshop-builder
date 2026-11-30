@@ -945,3 +945,72 @@ html body #asst .as-tools .as-send:not(#DS) { width: 32px !important; height: 32
 html body #asst .as-tools .as-send:hover:not(#DS) { background: var(--ds-blue-h) !important; }
 html body #asst .as-tools .as-chip#asMode:not(#DS) { height: 28px !important; padding: 0 8px !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-badge) !important; background: var(--ds-canvas) !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 500 12px/18px var(--ds-head) !important; }
 html body #asst .as-comp:not(#DS) { box-shadow: none !important; background: transparent !important; }
+
+/* ---------- Live Facilio parity (user, 30 Nov 2026: "Yes, follow Facilio": where the live product and an older rule of ours differ, Facilio wins).
+   Measured in the live org at 1440 px (Assets and Work Orders: list, record, create form, dialog, filter and column panels):
+   page buttons 32 px (8 px corners, 14/500, padding 8), small buttons 24 px (12/500); list header controls 32 px; cards and table cards 8 px corners;
+   card titles 14/500; status a #F3F7FF pill with a #DBE9FF hairline, 4 px, 12/400 and a dot; the required mark before the label; form section headings 14/500. ---------- */
+html body:not(#DS) { --ds-r-card: 8px; --ds-r-panel: 8px; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.icon):not(.sm):not(.link):not(.rc-back):not(.tg2-tile):not(#DS) { min-height: 32px !important; height: auto !important; padding: 5px 12px !important; line-height: 20px !important; font-size: 14px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.sm:not(.icon):not(.link):not(.rc-back):not(#DS) { min-height: 24px !important; height: auto !important; padding: 2px 8px !important; line-height: 18px !important; font-size: 12px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.icon:not(#DS) { width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; }
+html body :is(.main, .adm-main, .drawer) .fx-savebar .btn:not(#DS) { min-height: 32px !important; height: auto !important; padding: 5px 12px !important; font: 500 14px/20px var(--ds-head) !important; border-radius: var(--ds-r-btn) !important; }
+/* the view selector and the list search are 32 px like Facilio's "All Assets" selector; form fields stay 40 */
+html body .main :is(.ls-bar, .page-header) summary.btn.pt-vsum:not(.icon):not(.sm):not(.link):not(.rc-back):not(.tg2-tile):not(#DS) { min-height: 32px !important; height: 32px !important; padding: 0 10px !important; border-radius: var(--ds-r-badge) !important; font: 500 14px/20px var(--ds-head) !important; }
+html body .main :is(.ls-bar, .page-header) .tl-search input:not(#DS) { height: 32px !important; min-height: 32px !important; }
+html body .main .page-header .ph-sub:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+html body .main .page-header .ph-sub .tl-search:not(#DS) { flex: 0 1 280px; }
+/* cards and table cards: 8 px corners; card titles 14/500 */
+html body :is(.main, .adm-main) :is(.tbl-wrap, .rv-wrap):not(#DS) { border-radius: var(--ds-r-card) !important; }
+html body :is(.main, .adm-main) .card > .card-h > :is(b, h2, h3, strong):not(#DS) { font: 500 14px/20px var(--ds-head) !important; }
+/* status: one Facilio pill for calm states (a blue dot; green for done), attention states keep their tint and get the same shape */
+html body :is(.main, .adm-main, .drawer) :is(table .tag:is(.green, .verified, .system, .blue, .low, .ok, .done, .grey, .gray), .rv-st, .rc-head h1 .tag):not(#DS) { display: inline-flex !important; align-items: center !important; gap: 4px !important; min-height: 20px !important; padding: 0 6px !important; background: var(--ds-info-bg) !important; border: 1px solid var(--ds-info-bd) !important; box-shadow: none !important; border-radius: var(--ds-r-badge) !important; color: var(--ds-ink) !important; font: 400 12px/18px var(--ds-body) !important; white-space: nowrap; }
+html body :is(.main, .adm-main, .drawer) :is(table .tag:is(.green, .verified, .system, .blue, .low, .ok, .done, .grey, .gray), .rv-st, .rc-head h1 .tag):not(#DS)::before { content: "" !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; flex: none; background: var(--ds-blue) !important; }
+html body :is(.main, .adm-main, .drawer) :is(table .tag:is(.green, .verified, .ok, .done), .rv-st.ok, .rc-head h1 .tag:is(.green, .ok, .done)):not(#DS)::before { background: var(--ds-ok) !important; }
+html body :is(.main, .adm-main, .drawer) :is(table .tag:is(.grey, .gray, .low), .rv-st:not(.ok):not(.warn):not(.bad):not(.info)):not(#DS)::before { background: var(--ds-muted) !important; }
+html body :is(.main, .adm-main, .drawer) .rv-st.warn:not(#DS) { background: var(--ds-warn-bg) !important; border-color: var(--ds-warn-bd) !important; }
+html body :is(.main, .adm-main, .drawer) .rv-st.warn:not(#DS)::before { background: var(--ds-warn) !important; }
+html body :is(.main, .adm-main, .drawer) .rv-st.bad:not(#DS) { background: var(--ds-bad-bg) !important; border-color: var(--ds-bad-bd) !important; color: var(--ds-bad) !important; }
+html body :is(.main, .adm-main, .drawer) .rv-st.bad:not(#DS)::before { background: var(--ds-bad) !important; }
+/* the required mark before the label (Facilio: "* Asset Code", #DE3500, 2 px gap) */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(label.f, .field > label):has(> .req):not(#DS) { display: flex !important; align-items: baseline; flex-wrap: wrap; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(label.f, .field > label) > .req:not(#DS) { order: -1; padding-right: 2px; font-size: 12px !important; font-weight: 400 !important; color: var(--ds-req, #DE3500) !important; }
+/* form section headings 14/500 ink (Settings' section titles were 17/600 navy) and 8 px save bars; the idle "No unsaved changes" line is not shown (Facilio has none), a change still shows */
+html body .main .st-sec .st-side h3:not(#DS) { font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body .main .st-sec .st-side p:not(#DS) { font: 400 12px/18px var(--ds-body) !important; color: var(--ds-muted) !important; }
+html body :is(.main, .drawer) :is(.st-foot, .fx-savebar):not(#DS) { border-radius: var(--ds-r-panel) !important; }
+html body :is(.main, .drawer) .fx-savebar:not([data-state]) .fx-sv-st:not(#DS) { display: none !important; }
+/* the fold-out "More options" inside a form reads as a plain form section, not a tinted box */
+html body :is(.main, .drawer) details.adv:not(#DS) { background: transparent !important; border: 0 !important; border-top: 1px solid var(--ds-border) !important; border-radius: 0 !important; padding: 12px 0 0 !important; }
+html body :is(.main, .drawer) details.adv > summary:not(#DS) { font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+/* list table tools (src/listtools.js): the count left (12/400 grey, "1-10 of 10 Records" in Facilio), icon buttons right; the column search row under the headings */
+html body .main .tbl-wrap[data-lt] > .lt-bar:not(#DS) { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 12px; border-bottom: 1px solid var(--ds-border); background: #fff; }
+html body .main .tbl-wrap[data-lt] .lt-count:not(#DS) { color: var(--ds-muted); font: 400 12px/18px var(--ds-body); }
+html body .main .tbl-wrap[data-lt] > .lt-bar .btn.icon:not(#DS) { color: var(--ds-icon) !important; }
+html body .main .tbl-wrap[data-lt] > .lt-bar .btn.icon.on:not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; }
+html body .main .tbl-wrap[data-lt] .lt-cols .rv-menu-p:not(#DS) { right: 0 !important; left: auto !important; min-width: 240px; max-height: 60vh; overflow: auto; padding: 8px !important; }
+html body .main .tbl-wrap[data-lt] .lt-cols :is(.lt-cap, .lt-frozen):not(#DS) { margin: 0; padding: 4px 8px; color: var(--ds-muted); font: 500 12px/18px var(--ds-head); }
+html body .main .tbl-wrap[data-lt] .lt-cols .lt-frozen:not(#DS) { font-weight: 400; color: var(--ds-ink); }
+html body .main .tbl-wrap[data-lt] .lt-cols .lt-c:not(#DS) { display: flex !important; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: var(--ds-r-badge); font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; cursor: pointer; }
+html body .main .tbl-wrap[data-lt] .lt-cols .lt-c:hover:not(#DS) { background: var(--ds-subtle); }
+html body .main .tbl-wrap[data-lt] thead tr.lt-q th:not(#DS) { background: #fff !important; padding: 0 !important; border-bottom: 1px solid var(--ds-border) !important; }
+html body .main .tbl-wrap[data-lt] thead tr.lt-q input:not(#DS) { width: 100%; height: 30px !important; min-height: 30px !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; padding: 4px 12px !important; font: 400 14px/20px var(--ds-body) !important; box-shadow: none !important; }
+html body .main .tbl-wrap[data-lt] thead tr.lt-q input:focus:not(#DS) { background: var(--ds-selected) !important; }
+/* list rows like Facilio's: one line, 40 px, 8/12 padding; the record name a blue link (14/400) that opens the record */
+html body .main .tbl-wrap[data-lt] tbody td:not(.empty):not(#DS) { height: 40px; padding: 8px 12px !important; white-space: nowrap; vertical-align: middle !important; font: 400 14px/20px var(--ds-body) !important; }
+html body .main .tbl-wrap[data-lt] tbody td.lt-name:not(#DS) { max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
+html body .main .tbl-wrap[data-lt] tbody td.lt-wrap:not(#DS) { white-space: normal; min-width: 220px; }
+html body .main .tbl-wrap[data-lt] tbody td.lt-name a:not(#DS) { color: var(--ds-blue) !important; text-decoration: none !important; font-weight: 400 !important; }
+html body .main .tbl-wrap[data-lt] tbody td.lt-name a:hover:not(#DS) { text-decoration: underline !important; }
+html body .main .tbl-wrap[data-lt] tbody tr[hidden]:not(#DS) { display: none !important; }
+/* the record header's ⋮ menu (Facilio: a 32 px icon button after the state buttons) */
+html body .main .rc-head .rc-kebab > summary.btn:not(#DS) { width: 32px !important; min-width: 32px !important; padding: 0 !important; justify-content: center !important; font-size: 18px !important; background: transparent !important; box-shadow: none !important; }
+html body .main .rc-head .rc-kebab > summary.btn:hover:not(#DS) { background: var(--ds-subtle) !important; }
+html body .main .rc-head .rc-kebab .rv-menu-p:not(#DS) { right: 0 !important; left: auto !important; min-width: 220px; }
+html body .main .tbl-wrap[data-lt] .lt-cols > summary:not(#DS) { list-style: none !important; }
+html body .main .tbl-wrap[data-lt] .lt-cols > summary:not(#DS)::-webkit-details-marker { display: none !important; }
+html body .main .tbl-wrap[data-lt] .lt-cols > summary:not(#DS)::marker { content: "" !important; }
+html body .main :is(.tbl-wrap[data-lt] .lt-cols, .rc-head .rc-kebab) > summary:not(#DS)::after { display: none !important; content: none !important; }
+/* long cells cut with an ellipsis so the status column stays in view (Facilio rows never wrap); the name column gets more room */
+html body .main .tbl-wrap[data-lt] tbody td:not(.empty):not(.lt-wrap):not(#DS) { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+html body .main .tbl-wrap[data-lt] tbody td.lt-name:not(#DS) { max-width: 380px; }

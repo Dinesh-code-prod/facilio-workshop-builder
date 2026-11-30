@@ -252,12 +252,13 @@
     const sbOld = document.querySelector('.sidebar'); const sbTop = sbOld ? sbOld.scrollTop : (S.ui.navScroll || 0); // the whole shell is rebuilt on every render: carry the sidebar's scroll position across so a click never moves it
     if (body.indexOf('ob-focus-page') >= 0 || body.indexOf('wb-focus-page') >= 0) { app.innerHTML = body; if (view.mount) try { view.mount(); } catch (e) { console.error(e); } return; }   // the Excel sheet opened in its own tab: the sheet and nothing else
     // the navbar and sidebar are kept when they did not change, so a click redraws only the page (no flicker, no replayed animation)
-    document.body.classList.toggle('nav-top', navPos() === 'top'); const nbH = navbarHtml(true), sbH = navHtml(), mainH = `<main class="main" id="main" data-sec="${secOf(key)}"${(st => st ? ` data-stage="${st.n}" style="--stage-label:'Stage ${st.n} · ${st.name.replace(/&/g, '&amp;')}'"` : '')(stageOf(key))}>${pageNavHtml(key)}<div class="page">${backHtml()}${V.helper && V.helper.banner ? V.helper.banner() : ''}${V.phaseStrip ? V.phaseStrip() : ''}${body}</div></main>`;
+    document.body.classList.toggle('nav-top', navPos() === 'top'); const nbH = navbarHtml(true), sbH = navHtml(), mainH = `<main class="main" id="main" data-sec="${secOf(key)}"${(st => st ? ` data-stage="${st.n}" style="--stage-label:'Stage ${st.n} · ${st.name.replace(/&/g, '&amp;')}'"` : '')(stageOf(key))}>${pageNavHtml(key)}<div class="page">${inMenu(S.ui.view) ? '' : backHtml()}${(key === 'projdash' || key === 'overview') && V.helper && V.helper.banner ? V.helper.banner() : ''}${V.phaseStrip ? V.phaseStrip() : ''}${body}</div></main>`;
     const shEl = app.querySelector(':scope > .shell'), mEl = shEl && shEl.querySelector(':scope > .main');
     if (mEl && render._nb === nbH && app.firstElementChild.classList.contains('navbar')) { if (render._sb !== sbH) { const nsb = document.createElement('nav'); nsb.innerHTML = sbH; morph(shEl.querySelector(':scope > .sidebar'), nsb, true); } mEl.outerHTML = mainH; } else app.innerHTML = nbH + `<div class="shell"><nav class="sidebar" id="projNav" aria-label="Workspace">${sbH}</nav>${mainH}</div>`;
     render._nb = nbH; render._sb = sbH; { const tb = document.getElementById('nbTabs'); if (tb) { const h = modTabsHtml(); if (render._tb !== h || !tb.firstChild) { tb.innerHTML = h; render._tb = h; } fitTabs(tb); } }   // Facilio: the module tabs sit in the top bar (Icons format)
     const m = document.querySelector('.main'); if (m) m.scrollTop = scroll; const sbNew = document.querySelector('.sidebar'); if (sbNew) sbNew.scrollTop = sbTop;
     if (view.mount) try { view.mount(); } catch (e) { console.error(e); }
+    if (V.listTools) try { V.listTools.apply(); } catch (e) { console.error(e); }   // count, column settings and column search on list tables (src/listtools.js)
     if (V.motion) V.motion.route(key + '|' + (S.project ? S.project.id : ''));
     if (activeBind) { const el = document.querySelector(`[data-bind="${CSS.escape(activeBind)}"]`); if (el && el.tagName !== 'SELECT') { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) { } } }
     F.paintSave(); if (V.keepPlace) V.keepPlace();   // text kept from before the page closed goes back into its field (src/session.js)
@@ -365,7 +366,9 @@
   const pageIco = id => ico(PAGE_ICO[id] || 'doc', 'mt-ic');
   // Expanded side menu: the menu already lists this stage's pages and the page caption names the stage, so the stage card row is left out (user, 24 Nov 2026);
   // a page the menu does not list keeps it, and Compact keeps it as its page navigation
-  function pageNavHtml(key) { if (navPos() === 'top') return modTabsHtml() ? '' : crumbHtml(); if (navPos() === 'side' && navFor().some(g => g.items.some(([id]) => id === viewKey(S.ui.view)))) return stageOf(key) ? '' : crumbHtml(); return modTabsHtml() || crumbHtml(); }
+  // a page that is in the menu needs no breadcrumb or Back (live Facilio, 30 Nov 2026: list and dashboard pages have neither; the open menu entry says where you are)
+  const inMenu = k => navFor().some(g => g.items.some(([id]) => id === viewKey(k)));
+  function pageNavHtml(key) { if (navPos() === 'top') return modTabsHtml() ? '' : crumbHtml(); if (navPos() === 'side' && inMenu(S.ui.view)) return ''; return modTabsHtml() || crumbHtml(); }
   function modTabsHtml() {
     const nav = navFor(); const g = stageAt(nav, S.ui.view) || (S.ui.view === 'solmap' ? nav.find(x => stageNo(x) === 3) : null); if (!g) return ''; const grp = stageNo(g) ? nav.filter(x => stageNo(x) === stageNo(g)) : [g];
     // a business analyst's path through stage 3 (user, 13 Nov 2026: fewer tabs): the solution in one place, the BRD, the sign-off. The detailed editors (fields and forms, state flows, roles, notifications, KPIs and SLA, mockup)
