@@ -21,7 +21,9 @@
   const projUrl = (q, view) => location.pathname + (q || '') + '#/p/' + encodeURIComponent(S.project.id) + '/' + view;
 
   // ---------- panels ----------
-  const evidenceHtml = (q, can) => q.live ? `<div class="ws-ev ws-ev-${q.live.confidence}"><b>${q.live.confidence === 'likely' ? 'Likely answered' : 'Possibly answered'}</b> <span class="xs muted">a guess from matching words; a person decides</span><div>${esc(q.live.speaker || 'Speaker not named')}${q.live.at ? ' (' + esc(q.live.at) + ')' : ''}: &ldquo;${esc(q.live.quote)}&rdquo;</div>${can ? `<button type="button" class="btn sm" data-act="wsAccept" data-id="${esc(q.id)}">Mark answered with this quote</button>` : ''}</div>` : '';
+  // an answer Claude found in the saved call transcript (Clari or Teams): shown until a person accepts or dismisses it
+  const proposedHtml = (q, can) => q.proposed && !['answered', 'skipped'].includes(q.status) ? `<div class="ws-ev ws-ev-likely"><b>Answer found in the call transcript</b> <span class="xs muted">read by Claude; you decide</span><div>${esc(q.proposed.answer)}</div><div class="xs muted">${esc(q.proposed.speaker || 'Speaker not named')}${q.proposed.at ? ' (' + esc(q.proposed.at) + ')' : ''}: &ldquo;${esc(q.proposed.quote)}&rdquo;</div>${can ? `<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-act="wsAcceptProposed" data-id="${esc(q.id)}">Accept this answer</button><button type="button" class="btn sm" data-act="wsDismissProposed" data-id="${esc(q.id)}">Dismiss</button></div>` : ''}</div>` : '';
+  const evidenceHtml = (q, can) => proposedHtml(q, can) + (q.live ? `<div class="ws-ev ws-ev-${q.live.confidence}"><b>${q.live.confidence === 'likely' ? 'Likely answered' : 'Possibly answered'}</b> <span class="xs muted">a guess from matching words; a person decides</span><div>${esc(q.live.speaker || 'Speaker not named')}${q.live.at ? ' (' + esc(q.live.at) + ')' : ''}: &ldquo;${esc(q.live.quote)}&rdquo;</div>${can ? `<button type="button" class="btn sm" data-act="wsAccept" data-id="${esc(q.id)}">Mark answered with this quote</button>` : ''}</div>` : '');
   // quick capture: the answer of the question on screen becomes a draft record (a person approves it later)
   function makeRow(q) {
     const dis = ro() ? ' disabled' : '';
@@ -84,6 +86,12 @@
     const legend = `<div class="ws-legend xs"><span><i class="a"></i>${c.answered} answered</span><span><i class="k"></i>${c.asked} asked</span><span><i class="s"></i>${c.skipped} skipped</span><span><i></i>${c.toask} to ask</span></div>`;
     return `<div class="ws-brief"><div><h2 class="ws-bt">${esc(s ? s.title : 'All questions')}</h2><div class="small muted">${meta}${s && s.topics ? ' &middot; Topics: ' + esc(s.topics) : ''}</div>${mods}</div><div class="ws-brief-r"><div class="ws-prog"><div class="row" style="justify-content:space-between;gap:8px"><b class="small">${done} of ${vis.length} done</b><span class="xs muted">${vis.length ? Math.round(done * 100 / vis.length) : 0}%</span></div>${progBar(vis)}${legend}</div><button type="button" class="btn primary" data-act="wsPip" title="A window that stays on top of Teams, Meet or Zoom: one question at a time with a timer and the customer's answer. Share one window or tab, not the whole screen, to keep it off the customer's view.">Float the questions over Teams or Zoom</button></div></div>`;
   }
+  // answers Claude found in the saved call transcript (the Clari or Teams pull), all in one place after the call: accept or dismiss each, or all at once
+  function foundCard(vis) {
+    const found = vis.filter(q => q.proposed && !['answered', 'skipped'].includes(q.status)); if (!found.length) return ''; const dis = ro() ? ' disabled' : '';
+    const row = q => `<li><b>${esc(q.text)}</b><div class="small">${esc(q.proposed.answer)}</div><div class="xs muted">${esc(q.proposed.speaker || 'Speaker not named')}: &ldquo;${esc(q.proposed.quote)}&rdquo;</div><div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn sm" data-act="wsAcceptProposed" data-id="${esc(q.id)}"${dis}>Accept</button><button type="button" class="btn sm" data-act="wsDismissProposed" data-id="${esc(q.id)}"${dis}>Dismiss</button></div></li>`;
+    return `<div class="card ws-card"><div class="card-h"><b>Answers found in the call transcript (${found.length})</b>${found.length > 1 ? `<button type="button" class="btn sm" data-act="wsAcceptAllProposed"${dis}>Accept all ${found.length}</button>` : ''}</div><div class="card-b"><p class="small muted">Claude read the saved transcript and matched it to your questions. Each answer keeps the customer’s exact words; accept the ones that are right.</p><ul class="wl-ul">${found.map(row).join('')}</ul></div></div>`;
+  }
   // the question on screen: the one picked in the side list, else the next to ask
   const pickCur = vis => vis.find(q => q.id === U().cur) || vis.filter(isOpenQ).sort(askOrder)[0] || null;
   // the list shows a short title; the full question is on the card (16 Nov 2026: the same long sentence repeated down the list was hard to scan)
@@ -133,7 +141,7 @@
     if (!u.picked) { u.picked = true; if (!u.sessionId) { const first = sessionList().find(s => { const qs = forSession(all, s); return qs.length && qs.some(isOpenQ); }); if (first) u.sessionId = first.id; } }
     const vis = visible(all);
     const pane = vis.length ? `<div class="ws-ask">${sideList(vis, pickCur(vis))}<div class="ws-one">${focusCard(vis)}</div></div>` : `<div class="ws-one">${focusCard(vis)}</div>`;
-    const main = `${roadmap(all)}${briefCard(vis)}${pane}${afterCard(vis)}${toolsRow()}`;
+    const main = `${roadmap(all)}${briefCard(vis)}${foundCard(vis)}${pane}${afterCard(vis)}${toolsRow()}`;
     const lead = 'Go through your requirement sessions one by one: ask the questions and note what the customer answers. The call recording is analysed under Transcripts. Nothing said here becomes an approved requirement: every record made is a draft with its source.';
     if (FOCUS()) return `<div class="wb-focus-page ws-room ws-focus"><div class="wb-focus-bar"><b>Workshop room</b><span class="xs muted">${esc((S.project && S.project.name) || '')}</span></div>${bar()}${main}</div>`;
     return (u.full ? '' : `<div class="page-header"><div class="t"><h1>Workshop room</h1><p>${lead}</p></div></div>`) + `<div class="page-body"><div class="ws-room${u.full ? ' ws-full ws-scroll' : ''}">${u.full ? '<div class="wb-focus-bar"><b>Workshop room</b><span class="xs muted">' + esc((S.project && S.project.name) || '') + '</span></div>' : ''}${bar()}${main}</div></div>`;
@@ -149,6 +157,11 @@
   const save = (id, patch) => { L().setNote(doc(), id, patch, (S.user && S.user.name) || '', new Date().toISOString()); F.markDirty('workshop_room'); };
   // a status set on the question on screen moves on to the next question to ask
   ACT.wsStatus = a => { if (ro()) return; save(a.getAttribute('data-id'), { status: a.getAttribute('data-v') }); U().cur = ''; rerender(); };
+  const dropProposed = id => { const n = doc(); const e = Object.prototype.hasOwnProperty.call(n.q, id) ? n.q[id] : null; if (e && e.proposed) { delete e.proposed; F.markDirty('workshop_room'); } };
+  const acceptProposed = q => { const p = q.proposed; save(q.id, { status: 'answered', note: q.note || p.answer, evidence: { quote: p.quote, speaker: p.speaker, at: p.at, confidence: 'likely' } }); dropProposed(q.id); };
+  ACT.wsAcceptProposed = a => { if (ro()) return; const q = questions().find(x => x.id === a.getAttribute('data-id')); if (!q || !q.proposed) return; acceptProposed(q); toast('Marked answered with the customer’s words kept', 3000); rerender(); };
+  ACT.wsDismissProposed = a => { if (ro()) return; dropProposed(a.getAttribute('data-id')); rerender(); };
+  ACT.wsAcceptAllProposed = () => { if (ro()) return; const qs = questions().filter(q => q.proposed && !['answered', 'skipped'].includes(q.status)); qs.forEach(acceptProposed); toast(qs.length + ' answer' + (qs.length === 1 ? '' : 's') + ' from the transcript accepted', 4000); rerender(); };
   ACT.wsAccept = a => { if (ro()) return; const q = questions().find(x => x.id === a.getAttribute('data-id')); if (!q || !q.live) return; save(q.id, { status: 'answered', evidence: q.live, note: q.note || L().evidenceLine(q.live) }); toast('Marked answered with the quote kept', 3000); rerender(); };
   ACT.wsSession = a => { const u = U(); const id = a.getAttribute('data-id'); u.sessionId = u.sessionId === id ? '' : id; rerender(); };
   ACT.wsMake = a => V.busy(a, async () => {
@@ -172,7 +185,7 @@
     mods.forEach(m => by[m].forEach(q => save(q.id, { made: Object.assign({}, q.made, { solution: true }) }))); toast(r.added + ' proposal' + (r.added === 1 ? '' : 's') + ' sent to the Solution tab' + (skipped ? ' (' + skipped + ' answers without a module in scope were left out)' : '') + '. Open Solution to review and accept.', 8000); rerender();
   });
   // pipSel: the module tab open in the list view; pipView: 'one' (one question at a time, with its timer) or 'all' (the module list); pipT: the open question's timer
-  let pip = null, pipSel = '', pipView = 'one', pipCur = '', pipT = { id: '', start: 0, acc: 0, run: true, budget: 120 }, pipNoteT = 0;
+  let pip = null, pipSel = '', pipView = 'one', pipCur = '', pipNoteOpen = '', pipT = { id: '', start: 0, acc: 0, run: true, budget: 120 }, pipNoteT = 0;
   const PIP_MIN = { must: 3, should: 2, could: 1.5 };   // minutes per question when the session has no length
   const pel = (d, tag, cls, text) => { const e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   // The floating question window (user, 16 Nov 2026: "neater, module wise, in the session's timing"; 30 Nov 2026: one question at a time with a timer, bigger):
@@ -233,7 +246,9 @@
     const tt = pel(d, 'div', 'tt'); const lb = pel(d, 'b'); lb.id = 'pqLeft'; const of = pel(d, 'span'); of.id = 'pqOf'; tt.append(lb, of); tr.appendChild(tt);
     const pz = pel(d, 'button', 'ghost', pipT.run ? 'Pause' : 'Resume'); pz.type = 'button'; pz.id = 'pqPause'; pz.setAttribute('data-pause', '1'); tr.appendChild(pz); box.appendChild(tr);
     if (q.why) box.appendChild(pel(d, 'p', 'why', 'Why ask: ' + q.why));
-    const lab = pel(d, 'label', 'lbl', 'Customer’s answer'); lab.htmlFor = 'pqNote'; const ta = pel(d, 'textarea'); ta.id = 'pqNote'; ta.rows = 3; ta.placeholder = 'Type what the customer said'; ta.value = q.note || ''; if (ro()) ta.disabled = true; box.append(lab, ta);
+    // the answer box stays folded: the call recording (Clari or Teams) is the record, so a note is only for what the consultant wants to keep in their own words
+    if (q.note || pipNoteOpen === q.id) { const lab = pel(d, 'label', 'lbl', 'Note (optional)'); lab.htmlFor = 'pqNote'; const ta = pel(d, 'textarea'); ta.id = 'pqNote'; ta.rows = 3; ta.placeholder = 'Anything to keep in your own words; the recording has the rest'; ta.value = q.note || ''; if (ro()) ta.disabled = true; box.append(lab, ta); }
+    else if (!ro()) { const nb0 = pel(d, 'button', 'ghost addnote', '+ Add a note'); nb0.type = 'button'; nb0.setAttribute('data-note-open', '1'); box.appendChild(nb0); }
     const acts = pel(d, 'div', 'acts'); [['answered', 'Answered', 'primary'], ['asked', 'Asked, waiting', ''], ['skipped', 'Skip', 'ghost']].forEach(([v, label, cls]) => { const b = pel(d, 'button', cls, label); b.type = 'button'; b.setAttribute('data-mark', v); if (ro()) b.disabled = true; acts.appendChild(b); }); box.appendChild(acts);
     const nav = pel(d, 'div', 'nav'), nx = order[i + 1]; const pv = pel(d, 'button', 'ghost', '‹ Previous'); pv.type = 'button'; pv.setAttribute('data-nav', '-1'); pv.disabled = i === 0;
     const nb = pel(d, 'button', 'ghost', 'Next ›'); nb.type = 'button'; nb.setAttribute('data-nav', '1'); nb.disabled = !nx; nav.append(pv, pel(d, 'span', 'next', nx ? 'Next: ' + nx.q.text : 'Last question'), nb); box.appendChild(nav);
@@ -270,7 +285,7 @@
       + '.pill{font-size:12px;font-weight:500;color:#0024D6;background:#F3F7FF;border-radius:4px;padding:2px 8px}.pill.wait{color:#414242;background:#F5F5F5}.must{font-size:12px;font-weight:500;color:#B61919;background:#FFF2F2;border-radius:4px;padding:2px 8px}.pos{margin-left:auto;font-size:12.5px;color:#607796}'
       + '.qt{font-size:21px;font-weight:500;line-height:1.4;margin:14px 0 16px;color:#283648}'
       + '.timer{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#FAFAFA;border-radius:8px}.tt{flex:1;display:flex;flex-direction:column}.tt b{font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}.tt span{font-size:12.5px;color:#607796}'
-      + '.why{font-size:13.5px;color:#607796;margin:14px 0 0}.lbl{display:block;font-size:12.5px;font-weight:500;color:#414242;margin:16px 0 6px}'
+      + '#pqOne button.addnote{height:32px;padding:0;margin-top:12px}.why{font-size:13.5px;color:#607796;margin:14px 0 0}.lbl{display:block;font-size:12.5px;font-weight:500;color:#414242;margin:16px 0 6px}'
       + 'textarea{width:100%;font:inherit;font-size:14.5px;color:#283648;border:1px solid #DBDBDB;border-radius:8px;padding:10px 12px;resize:vertical;min-height:76px}textarea:focus,#pqOne button:focus-visible{outline:none;border-color:#0024D6;box-shadow:0 0 0 3px #DBE9FF}'
       + '#pqOne .acts{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;margin-top:14px}#pqOne button{font-size:14px;height:40px;padding:0 14px;border-radius:8px;border:1px solid #DBDBDB;background:#fff;color:#283648}'
       + '#pqOne button:hover{border-color:#0024D6;color:#0024D6}#pqOne button.primary{background:#0024D6;border-color:#0024D6;color:#fff}#pqOne button.primary:hover{background:#2E65FF}#pqOne button.ghost{border-color:transparent;background:transparent;color:#607796}#pqOne button.ghost:hover{color:#0024D6}'
@@ -293,7 +308,7 @@
     d.addEventListener('click', e => {
       const c = s => e.target.closest && e.target.closest(s); const v = c('button[data-view]'); if (v) { pipView = v.getAttribute('data-view') === 'all' ? 'all' : 'one'; pipDraw(); return; }
       const t = c('button[data-g]'); if (t) { pipSel = t.getAttribute('data-g'); pipDraw(); d.getElementById('pqList').scrollTop = 0; return; }
-      const m = c('button[data-mark]'); if (m) { pipMark(m.getAttribute('data-mark')); return; } const n = c('button[data-nav]'); if (n) { pipNav(Number(n.getAttribute('data-nav'))); return; } if (c('button[data-pause]')) { pipPause(); return; }
+      const m = c('button[data-mark]'); if (m) { pipMark(m.getAttribute('data-mark')); return; } const n = c('button[data-nav]'); if (n) { pipNav(Number(n.getAttribute('data-nav'))); return; } if (c('button[data-pause]')) { pipPause(); return; } if (c('button[data-note-open]')) { pipNoteOpen = pipCur; pipDraw(); const t = d.getElementById('pqNote'); if (t) t.focus(); return; }
       const b = c('button[data-q]'); if (!b || ro()) return; save(b.getAttribute('data-q'), { status: b.getAttribute('data-s') }); pipDraw(); rerender();
     });
     d.addEventListener('input', e => { if (e.target.id !== 'pqNote' || ro()) return; clearTimeout(pipNoteT); const id = pipCur, val = e.target.value; pipNoteT = setTimeout(() => save(id, { note: val }), 500); });
