@@ -97,6 +97,9 @@ await t('Claude hand-off: prompt pack and imported reply stay unapproved, access
     const reply = '## UAT plan\nScope is the Work Order module [S1] and also [S99].\n' + 'x'.repeat(300);
     r = await call(sam, 'POST', `/api/projects/${pid}/ai/import`, { task: 'uat', content: reply }); assert.equal(r.status, 201, JSON.stringify(r.data));
     assert.equal(r.data.item.data.status, 'draft'); assert.equal(r.data.item.data.provider, 'Claude (manual)'); assert.match(r.data.item.data.notice, /S99/, 'a citation the project does not have is flagged');
+    // every draft task the make_guide recipe names can be saved (QA 30 Nov 2026: it named vidguide for a video script, which import refuses)
+    const recipe = (await import('../work/server/_jobs.mjs')).KINDS.make_guide.recipe; const named = [...recipe.split('task_pack: ')[1].split('.')[0].matchAll(/(\w+) for \w+/g)].map(m => m[1]); assert.deepEqual(named, ['guide', 'uat', 'training', 'vidscript']);
+    for (const tk of named) { r = await call(sam, 'POST', `/api/projects/${pid}/ai/import`, { task: tk, content: '## Draft\n' + 'x'.repeat(300) }); assert.equal(r.status, 201, tk + ' ' + JSON.stringify(r.data)); }
     r = await call(sam, 'POST', `/api/projects/${pid}/ai/import`, { task: 'uat', content: 'too short' }); assert.equal(r.status, 400);
     r = await call(sam, 'POST', `/api/projects/${pid}/ai/import`, { task: 'uat', content: 'y'.repeat(120001) }); assert.equal(r.status, 413);
     r = await call(out, 'POST', `/api/projects/${pid}/ai/import`, { task: 'uat', content: reply }); assert.ok(r.status === 403 || r.status === 404, 'import: no access to other projects');

@@ -239,7 +239,7 @@
       },
       "task": {
        "type": "string",
-       "description": "brd, uat, guide, ftr, gaps, workshop, golive, hypercare, handover, wsr, monthly, config, pkg, training or closure"
+       "description": "brd, uat, guide, ftr, gaps, workshop, golive, hypercare, handover, wsr, monthly, config, pkg, training, vidscript (a video script) or closure"
       },
       "instruction": {
        "type": "string",

@@ -23,6 +23,8 @@ await t('every section has data, including the project plan', async () => {
   const ov = (await tool(admin, 'project_overview', { project: demoId })).data;
   assert.equal(ov.requirements.total, 6); assert.equal(ov.openQuestions, 3); assert.equal(ov.sessions.total, 5); assert.equal(ov.transcripts.statements, 6); assert.equal(ov.progress.tasks.total, 8); assert.ok(ov.progress.tasks.overdue >= 2); assert.equal(ov.progress.risksAndIssues.total, 4); assert.equal(ov.progress.uatTestCases.total, 8); assert.equal(ov.progress.hypercareIssues.total, 3);
   const kinds = (await tool(admin, 'list_record_kinds', { project: demoId })).data.kinds.map(k => k.kind); for (const k of ['action', 'decision', 'minutes', 'pnote', 'res', 'raid', 'cr', 'task', 'utc', 'usecase', 'signoff', 'hc', 'lesson', 'ho', 'checklist', 'rep', 'cal', 'ai']) assert.ok(kinds.includes(k), 'kind ' + k);
+  const sc = (await call(admin, 'GET', `/api/projects/${demoId}/docs/planner`)).data.data.scope;   // the BRD and the solution document count only matched scope entries (src/core.js msaMatched)
+  assert.deepEqual(sc.filter(x => x.status === 'matched').map(x => x.module), ['workorder', 'asset', 'plannedmaintenance'], 'the demo scope is three matched modules');
   const plan = (await call(admin, 'GET', `/api/projects/${demoId}/docs/plan_struct`)).data.data; assert.equal(plan.rows.length, 22); assert.equal(plan.rows.filter(r => r.isPhase).length, 6); assert.ok(plan.rows.every(r => /^\d{4}-\d{2}-\d{2}$/.test(r.start) && /^\d{4}-\d{2}-\d{2}$/.test(r.end)));
 });
 await t('four sample AI drafts show how AI delivers: unapproved, with sources, and honest that they are samples', async () => {

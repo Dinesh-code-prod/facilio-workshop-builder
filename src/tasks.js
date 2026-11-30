@@ -343,7 +343,7 @@
   // the sheet as a CSV that Jira's importer reads (Summary, Issue Type, Priority, Assignee, Due Date, Description, Status, Labels)
   ACT.tkExportJira = a => V.busy(a, async () => {
     const list = rows(sheet(), false, true); if (!list.length) { toast('Nothing to export in this sheet'); return; }
-    const JP = { Critical: 'Highest', High: 'High', Medium: 'Medium', Low: 'Lowest' }; const JT = t => (/bug|defect|issue|blocker/i.test(t.type || '') ? 'Bug' : 'Task'); const q = v => { v = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const JP = { Critical: 'Highest', High: 'High', Medium: 'Medium', Low: 'Low' }; const JT = t => (/bug|defect|issue|blocker/i.test(t.type || '') ? 'Bug' : 'Task'); const q = v => { v = F.csvText(String(v == null ? '' : v).replace(/\r?\n/g, ' ')); return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const head = ['Summary', 'Issue Type', 'Priority', 'Assignee', 'Due Date', 'Description', 'Status', 'Labels']; const lines = [head.join(',')].concat(list.map(t => [t.title, JT(t), JP[t.priority] || 'Medium', t.owner || '', t.due || t.eta || '', t.desc || '', t.status, [t.module, t.type].filter(Boolean).map(x => String(x).replace(/\s+/g, '-')).join(' ')].map(q).join(',')));
     V.download((F.slug(S.project.customer || 'project') || 'project') + '-tasks-for-jira.csv', new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv' })); toast(list.length + ' task' + (list.length === 1 ? '' : 's') + ' exported for Jira', 5000);
   });

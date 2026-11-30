@@ -30,7 +30,7 @@
       const blockers = acts.filter(a => a.status === 'Blocked' && s.re.test(a.text || '')).map(a => ({ t: a.text, d: 'Action blocked' + (a.owner ? ' · ' + a.owner : ''), v: 'governance' }))
         .concat(raids.filter(r => s.re.test(r.title || '')).map(r => ({ t: r.title, d: (r.type === 'I' ? 'Open issue' : 'High risk'), v: 'governance' })))
         .concat(signs.filter(x => x.st === 'concern').map(x => ({ t: SO_NAME[x.k], d: 'Customer raised a concern', v: 'governance' })));
-      if (s.k === 'uat') uatBad.forEach(t => blockers.push({ t: t.title || t.text || 'UAT issue', d: 'UAT issue · ' + t.uat.severity, v: 'uatIssues' }));
+      if (s.k === 'uat') uatBad.forEach(t => blockers.push({ t: t.title || t.text || 'UAT issue', d: 'UAT issue · ' + t.uat.severity, v: 'delivery' }));
       if (s.k === 'workshops' && msa && msa.high) blockers.push({ t: msa.high + ' high-severity MSA scope finding(s) need a person', d: 'MSA Scope Check', v: 'msafind' });
       const overdue = late.filter(r => s.re.test(r.title || '')); const upcoming = rows.filter(r => r.s && r.s >= today && s.re.test(r.t || '')).sort((a, b) => a.s.localeCompare(b.s)).slice(0, 3).map(r => ({ t: r.t, d: fd(r.s), v: 'timeline' }));
       const pending = acts.filter(a => a.status !== 'Blocked' && s.re.test(a.text || '')).slice(0, 4).map(a => ({ t: a.text, d: (a.due ? (a.due < today ? 'Overdue since ' : 'Due ') + fd(a.due) : 'No due date') + (a.owner ? ' · ' + a.owner : ''), late: a.due && a.due < today, v: 'governance' }));

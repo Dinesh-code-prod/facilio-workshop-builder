@@ -14,9 +14,10 @@
   const cases = () => I().list('utc');
   const GEN = '__general';   // requirements that belong to no single module are General: a bucket of their own, not a module
   const modLabel = n => { if (n === GEN) return 'General requirements'; try { return (F.moduleView(n) || {}).label || n; } catch (e) { return n; } };
-  const generalReqs = () => (S.ws.requirements || []).filter(r => r.status === 'Confirmed' && !(r.modules && r.modules.length));
+  const unscoped = r => { const inS = F.allModules().filter(m => m.inScope).map(m => m.name); return !(r.modules || []).some(x => inS.includes(x)); };   // no in-scope module: General (QA 30 Nov 2026; same rule in golive.js and taskengine.js)
+  const generalReqs = () => (S.ws.requirements || []).filter(r => r.status === 'Confirmed' && unscoped(r));
   const scoped = () => F.allModules().filter(m => m.inScope).sort((a, b) => String(a.label).localeCompare(String(b.label))).concat(generalReqs().length || (I().ready(['utc']) && cases().some(c => c.mod === GEN)) ? [{ name: GEN, label: 'General requirements', inScope: true }] : []);
-  const reqsOf = m => (S.ws.requirements || []).filter(r => r.status === 'Confirmed' && (m.name === GEN ? !(r.modules && r.modules.length) : (r.modules || []).includes(m.name)));
+  const reqsOf = m => (S.ws.requirements || []).filter(r => r.status === 'Confirmed' && (m.name === GEN ? unscoped(r) : (r.modules || []).includes(m.name)));
   const standardOf = m => { if (m.name === GEN) return null; const fl = F.flowsForModule(m.name).filter(f => f.enabled !== false).sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))[0]; const fm = fl && F.flowModel(fl.id); return { flow: fl ? fl.name : '', states: fm ? fm.states.map(s => s.label) : [] }; };
   const resolveMod = txt => { const t = String(txt || '').trim().toLowerCase(); if (!t) return ''; const m = F.allModules().find(x => String(x.label).toLowerCase() === t || String(x.name).toLowerCase() === t); return m ? m.name : ''; };
   const today = () => V.today();
