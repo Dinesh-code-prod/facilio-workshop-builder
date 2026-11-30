@@ -18,7 +18,7 @@ t('Kim, who has no task and never opened the Studio, still gets the BRD message 
 t('with no task and no milestone due, nobody is messaged', () => assert.equal(digestMessage(pendingFor('kim@facilio.com', rows, today), today, { milestones: [] }), null));
 t('the morning brief starts from the Studio sweep and from a running Claude task, once a day, in a morning window, and the digest tool reads the plan', () => {
   const api = fs.readFileSync('work/server/api.mjs', 'utf8'), jobs = fs.readFileSync('work/server/_jobsapi.mjs', 'utf8');
-  assert.match(api, /async function morningBriefs\(s, ps, today\)/); assert.match(api, /await morningBriefs\(s, ps, today\);/); assert.match(api, /async function briefsFromClaude\(s\)[^]*h < 4 \|\| h >= 18[^]*dbru/); assert.match(api, /installJobs\(\{ briefs: briefsFromClaude,/);
+  assert.match(api, /async function morningBriefs\(s, ps, today\)/); assert.match(api, /await morningBriefs\(s, ps, today\);/); assert.match(api, /async function briefsFromClaude\(s\)[^]*h < 4 \|\| h >= 18[^]*dbru/); assert.match(api, /installJobs\(\{[^}]*\bbriefs: briefsFromClaude,/);
   assert.match(jobs, /if \(d\.briefs\) \{ try \{ await Promise\.race\(\[d\.briefs\(s\)/); assert.match(api, /docRead\(p\.id, 'plan_struct'\)[^]*milestonesDue\(p,/); assert.match(api, /milestones: ms \}\)/);
 });
 t('Otto is told how to answer in Teams, and the digest tool text says everyone is messaged', () => {

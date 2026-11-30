@@ -11,7 +11,7 @@ import { canTake, status as helperStatus, words as helperWords, cleanUsage, merg
 const MAIL_OFF = false;
 const MAIL_EVERY_MIN = 60;
 export function installJobs(d) {
-  const { route, ok, HttpError, me, projectAccess, pickProject, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX } = d; const notify = d.notify || (async () => 0);
+  const { route, ok, HttpError, me, projectAccess, pickProject, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX } = d; const C = () => (d.ctx ? d.ctx() : CTX) || {}; const notify = d.notify || (async () => 0);
   const col = pid => 'jb.' + pid, JID = /^jb_[0-9a-f]{18}$/;
   /** team members with edit access only: customers and viewers are refused */
   async function access(s, pid) { const a = await projectAccess(s, pid, 'edit'); if (a.role === 'customer') throw new HttpError(403, 'The job queue is for the project team'); return a; }
@@ -88,8 +88,9 @@ export function installJobs(d) {
     async jobs_usage(s, b) { const u = cleanUsage(b && b.usage); if (!u) throw new HttpError(400, 'usage needs windows: a list of { label, percentUsed, resetsAt } from your Claude plan limits'); const k = hashOf(s.email), cur = await dbGet('usage', k).then(r => r && r.value).catch(() => null), accounts = mergeUsage(cur && cur.accounts, { ...u, at: new Date().toISOString() }, Date.now()); await dbPut('usage', k, { name: s.name || s.email, accounts }); return { stored: true, accounts: accounts.length, note: 'Saved. The Studio shows it above the assistant chat, one block for each of your Claude accounts.' }; },
     async jobs_list_all(s, b) { await beat(s, b); const ps = d.readableProjects ? await d.readableProjects(s) : []; const out = []; let waiting = 0;
       if (d.briefs) { try { await Promise.race([d.briefs(s), new Promise(r => setTimeout(r, 5000))]); } catch (e) { /* the morning brief never blocks the idle check */ } }
-      for (const p of ps.slice(0, 50)) { await autoMail(s, p); let r; try { r = await ops.list(s, p.id, 'waiting', String(b.stage || '').toLowerCase()); } catch (e) { continue; }
-        const jobs = r.jobs.filter(j => j.status === 'waiting' && (!b.kind || j.kind === String(b.kind)) && canTake(j.kind, j.requestedBy, s.email)); if (jobs.length) { waiting += jobs.length; out.push({ project: p.name, projectId: p.id, jobs }); } }
+      const one = async p => { await autoMail(s, p); let r; try { r = await ops.list(s, p.id, 'waiting', String(b.stage || '').toLowerCase()); } catch (e) { return null; }
+        const jobs = r.jobs.filter(j => j.status === 'waiting' && (!b.kind || j.kind === String(b.kind)) && canTake(j.kind, j.requestedBy, s.email)); return jobs.length ? { project: p.name, projectId: p.id, jobs } : null; };
+      const list50 = ps.slice(0, 50); for (let i = 0; i < list50.length; i += 5) (await Promise.all(list50.slice(i, i + 5).map(one))).forEach(x => { if (x) { waiting += x.jobs.length; out.push(x); } });   // five projects at a time, in order (QA 30 Nov 2026: one by one took 2 s a minute per helper)
       const snap = await dbGet('usage', hashOf(s.email)).then(r => r && r.value).catch(() => null); return { waiting, projects: out, usageDue: usageDue(snap && snap.accounts, Date.now()) || !!(snap && snap.want && Date.now() - Date.parse(snap.want) < 15 * 60000), mailHourly: !MAIL_OFF, note: (waiting ? 'Claim one with action claim, its id and project (the projectId). Chat jobs first.' : 'No waiting jobs.') + (MAIL_OFF ? '' : ' Customer-mail searches (fetch_mail) are queued by this check-in once an hour per person; the hourly task "Delivery Studio mail (hourly)" does them even while this queue task is paused.') }; },
     async jobs_list(s, b) { if (!String(b.project || '').trim()) return tools.jobs_list_all(s, b); await beat(s, b); const p = await pickProject(s, b.project); const r = await ops.list(s, p.id, String(b.status || ''), String(b.stage || '').toLowerCase()); return { project: p.name, projectId: p.id, open: r.open, jobs: r.jobs.filter(j => j.status !== 'waiting' || canTake(j.kind, j.requestedBy, s.email)), note: 'Claim one with action claim and its id. Only waiting jobs can be claimed.' }; },
     async jobs_claim(s, b) { await beat(s, b); const p = await pickProject(s, b.project); const j = await ops.claim(s, p.id, String(b.id || '')); const br = brief(j, { id: p.id, name: p.name, customer: p.customer || '' });
@@ -97,7 +98,7 @@ export function installJobs(d) {
       return br; },
     async jobs_file_urls(s, b) {
       const p = await pickProject(s, b.project); await access(s, p.id); const r = await dbGet('fl.' + p.id, String(b.fileId || '')); const f = r && r.value; if (!f || f.deletedAt || f.status !== 'ready') throw new HttpError(404, 'That project file was not found');
-      if (f.category !== 'config_package' && f.category !== 'chat_attachment' && f.category !== 'solution_input' && f.category !== 'guide_source' && f.category !== 'handover_source' && f.category !== 'plan_source') throw new HttpError(403, 'Only an org package, a customer solution file or a guide source can be fetched this way'); const parts = []; for (const id of (f.urls || [])) { const u = await CTX.files.url(id, { private: true, expires: 3600 }); parts.push(u.url); }
+      if (f.category !== 'config_package' && f.category !== 'chat_attachment' && f.category !== 'solution_input' && f.category !== 'module_spec' && f.category !== 'guide_source' && f.category !== 'handover_source' && f.category !== 'plan_source') throw new HttpError(403, 'Only an org package, a customer solution file or a guide source can be fetched this way'); const parts = []; for (const id of (f.urls || [])) { const u = await C().files.url(id, { private: true, expires: 3600 }); parts.push(u.url); }
       await audit(p.id, s.id, 'package-fetched', f.name); return { name: f.name, size: f.size, mime: f.mime, parts, note: 'Download every part in order and join them (cat part1 part2 > package.zip). A file with one part needs no joining. The links last one hour.' };
     },
     /** step 1 of sending a finished document to the project: a one-time link to put the bytes to (docx or pdf, up to 16 MB), nothing passes through this function */
@@ -110,7 +111,7 @@ export function installJobs(d) {
       }
       const name = String(b.fileName || '').replace(/[^A-Za-z0-9._ ()-]/g, ' ').trim().slice(0, 120); const ext = (name.split('.').pop() || '').toLowerCase(); const size = Number(b.fileSize);
       if (!name || !['docx', 'pdf'].includes(ext)) throw new HttpError(415, 'fileName must be a .docx or .pdf file name'); if (!(size > 0) || size > 16e6) throw new HttpError(413, 'fileSize must be the size in bytes, up to 16 MB');
-      const fid = rid('f'); const u = await CTX.files.uploadUrl(fid + '-0.bin', { private: true }); const now = new Date().toISOString();
+      const fid = rid('f'); const u = await C().files.uploadUrl(fid + '-0.bin', { private: true }); const now = new Date().toISOString();
       await dbPut('fl.' + p.id, fid, { id: fid, category: 'solution_doc', name, mime: ext === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', size, chunks: 1, status: 'uploading', meta: { job: String(b.id || '').slice(0, 40), from: 'claude' }, replaces: null, supersededBy: null, createdBy: s.id, createdAt: now, deletedAt: null, urls: [], mint: { 0: u.file_id } });
       return { fileId: fid, uploadUrl: u.url, next: 'PUT the file bytes to uploadUrl (curl -X PUT --upload-file "<path>" "<uploadUrl>"), then call project_jobs with action file_put_done and this fileId.' };
     },

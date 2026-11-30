@@ -39,4 +39,20 @@ t('a connected app needs a module, a name and a purpose; the trigger must be a k
   const a = cleanProposal({ kind: 'connectedapp', module: 'Work Order', name: 'Multi-technician view', trigger: 'button', triggerLabel: 'Assign', purpose: 'Assign several technicians at once', shows: 'Calendar of technicians', users: ['Dispatcher', ''] }); assert.equal(a.trigger, 'button'); assert.equal(a.triggerLabel, 'Assign'); assert.deepEqual(a.users, ['Dispatcher']);
   assert.equal(cleanProposal({ kind: 'connectedapp', module: 'Work Order', name: 'X', trigger: 'weird', purpose: 'p' }).trigger, 'button'); assert.equal(cleanProposal({ kind: 'connectedapp', module: 'Work Order', name: 'X' }), null); assert.equal(cleanProposal({ kind: 'connectedapp', name: 'X', purpose: 'p' }), null);
 });
+t('a notification proposal (from an imported document) is cleaned into the Notification builder shape', () => {
+  assert.ok(KINDS.includes('notification'));
+  const c = cleanProposal({ kind: 'notification', module: 'Service Request', name: 'Tell the requester when resolved', trigger: 'state', state: 'Resolved', channels: ['Email', 'WhatsApp', 'fax'], recipients: ['Requester', ''], subject: 'Your request is resolved', message: 'Hi', why: 'Sheet 2 row 4' });
+  assert.deepEqual(c.channels, { email: true, push: false, sms: false, whatsapp: true, inapp: false }); assert.equal(c.trigger, 'state'); assert.deepEqual(c.recipients, ['Requester']);
+  assert.equal(cleanProposal({ kind: 'notification', module: 'Service Request', name: 'X', channels: { sms: true } }).channels.sms, true);
+  assert.equal(cleanProposal({ kind: 'notification', module: 'Service Request', name: 'X' }).channels.email, true, 'no channel named: e-mail'); assert.equal(cleanProposal({ kind: 'notification', module: 'Service Request', name: 'X', state: 'Open' }).trigger, 'state');
+  assert.equal(cleanProposal({ kind: 'notification', name: 'X' }), null); assert.equal(cleanProposal({ kind: 'notification', module: 'Service Request' }), null);
+});
+{ // a document for one module can be imported: the job, its stage and its upload category (pictures included), and Claude may fetch the file
+  const J = await import('../work/server/_jobs.mjs'); assert.ok(J.KINDS.import_module_spec && /save_design/.test(J.KINDS.import_module_spec.recipe) && /kind notification/.test(J.KINDS.import_module_spec.recipe)); assert.ok(J.STAGE_OF.import_module_spec);
+  const fs = await import('node:fs'); const api = fs.readFileSync(new URL('../work/server/api.mjs', import.meta.url), 'utf8'); const cat = (api.match(/module_spec: \{ ext: \[([^\]]*)\]/) || [])[1] || '';
+  for (const e of ['xlsx', 'docx', 'pdf', 'csv', 'png', 'jpg']) assert.ok(cat.includes("'" + e + "'"), 'module_spec takes .' + e);
+  assert.match(fs.readFileSync(new URL('../work/server/_jobsapi.mjs', import.meta.url), 'utf8'), /f\.category !== 'module_spec'/);
+  assert.match(api, /installJobs\(\{ ctx: \(\) => CTX,/, 'the job tools read the request context when used (it is null when they are installed): file_urls and file_put failed in every request');
+  assert.ok(!/CTX\.files\./.test(fs.readFileSync(new URL('../work/server/_jobsapi.mjs', import.meta.url), 'utf8')), '_jobsapi uses C().files, not the CTX captured at install'); n++; console.log('  ok  a document for one module can be imported (job, stage, upload category with pictures, file fetch)');
+}
 console.log(n + ' design proposal checks passed');

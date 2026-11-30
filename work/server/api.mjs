@@ -59,6 +59,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     plan_source: { ext: ['xlsx', 'xlsm', 'xls', 'csv', 'docx', 'pdf', 'txt', 'md', 'html', 'htm', 'eml', 'png', 'jpg', 'jpeg'], max: 20e6 },   // a workshop plan the team already has, for Claude to rebuild as the Studio's workshop plan (team only)
     handover_source: { ext: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'csv', 'txt', 'md', 'pptx', 'eml', 'png', 'jpg', 'jpeg', 'webp'], max: 20e6 },   // documents the team gives Claude to assemble the handover pack from: runbooks, support procedures, access lists (team only)
     guide_source: { ext: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'csv', 'txt', 'md', 'vtt', 'srt', 'pptx', 'eml', 'png', 'jpg', 'jpeg', 'webp'], max: 20e6 },   // any document the team gives Claude to write a guide from: SOPs, old manuals, notes, a recording's transcript, screenshots (team only)
+    module_spec: { ext: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'webp'], max: 20e6 },   // a customer's own form, state flow or notification list for one module, for Claude to read into proposals (team only; QA 30 Nov 2026)
     solution_input: { ext: ['docx', 'pdf', 'xlsx', 'xlsm', 'xls', 'csv', 'txt', 'eml', 'msg'], max: 20e6 },   // a file the customer sent back with changes to the solutions (team only; Claude compares it)
     solution_doc: { ext: ['docx', 'pdf'], max: 60e6 },   // the Solution Document Claude built from the org package (team only)
     mockup_html: { ext: ['html', 'htm'], max: 25e6 },   // the self-contained page Meteor made for a mockup card (team only)
@@ -2475,9 +2476,12 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
   // Lifecycle nudges: for each live, active project, the owners get a private Teams message (through notify(): Otto, once per set of signals per three days, 5 a day per person, their own settings) when the
   // project's records show critical or high trouble (assess() in _portfolio.mjs). Triggered when a team member opens the Studio and by the digest tool with lifecycle = true. shortcut: it reads the cached
   // all-projects load (15 s), which is fine at this size; give it a per-project loader if the portfolio grows large.
-  async function lifecycleNudges(ps, today) {
-    let sent = 0; try { const A = await loadAll(); const ids = new Set((ps || []).map(p => p.id));
-      for (const r of A.rows) { if (!ids.has(r.p.id) || r.p.archived) continue; const h = assess(r, today); if (h.manual !== 'active') continue; const m = lifecycleMessage(r.p, h, today); if (!m) continue;
+  async function lifecycleNudges(ps, today, daily) {
+    // scale (QA 30 Nov 2026): this ran on every Studio open and read the whole portfolio (loadAll: 22,000 database calls, 7.6 s at 1,000 projects). Now nothing when
+    // Teams messages are off, only the projects given, and from the sweep (daily) each project at most once a day (the twn marker, as helperAlerts)
+    let sent = 0; try { if (!(await teamsOn())) return 0; const todo = [];
+      for (const p of (ps || []).filter(x => x && !x.archived)) { if (daily) { const k = 'l' + hashOf(p.id + '|' + today); const had = await dbGet('twn', k).catch(() => null); if (had && had.value) continue; await dbPut('twn', k, { at: now() }).catch(() => { }); } todo.push(p); }
+      for (const r of await pmap(todo, 5, rowOf)) { const h = assess(r, today); if (h.manual !== 'active') continue; const m = lifecycleMessage(r.p, h, today); if (!m) continue;
         const owners = (r.p.members || []).filter(x => x.role === 'owner').map(x => x.email).filter(Boolean); if (!owners.length) continue;
         sent += await notify({ type: 'lifecycle_nudge', project: r.p, to: owners, actor: '', title: m.title, text: m.text, intro: [m.text], sections: m.sections, detail: m.sections[0].items.join('; '), facts: m.facts, view: 'overview', key: m.key }); }
     } catch (e) { console.log('lifecycle nudges failed: ' + (e && e.message)); } return sent;
@@ -2522,10 +2526,14 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
       n += await notify({ type: 'task_due', project: pj, to: [who], actor: '', title: due.length + ' task' + (due.length === 1 ? ' of yours is' : 's of yours are') + ' due in the next 3 days', intro: [], sections: [{ head: 'Due soon', items: due.map(x => (x.n ? 'T-' + x.n + ' \u00b7 ' : '') + x.title + ' \u2014 ' + dueWords(x.due, today) + (x.priority ? ' \u00b7 ' + x.priority + ' priority' : '')) }], buttons: due.length === 1 ? taskButtons(due[0], today) : [MY_TASKS_BUTTON], text: due.slice(0, 3).map(x => (x.n ? 'T-' + x.n + ' ' : '') + x.title).join('; '), due: due.map(x => x.due).filter(Boolean).sort()[0] || '', detail: due.slice(0, 5).map(x => (x.n ? 'T-' + x.n + ' ' : '') + x.title + ': ' + dueWords(x.due, today) + (x.priority ? ', ' + x.priority + ' priority' : '')).join('; ') + (due.length > 5 ? '; and ' + (due.length - 5) + ' more' : ''), view: 'tasks', key: 'td|' + pj.id + '|' + today }); } }
     // the morning brief: the first person to open the Studio each day sends every owner of each of their projects the task digest (the digest tool keeps it to one per person per day, and Teams must be on)
     await morningBriefs(s, ps, today);
-    await helperAlerts(s, ps, today); n += await lifecycleNudges(ps, today);
-    for (const pj of ps) { if (Date.now() > t0 + 12000) break; try { const pl = await docRead(pj.id, 'plan_struct').catch(() => null); for (const ev of milestoneEvents(((pl && pl.data) || {}).rows, pj, today)) n += await notify(ev); } catch (e) { console.log('milestone notices failed: ' + (e && e.message)); } }   // plan milestones and deliverables due in 2 days
-    for (const pj of ps) { if (Date.now() > t0 + 13000) break; try { await taskRun(s, pj, today); } catch (e) { console.log('task run failed: ' + (e && e.message)); } }   // the daily task run, where it is switched on
-    for (const pj of ps) { if (Date.now() > t0 + 15000) break; try { n += (await missedNotices(pj, today, t0 + 18000)).notified; } catch (e) { console.log('missed steps failed: ' + (e && e.message)); } }   // within the 25-second budget; what is left waits for the next sweep
+    await helperAlerts(s, ps, today); n += await lifecycleNudges(ps, today, true);
+    // per project, five at a time (QA 30 Nov 2026: one after another this took seconds for a person in 50 projects): plan milestones and deliverables due in 2 days,
+    // the daily task run where it is switched on, then missed steps; same time budgets as before, within the 25-second budget; what is left waits for the next sweep
+    await pmap(ps, 5, async pj => {
+      if (Date.now() <= t0 + 12000) try { const pl = await docRead(pj.id, 'plan_struct').catch(() => null); for (const ev of milestoneEvents(((pl && pl.data) || {}).rows, pj, today)) n += await notify(ev); } catch (e) { console.log('milestone notices failed: ' + (e && e.message)); }
+      if (Date.now() <= t0 + 13000) try { await taskRun(s, pj, today); } catch (e) { console.log('task run failed: ' + (e && e.message)); }
+      if (Date.now() <= t0 + 15000) try { n += (await missedNotices(pj, today, t0 + 18000)).notified; } catch (e) { console.log('missed steps failed: ' + (e && e.message)); }
+    });
     return ok({ notified: n });
   });
   // Missed steps of one project (records with an owner's due date that passed and are not done) and their notices: one per item to the person responsible, a reminder every
@@ -2560,7 +2568,7 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
     async projectCheck(pid) { const p = (await dbGet('projects', pid)).value, today = now().slice(0, 10); return { health: assess(await rowOf(p), today), missed: await missedOf(p, today).catch(() => []) }; } });   // project actions the Assistant and Claude run: dry run, confirm, verify, undo (_actions.mjs)
   SP = installSharePoint({ route, ok, HttpError, me, projectAccess, dbGet, dbPut, dbList, dbDel, withLock, audit, CTX: () => CTX, CHUNK, indexData, limit, rid });   // SharePoint project folders: copies, subfolders, access (_sharepoint.mjs)
   const BK = installBackup({ route, ok, HttpError, me, projectAccess, dbGet, dbPut, dbList, audit, CTX: () => CTX, docRead, itemsOf, KINDS, KIND_LABEL, limit });   // project backup ZIP for the person's own OneDrive (_backup.mjs)
-  installJobs({ briefs: briefsFromClaude, route, ok, HttpError, me, projectAccess, pickProject, readableProjects, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX, notify: N, sp: () => SP, backup: () => BK });   // job queue: Studio buttons write jobs, Claude in the person's own session claims and finishes them (_jobsapi.mjs)
+  installJobs({ ctx: () => CTX, briefs: briefsFromClaude, route, ok, HttpError, me, projectAccess, pickProject, readableProjects, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX, notify: N, sp: () => SP, backup: () => BK });   // job queue: Studio buttons write jobs, Claude in the person's own session claims and finishes them (_jobsapi.mjs)
   // The platform allows at most 40 MCP tools per app, so related tools share one public entry with an `action`; the old tool names stay as the implementations.
   /** Claude orchestrates: a routine sub-part (rewording, a short summary, reformatting, simple extraction) can be handed to DeepSeek; Claude gets the answer back and must check it before using it */
   CONNECTOR.jobs_delegate = async (s, b) => {

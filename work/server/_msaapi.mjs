@@ -44,7 +44,7 @@ export function installMsaExtract(d, transfer) {
   }
   /** the planner with the sessions drafted from the pack; the same object back when there is nothing to change (a person's own sessions, or sessions already made from this pack) */
   function withSessions(p, pack) {
-    const was = Array.isArray(p.sessions) ? p.sessions : []; if (was.some(x => x && !x.fromPack) || (was.length && was[0].fromPack === pack.builtAt)) return p;
+    const was = Array.isArray(p.sessions) ? p.sessions : []; if (p.sessionsEditedAt || was.some(x => x && !x.fromPack) || (was.length && was[0].fromPack === pack.builtAt)) return p;
     const r = draftSessions(pack, (p.settings || {}).mode, () => 'ses_' + randomUUID().replace(/-/g, '').slice(0, 10)); if (!r.sessions.length && !was.length) return p;
     const sessions = r.sessions.map(x => { const o = was.find(y => y && y.no === x.no && y.date); return o ? Object.assign(x, { date: o.date, time: o.time || x.time, start: o.start || x.start }) : x; });   // a session that already had a date keeps it
     return Object.assign({}, p, { sessions, sessionNotes: r.notes, sessionPlanNotes: r.planNotes });

@@ -51,6 +51,43 @@ Continues the full-product pass of 27 Nov 2026 (`docs/reports/QA-FULL-PRODUCT-20
 - **The demo's sample UAT cases** are not linked to requirements, so its go-live shows "0 of 3 have a test case".
 - **Look.** The Tasks figure tiles have coloured top bars (a green bar on "Blocked 0"), against the flat-tile rule.
 
+## Second round (same day): deleted projects, builders and import, flicker, 1,000 projects
+
+| # | What was wrong | Effect | Fix | Guard |
+|---|---|---|---|---|
+| P-10 | Claude's job tools captured the request context at load, when it is still empty. | `project_jobs file_urls` and `file_put_begin` failed for every file. Claude could not download an org package for the solution document, a customer file for `compare_solution`, a guide source or an import, and could not send a Word solution document back. | `installJobs` gets `ctx: () => CTX`; `_jobsapi.mjs` reads the context when used. | `tests/design_logic.mjs` (static), `builders-import-check` 2 (fetches the file) |
+| P-11 | A notification made in the Notification builder stores its channels as an object, but the BRD called `.join` on it. | The BRD and the solution document lost every module chapter of a project with a builder notification on an in-scope module. Claude's context and the solution package listed no channels. | The channels are read in both shapes, in words ("Email, WhatsApp"), in `brd.js`, `_solctx.mjs` and `_solpackage.mjs`. | `builders-import-check` 4b |
+| P-12 | A new field added in the Form builder was always saved as not required. | The BRD said "Mandatory: No" for a field the customer's form requires. | The field follows its form's Required tick. | `builders-import-check` 3b |
+| P-13 | Claude's contract analysis (server, merged from main) drafted the sessions again when the team had renamed one. In `src/kickoff.js`, the "already drafted from this pack" check sat inside a comment again. | Session edits were lost on re-analysis (`journey-check` 3c–3e). | The server honours `sessionsEditedAt` like the page does; the check is code again. | `journey-check` 3c–3e; `tests/commented_code.mjs` now also flags a commented-out `if (…) return;` (it missed this one) |
+| P-14 | Opening a page redrew it 2 to 5 times as its data arrived, and each redraw replayed the entrance animations (rows, cards, header sheen). | The pages flickered. | The shell leaves an identical page alone. A changed redraw of the same page shows at once, with one-shot animations finished; spinners keep running. | measured: 1 draw per page, down from 2 to 5 (the BRD 4 → 1, the project page 5 → 3) |
+| P-15 | The sweep that runs whenever anyone opens the Studio read the whole portfolio (`loadAll`) to nudge owners, and walked the person's projects one by one. | At 1,000 projects: 22,510 database calls and 7.6 s on every Studio open. | Nudges read only the person's projects, only when Teams messages are on, each project at most once a day from the sweep. Per-project steps run five at a time. | `tests/scale_projects.mjs` (`npm run test:projects`): now 503 calls, 1.1 s |
+| P-16 | Claude's helper job list (polled every minute) walked up to 50 projects one by one. | 2.1 s a minute per helper at scale. | Five at a time, in order. | same probe: 0.74 s |
+| P-17 | The Transcripts statement card drew an empty chip when a statement had no kind. | A blank box beside the category. | Drawn only when there is a kind. | — |
+
+**New: import a document into a module's builders.** The Module page (forms and fields), the State flow builder and the Notifications page have "Import a document" (Excel, Word, PDF, CSV or a picture; upload category `module_spec`).
+1. Claude's job `import_module_spec` fetches the file and reads the module's context pack.
+2. It saves only what the document adds or changes, as proposals: field, form (it can change an existing form, matched by name or label), flow, and a new `notification` kind.
+3. The proposals show on that module's page (the Notifications page shows notification proposals). A person applies or dismisses each, as with every proposal, and an applied change reaches the BRD and the solution document.
+
+Covered by `tests/ui/builders-import-check.mjs` (11 steps: a customer's Service Request document gives a required "Building Wing" picklist, a changed Service Request Form and a "Tell the requester when resolved" notification, which then appear in the Notifications list, the BRD and the solution document) and by `tests/design_logic.mjs`.
+
+**Deleted projects.** Deleting archives the project. Nothing in it reaches anyone afterwards: the due-task sweep, Claude's job list and claims, `my_tasks`, the Teams digest and the admin nudge all skip it, and so does mail routing. Guarded by `tests/deleted_project_quiet.mjs` (in `npm test`; it fails when a filter is removed).
+
+**1,000 projects.** Measured with `tests/scale_projects.mjs` (fresh server copy per request, 8 ms per database call, 40 people):
+
+| Request | Database calls | Time |
+|---|---|---|
+| Projects home | 7 | 0.14 s |
+| My work | 51 | 0.25 s |
+| Sweep on Studio open | 503 (was 22,510) | 1.1 s (was 7.6 s) |
+| Claude helper's job list | 134 | 0.74 s (was 2.1 s) |
+| `my_tasks` | 137 | 1.3 s |
+| Admin overview | 22,009 | 3.2 s |
+
+The Admin overview reads every project on purpose; it is cached for 15 s per server copy. The next step at larger scale would be a stored portfolio summary.
+
+**Still open from this round:** the Transcripts page shows two tab rows with "Requirements register" in both. Several browser checks broke when main's Facilio look was merged (see the register section).
+
 ## How to run
 ```
 node build.mjs
