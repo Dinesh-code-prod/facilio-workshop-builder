@@ -101,7 +101,10 @@
   const OCR_MAX = 60, TEXT_MIN = 25;
   let ocrP = null;
   const abs = p => new URL(p, document.baseURI).href;
-  function ocrWorker() { return ocrP || (ocrP = (async () => { if (!root.Tesseract) await V.loadScript('vendor/tesseract/tesseract.min.js'); return root.Tesseract.createWorker('eng', 1, { workerPath: abs('vendor/tesseract/worker.min.js'), corePath: abs('vendor/tesseract'), langPath: abs('vendor/tesseract'), gzip: true, workerBlobURL: false }); })().catch(e => { ocrP = null; throw e; })); }
+  // only the SIMD build of the OCR engine ships (vendor/tesseract, 30 Nov 2026: the non-SIMD copy was 3.9 MB of the 50 MB site); every current browser has
+  // WebAssembly SIMD, so this test (a tiny module using one SIMD instruction) only fails on old ones, which get a clear message instead of a missing-file error
+  const wasmSimd = () => { try { return typeof WebAssembly === 'object' && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } };
+  function ocrWorker() { return ocrP || (ocrP = (async () => { if (!wasmSimd()) throw new Error('reading scanned pages needs a newer browser (current Chrome, Edge, Firefox or Safari)'); if (!root.Tesseract) await V.loadScript('vendor/tesseract/tesseract.min.js'); return root.Tesseract.createWorker('eng', 1, { workerPath: abs('vendor/tesseract/worker.min.js'), corePath: abs('vendor/tesseract'), langPath: abs('vendor/tesseract'), gzip: true, workerBlobURL: false }); })().catch(e => { ocrP = null; throw e; })); }
   V.ocrCanvas = async canvas => { const w = await ocrWorker(); const r = await w.recognize(canvas); return { text: r.data.text || '', conf: Math.round(r.data.confidence || 0) }; };
   async function extractDocPages(file, progress) {
     const ext = (file.name.split('.').pop() || '').toLowerCase(); progress = progress || (() => { });
