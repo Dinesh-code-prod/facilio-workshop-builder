@@ -1309,7 +1309,7 @@
    },
    {
     "name": "session_questions",
-    "description": "Workshop questions and session records. action prepare: the questions to ask per module, with reason and source. action live: transcript chunks in, which prepared questions look answered and what to ask next. save_questions, save_transcript, save_findings, save_answers, save_design and save_mockup store suggestions a person keeps. Full text: connector_help topic session_questions.",
+    "description": "Workshop questions and session records. action prepare: the questions to ask per module, with reason and source. action live: transcript chunks in, which prepared questions look answered and what to ask next. The save_ actions store suggestions a person keeps. Full text: connector_help topic session_questions.",
     "function": "api",
     "input_schema": {
      "type": "object",
@@ -1328,7 +1328,7 @@
       },
       "chunks": {
        "type": "array",
-       "description": "Pieces of the call so far, oldest first: [{ speaker, at, text }]. Only the last 500 are used.",
+       "description": "Pieces of the call, oldest first: [{ speaker, at, text }]; the last 500 are used.",
        "items": {
         "type": "object"
        }
@@ -1355,11 +1355,11 @@
       },
       "transcriptId": {
        "type": "string",
-       "description": "For save_findings and save_answers: the id returned by save_transcript (tr_1 ...); save_findings also takes brd or msa for checks of the BRD or of the contract against the sessions"
+       "description": "save_findings, save_answers: id from save_transcript (tr_1 ...); save_findings also brd or msa"
       },
       "answers": {
        "type": "array",
-       "description": "Only for save_answers: [{ questionId (from action prepare), answer (in your words), quote (the customer's exact words from that transcript), speaker, at }]. Full text: connector_help topic session_questions.",
+       "description": "Only for save_answers. Full text: connector_help topic session_questions.",
        "items": {
         "type": "object"
        }
@@ -1383,7 +1383,7 @@
         "save_mockup",
         "save_questions"
        ],
-       "description": "Which step: prepare, live, save_transcript, save_findings, save_answers (which prepared questions a saved transcript answers, with the customer's words; a person accepts each), save_design (flow proposals), save_mockup (a finished Meteor page, the Meteor prototype of a card, a Comet video link, or the Meteor and Comet project of this customer)"
+       "description": "Which step: prepare, live, save_transcript, save_findings, save_answers, save_design (flow proposals), save_mockup (a Meteor page or prototype, a Comet video, or this customer's Meteor or Comet project)"
       },
       "proposals": {
        "type": "array",
