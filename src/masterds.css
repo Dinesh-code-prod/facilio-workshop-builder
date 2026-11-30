@@ -575,7 +575,7 @@ html body .main .fp-wrap > .btn:not(#DS):not(#DS2) { margin-top: 12px !important
    Claude setup explanations are open cards: a clear heading, body text at reading size, lists in two columns when wide. */
 html body .main .cs-read:not(#DS):not(#DS2) { border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel, 14px) !important; box-shadow: none !important; background: #fff !important; }
 html body .main .cs-read > .card-h:not(#DS):not(#DS2) { background: transparent !important; border-bottom: 0 !important; padding: 20px 24px 4px !important; }
-html body .main .cs-read > .card-h h3:not(#DS):not(#DS2) { display: flex; align-items: center; gap: 10px; font: 600 18px/1.3 var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 !important; }
+html body .main .cs-read > .card-h h3:not(#DS):not(#DS2) { display: flex; align-items: center; gap: 10px; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 !important; }   /* 14/500 since 30 Nov 2026 (live Facilio card title) */
 html body .main .cs-read .card-b :is(.muted, .small.muted, .xs.muted):not(#DS):not(#DS2) { color: var(--ds-text2) !important; }
 html body .main .cs-read > .card-b:not(#DS):not(#DS2) { padding: 10px 24px 22px 38px !important; font: 400 15px/1.65 var(--ds-body) !important; color: var(--ds-text, #283648) !important; max-width: 1100px; }
 html body .main .cs-read > .card-b :is(p, li, .small):not(#DS):not(#DS2) { font-size: 15px !important; line-height: 1.65 !important; }
@@ -1016,3 +1016,36 @@ html body .main .tbl-wrap[data-lt] tbody td:not(.empty):not(.lt-wrap):not(#DS) {
 html body .main .tbl-wrap[data-lt] tbody td.lt-name:not(#DS) { max-width: 380px; }
 /* the customer Assistant's suggested questions, centred under the empty-state text (src/assistant.js paintCust) */
 html body #asst .as-sugg:not(#DS) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 16px 0; }
+/* ---------- Form pages like the live Facilio create form (30 Nov 2026; measured: the rail and top bar stay, a light-blue patterned band behind the top,
+   a white header bar and one white card about 700 px wide, labels 12/400 over 40 px fields, two columns for short fields, a sticky footer with Cancel and the
+   solid action, buttons 32 px). The form starts where the page does (shell.js drawer sets --dr-left), so the menu stays in view. ---------- */
+html body #drawer.scrim.is-open:not(.center):not(#DS) { left: var(--dr-left, 0px) !important; }
+html body #drawer.scrim.is-open:not(.center):not(#DS)::before { content: ""; position: absolute; z-index: 0; left: 16px; right: 16px; top: 16px; height: 200px; border-radius: var(--ds-r-panel); pointer-events: none;
+  background: radial-gradient(circle at 8% 115%, var(--ds-info-bd) 0 70px, transparent 71px), radial-gradient(circle at 93% 85%, var(--ds-info-bd) 0 90px, transparent 91px), radial-gradient(circle at 70% -20%, #fff 0 60px, transparent 61px), var(--ds-info-bg); }
+html body #drawer.scrim.is-open:not(.center) > .drawer:not(#DS) { z-index: 1; }
+html body #drawer .drawer > .drawer-h:not(#DS) { padding: 12px 24px !important; }
+html body #drawer .drawer > .drawer-b:not(#DS) { padding: 16px 24px 24px !important; }
+html body #drawer .drawer > .drawer-f:not(#DS) { padding: 12px 24px !important; }
+/* every form label 12/400 ink, the field under it 14/400 (the task form labels wrap their field and were 13/600) */
+html body :is(.main, .drawer) :is(label.afld, .fgrid > div > label:not(.chk)):not(#DS) { font: 400 12px/18px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body :is(.main, .drawer) label.afld > :is(input, select, textarea):not(#DS) { font: 400 14px/20px var(--ds-body) !important; margin-top: 4px !important; }
+html body :is(.main, .drawer) label.afld > .req:not(#DS) { color: var(--ds-req, #DE3500) !important; }
+/* confirm dialogs like the live Facilio dialog (measured: 520 px, white, 8 px corners, a hairline and the float shadow, title 16/500, a hairline above a footer of 32 px buttons, padding 12/24) */
+html body .scrim.center .dialog.cf:not(#DS) { width: min(520px, calc(100vw - 32px)) !important; max-width: none !important; padding: 0 !important; background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-panel) !important; box-shadow: var(--ds-sh-float) !important; overflow: hidden; }
+html body .scrim.center .dialog.cf .cf-top:not(#DS) { padding: 16px 24px !important; gap: 12px !important; }
+html body .scrim.center .dialog.cf .dialog-h:not(#DS) { font: 500 16px/24px var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 0 4px !important; }
+html body .scrim.center .dialog.cf .dialog-b:not(#DS) { font: 400 14px/20px var(--ds-body) !important; color: var(--ds-text2) !important; }
+html body .scrim.center .dialog.cf .dialog-f:not(#DS) { display: flex !important; justify-content: flex-end !important; gap: 8px !important; margin: 0 !important; padding: 12px 24px !important; border-top: 1px solid var(--ds-border) !important; background: #fff !important; }
+html body .scrim.center .dialog.cf .dialog-f .btn:not(#DS) { min-height: 32px !important; height: auto !important; padding: 5px 12px !important; font: 500 14px/20px var(--ds-head) !important; border-radius: var(--ds-r-btn) !important; }
+/* Facilio dims the page behind a dialog with a plain dark overlay (measured rgba(25, 36, 50, .7)), no blur */
+html body .scrim.center:has(> .dialog.cf):not(#DS) { background: rgba(25, 36, 50, .7) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* the record name as a blue link in any list table (not only data-lt ones) */
+html body .main td.lt-name a:not(#DS) { color: var(--ds-blue) !important; text-decoration: none !important; font-weight: 400 !important; }
+html body .main td.lt-name a:hover:not(#DS) { text-decoration: underline !important; }
+/* Facilio corners everywhere (parity audit, 30 Nov 2026: 43 pages had 12-20 px boxes): panels, notes, empty states and bars 8 px; list-like rows 4 px.
+   Discover more keeps its own art (a page kept as designed); round progress bars, avatars and KPI tiles keep theirs. */
+html body .main .page :is(.ds-menu, .ds-panel, .notice, .empty, td.empty, .card-b.empty, .sd-life, .ki-chat, .ki-tile, .brd-src, .brd-ban, .logo-slot, details.pg, .iso-detail, .mdb, .dk-fbar, .pm-rag, .drop, .obf, .ob-nav, .ws-bar, .ws-prep, .ws-side, section.mk, .slk-way, section.rv, .ds-fold, .tr-wait, .fb-bar, .tr-more-m, .pt-qfbar, .pt-wrap, .pt-add, .ol, .xf-empty, .brd-bar, .rs-note, .tp-hero, .wn-hero, .wn-card, .tl-set, .tl-grid, .st-foot, .card, .card.st-card):not([class*="dx-"]):not(#DS) { border-radius: var(--ds-r-panel) !important; }
+html body .main .page :is(.rv-row, .tl-g, .tl-row, li.tl-g, .tr-more-m summary):not(#DS) { border-radius: var(--ds-r-badge) !important; }
+html body .main .page td.empty:not(#DS) { border-radius: 0 !important; }
+/* card titles 14/500 everywhere, Claude setup included (it had 18/600) */
+html body .main .page .card > .card-h > :is(h2, h3, b, strong):not(#DS) { font: 500 14px/20px var(--ds-head) !important; }

@@ -388,7 +388,7 @@
         <label class="f" for="tkf_qf">Final response (what was actually sent or agreed)</label><textarea id="tkf_qf" rows="3"${dis}>${esc(q.final || '')}</textarea>
         <p class="xs muted">Nothing is sent from here. Record the final response once it has gone to the customer; a question counts as answered only then.</p></fieldset>`;
       const links = (d.links || []); const deps = (d.deps || []);
-      body = `<label class="f" for="tkf_t">Title</label><input type="text" id="tkf_t" maxlength="300" value="${esc(d.title || '')}"${dis}>
+      body = `<label class="f" for="tkf_t">Title <span class="req">*</span></label><input type="text" id="tkf_t" maxlength="300" value="${esc(d.title || '')}"${dis}>
         <label class="f" for="tkf_d">Description</label><textarea id="tkf_d" rows="3"${dis}>${esc(d.desc || '')}</textarea>
         <div class="fgrid"><label class="afld">Task type<span class="pt-inl"><select id="tkf_ty" data-change="tkTypeChg"${dis}>${opt(TYPES, d.type)}</select>${can ? '<button type="button" class="btn sm" data-act="tkClassifyOne" title="Ask the AI to suggest a type">Suggest</button>' : ''}</span></label>
           <label class="afld">Status<select id="tkf_s"${dis}>${opt(STATUS, d.status)}</select></label><label class="afld">Priority<select id="tkf_p"${dis}>${opt([''].concat(PRIO), d.priority)}</select></label>
