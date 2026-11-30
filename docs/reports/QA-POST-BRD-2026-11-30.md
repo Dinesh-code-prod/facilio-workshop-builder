@@ -88,6 +88,23 @@ The Admin overview reads every project on purpose; it is cached for 15 s per ser
 
 **Still open from this round:** the Transcripts page shows two tab rows with "Requirements register" in both. Several browser checks broke when main's Facilio look was merged (see the register section).
 
+## Third round: nobody can wipe the shared work (user: "what if someone replaces all the tasks, or a new person wipes the BRD?")
+
+**Found:** a newly added editor could delete every task assigned to someone else (gone for good) and replace the requirements register with an empty one. The previous version could not be fetched: documents kept no history, deletes were outright, and the daily backup ZIP cannot be restored from the Studio.
+
+**Already safe:** Claude never deletes. It saves drafts and proposals a person applies; its bulk task changes are previewed, confirmed, keep records and can be undone; transfers keep every version. The task Excel import never deletes. An approved BRD is locked, and a BRD import comes in as a new document.
+
+**Built** (`work/server/_safety.mjs`, `src/recovery.js`; tests `tests/data_safety.mjs`, in `npm test`):
+1. **Recycle bin.** Every record deleted (a task, action, risk, test case, guide, …) goes to the project's bin with who and when, for 30 days. An owner restores it with its data and id.
+2. **Document history.** Before a project document is saved, the version it replaces is kept: at most one copy per 30 minutes of changes, always one before a large removal, and always one before a restore. The last 30 per document are kept. An owner restores any of them, and a restore can itself be undone. This covers requirements, flows, fields, forms and notifications; BRD and solution documents; the plan; solutions; sessions and scope.
+3. **Brake.** Someone who is not an owner cannot delete more than 10 records in 10 minutes, or save a document that removes a quarter or more of an important list (from 8 entries). Either is refused with a plain message, and the owners get a notice in the Studio and in Teams (type `data_guard`). Owners are not braked, but a copy is kept first.
+4. **New members are viewers** unless an owner or admin picks a role. This applies to the server default, the Admin picker and "Grant access".
+5. **Project Settings › Recovery** shows the bin and each document's kept versions, with Restore for owners. The Tasks bulk-delete prompt now says where the tasks go.
+
+Checked: `tests/data_safety.mjs` 6/6. In the browser, a deleted task was restored from Recovery and an emptied requirements list was restored. `builders-import-check`, `postbrd-journey-check`, `journey-check` and `tasks-check` all pass, and `npm test` gives 1,286 ok.
+
+**Not done:** Claude cannot see the bin or the history through the connector yet. Other delete prompts in the app still say "This cannot be undone".
+
 ## How to run
 ```
 node build.mjs

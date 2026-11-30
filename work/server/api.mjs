@@ -2,6 +2,7 @@
    Identity comes from the platform (ctx.viewer, verified); data lives in ctx.db; file bytes in private ctx.files.
    Roles and project access are enforced HERE, on the server, so pages cannot bypass them. */
 import { createAI, AIFail } from './_ai.mjs';
+import { installSafety } from './_safety.mjs';
 import { askTasks } from './_asktopic.mjs';
 import { lifecycleMessage } from './_nudges.mjs';
 import { assess, docsOf, workload, RULES as HRULES, HEALTH_LABEL, MANUAL } from './_portfolio.mjs';
@@ -217,7 +218,8 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     const text = JSON.stringify(data); if (text.length > 40000000) throw new HttpError(413, 'This section is too large to save (over 40 MB of text). Split it into smaller parts.');
     const cur = await docHead(pid, section); const curV = cur ? cur.v : 0;
     if (baseVersion === 0 ? !!cur : (baseVersion >= 0 && curV !== baseVersion)) throw new HttpError(409, 'Conflict: this section was changed by someone else.', { current: cur ? { version: cur.v, updated_by: cur.by, updated_at: cur.at } : null });
-    const v = curV + 1; await save('doc.' + pid, 'dp.' + pid, section, { v, by: s.id, at: now() }, data, cur && cur.z);
+    const ls = SAFE.listSizes(section, data); await SAFE.beforeDocSave(s, pid, section, cur, ls, text.length);   // document history (src: _safety.mjs)
+    const v = curV + 1; await save('doc.' + pid, 'dp.' + pid, section, { v, by: s.id, at: now(), ls, n: text.length }, data, cur && cur.z);
     return v;
   }
 
@@ -381,7 +383,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
     } catch (e) { console.log('member notice failed: ' + (e && e.message)); }
   }
   route('POST', '/api/projects/:id/members', async (b, P) => {
-    const s = await me(); const { project } = await projectAccess(s, P.id, 'owner'); const email = str(b.email, 200, 'Email', true).toLowerCase(); const role = ['owner', 'editor', 'viewer'].includes(b.role) ? b.role : 'editor';
+    const s = await me(); const { project } = await projectAccess(s, P.id, 'owner'); const email = str(b.email, 200, 'Email', true).toLowerCase(); const role = ['owner', 'editor', 'viewer'].includes(b.role) ? b.role : 'viewer';   // a new member reads until an owner or admin says otherwise (QA 30 Nov 2026)
     if (!/^[^@\s]+@[^@\s]+$/.test(email) || !email.endsWith('@' + ALLOWED_DOMAIN)) throw new HttpError(400, 'Use a Facilio office email (name@' + ALLOWED_DOMAIN + ')');
     const id = ekey(email); const u = await dbGet('usr', id); const name = (u && u.value && u.value.name) || nameFromEmail(email); const m = { id, email, name, role };
     await patchProject(P.id, p => { const ow = (p.members || []).filter(x => x.role === 'owner'); if (role !== 'owner' && ow.length === 1 && ow[0].id === id) throw new HttpError(400, 'A project needs at least one owner. Make someone else an owner first.'); p.members = (p.members || []).filter(x => x.id !== id).concat([m]); });
@@ -416,6 +418,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
   route('PUT', '/api/projects/:id/docs/:section', async (b, P) => {
     const s = await me(); const { project, role } = await projectAccess(s, P.id, 'edit'); if (!DOC_SECTIONS.test(P.section)) throw new HttpError(400, 'Invalid section');
     if (!b || b.data === undefined) throw new HttpError(400, 'data is required');
+    await SAFE.docGuard(s, project, role, P.section, await docHead(P.id, P.section), SAFE.listSizes(P.section, b.data));   // a save that drops a quarter of an important list needs an owner
     if (P.section === 'brddoc' && role !== 'owner') { const was = brdApprovals((await docRead(P.id, 'brddoc') || {}).data), now_ = brdApprovals(b.data);
       for (const k of new Set([...Object.keys(was), ...Object.keys(now_)])) if ((was[k] === 'approved') !== (now_[k] === 'approved')) throw new HttpError(403, 'Only a project owner or an admin can approve a BRD or reopen an approved one.'); }
     if (P.section === 'brddoc' && b.data && typeof b.data === 'object') {   // approving a BRD needs every part ticked off by a person, with a name
@@ -1960,12 +1963,13 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
     await audit(P.id, s.id, 'task-to-my-teams', P.task); return ok({ sent: true, to: s.email });
   });
   route('DELETE', '/api/projects/:id/items/:kind/:item', async (b, P) => {
-    const s = await me(); if (!KINDS.includes(P.kind)) throw new HttpError(400, 'Unknown item type'); const { role } = await projectAccess(s, P.id, 'edit'); if (role === 'customer' && (TEAM_KINDS.has(P.kind) || P.kind === 'utr')) throw new HttpError(403, 'Not permitted');
+    const s = await me(); if (!KINDS.includes(P.kind)) throw new HttpError(400, 'Unknown item type'); const { project, role } = await projectAccess(s, P.id, 'edit'); if (role === 'customer' && (TEAM_KINDS.has(P.kind) || P.kind === 'utr')) throw new HttpError(403, 'Not permitted');
     const r = await dbGet('it.' + P.id + '.' + P.kind, P.item); if (!r) throw new HttpError(404, 'Not found');
     if (P.kind === 'pnote' && hidden('pnote', await unpack('ip.' + P.id + '.pnote', P.item, r.value), s.email)) throw new HttpError(404, 'Not found');
     if (role !== 'owner' && DECISION_MSG[P.kind]) { const cur = await unpack('ip.' + P.id + '.' + P.kind, P.item, r.value); if (decided(P.kind, cur)) throw new HttpError(403, 'Only a project owner or an admin can delete a decided record.'); }
+    await SAFE.deleteGuard(s, project, role); await SAFE.toBin(s, P.id, P.kind, P.item, await unpack('ip.' + P.id + '.' + P.kind, P.item, r.value));   // nothing is deleted outright: it goes to the Recycle bin
     await dbDel('it.' + P.id + '.' + P.kind, P.item); for (let i = 0; i < (r.value.z || 0); i++) await dbDel('ip.' + P.id + '.' + P.kind, P.item + '.' + i).catch(() => { });
-    await audit(P.id, s.id, P.kind + '-deleted', P.item); return ok({ ok: true });
+    await audit(P.id, s.id, P.kind + '-deleted', P.item); return ok({ ok: true, bin: true });
   });
 
   // guide responses and feedback
@@ -2337,7 +2341,7 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
   route('GET', '/api/admin/projects/:id/members', async (b, P) => { await requireAdmin('sub'); const r = await dbGet('projects', P.id); if (!r) throw new HttpError(404, 'Project not found'); return ok({ members: (r.value.members || []).map(m => Object.assign(memberOut(m), { addedAt: null })) }); });
   route('POST', '/api/admin/projects/:id/members', async (b, P) => {
     const s = await requireAdmin('admin'); const r = await dbGet('projects', P.id); if (!r) throw new HttpError(404, 'Project not found'); const p = r.value;
-    const email = str(b.email, 200, 'Email', true).toLowerCase(); const role = ['owner', 'editor', 'viewer'].includes(b.role) ? b.role : 'editor';
+    const email = str(b.email, 200, 'Email', true).toLowerCase(); const role = ['owner', 'editor', 'viewer'].includes(b.role) ? b.role : 'viewer';   // a new member reads until an owner or admin says otherwise (QA 30 Nov 2026)
     if (!isEmail(email) || !email.endsWith('@' + ALLOWED_DOMAIN)) throw new HttpError(400, 'Use a Facilio office email (name@' + ALLOWED_DOMAIN + ')');
     const id = ekey(email); const u = await dbGet('usr', id); const name = (u && u.value && u.value.name) || nameFromEmail(email); if (!u) await dbPut('usr', id, { email, name, seen: null, created: now() });
     await patchProject(p.id, x => { const ow = (x.members || []).filter(y => y.role === 'owner'); if (role !== 'owner' && ow.length === 1 && ow[0].id === id) throw new HttpError(400, 'A project needs at least one owner. Make someone else an owner first.'); x.members = (x.members || []).filter(y => y.id !== id).concat([{ id, email, name, role }]); }); ADM = null; await audit(p.id, s.id, 'admin_set_member', email + ' as ' + role); return ok({ ok: true });
@@ -2572,6 +2576,7 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
     async projectCheck(pid) { const p = (await dbGet('projects', pid)).value, today = now().slice(0, 10); return { health: assess(await rowOf(p), today), missed: await missedOf(p, today).catch(() => []) }; } });   // project actions the Assistant and Claude run: dry run, confirm, verify, undo (_actions.mjs)
   SP = installSharePoint({ route, ok, HttpError, me, projectAccess, dbGet, dbPut, dbList, dbDel, withLock, audit, CTX: () => CTX, CHUNK, indexData, limit, rid });   // SharePoint project folders: copies, subfolders, access (_sharepoint.mjs)
   const BK = installBackup({ route, ok, HttpError, me, projectAccess, dbGet, dbPut, dbList, audit, CTX: () => CTX, docRead, itemsOf, KINDS, KIND_LABEL, limit });   // project backup ZIP for the person's own OneDrive (_backup.mjs)
+  const SAFE = installSafety({ route, ok, HttpError, me, projectAccess, dbGet, dbPut, dbDel, dbList, save, unpack, audit, notify: N, viaApp, now, hashOf });
   installJobs({ ctx: () => CTX, briefs: briefsFromClaude, route, ok, HttpError, me, projectAccess, pickProject, readableProjects, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX, notify: N, sp: () => SP, backup: () => BK });   // job queue: Studio buttons write jobs, Claude in the person's own session claims and finishes them (_jobsapi.mjs)
   // The platform allows at most 40 MCP tools per app, so related tools share one public entry with an `action`; the old tool names stay as the implementations.
   /** Claude orchestrates: a routine sub-part (rewording, a short summary, reformatting, simple extraction) can be handed to DeepSeek; Claude gets the answer back and must check it before using it */

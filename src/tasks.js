@@ -292,7 +292,7 @@
   ACT.tkBulk = el => V.busy(null, async () => { const f = el.getAttribute('data-f'), v = el.value; if (!v) return; const ids = [...S.ui.tkSel]; let okN = 0; const errs = [];
     for (const id of ids) { const t = I().get('task', id); if (!t) continue; try { await I().put('task', id, Object.assign({}, t, { [f]: v }), { silent: true }); okN++; } catch (e) { errs.push(tid(t) + ': ' + e.message); } }
     V.render(); toast(okN + ' task' + (okN === 1 ? '' : 's') + ' updated' + (errs.length ? '; ' + errs.length + ' not changed: ' + errs[0] : ''), errs.length ? 8000 : 3000, !!errs.length); });
-  ACT.tkBulkDel = async () => { const ids = [...S.ui.tkSel]; if (!(await confirmDialog('Delete tasks', 'Delete ' + ids.length + ' task' + (ids.length === 1 ? '' : 's') + '? They are removed from every sheet. This cannot be undone.', 'Delete', true))) return; for (const id of ids) { try { await I().del('task', id); } catch (e) { toast(e.message, 5000, true); } } S.ui.tkSel = new Set(); toast('Deleted'); };
+  ACT.tkBulkDel = async () => { const ids = [...S.ui.tkSel]; if (!(await confirmDialog('Delete tasks', 'Delete ' + ids.length + ' task' + (ids.length === 1 ? '' : 's') + '? They are removed from every sheet and kept in the Recycle bin (Project Settings › Recovery) for 30 days, where an owner can restore them.' + (S.project.role !== 'owner' && ids.length > 10 ? ' Only a project owner can delete more than 10 at once; the rest will be refused.' : '') + '', 'Delete', true))) return; for (const id of ids) { try { await I().del('task', id); } catch (e) { toast(e.message, 5000, true); } } S.ui.tkSel = new Set(); toast('Deleted'); };
 
   // ---------- sheets ----------
   ACT.tkSheetNew = () => sheetForm(null);

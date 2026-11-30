@@ -48,6 +48,7 @@ export const NEXT = {
   task_new: 'Someone on the team should take it: open Tasks and set an owner.',
   task_due: 'Open each task and update its status, or move the date and say why it slipped.',
   missed_step: 'Open it from this message: the page goes straight to the item. Finish it, or set a new date and say why. The notice stays open until the item is done.',
+  data_guard: 'The Studio stopped the large change. Talk to the person first; if it is right, an owner can make it. Anything already deleted is in Project Settings › Recovery.',
   lifecycle_nudge: 'Open the project, start with the first item and deal with each next step; the page shows the records behind every item.',
   approval_requested: 'Open it, check it against the records, and approve it or send it back with a reason.',
   stage_ready: 'A project owner or admin can close the stage on the Project cycle page.',
