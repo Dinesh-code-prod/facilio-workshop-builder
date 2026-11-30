@@ -65,7 +65,7 @@ check('edit tab: a sub-heading set in the dialog is kept and the side menu draws
 await p.screenshot({ path: `${OUT}/tabs-layouts-renamed.png` });
 
 // edit a tab in one dialog: label, group and who sees it
-await pick('3. BRD & sign-off'); await p.click('.tl-row[data-wsid="governance"] [data-act="wsRename"]'); await p.waitForTimeout(250);
+await pick('PMO'); await p.click('.tl-row[data-wsid="governance"] [data-act="wsRename"]'); await p.waitForTimeout(250);
 await p.fill('#ws_l', 'Governance'); await p.selectOption('#ws_w', 'owner'); await p.selectOption('#ws_g', 'Customer reporting'); await p.click('[data-act="wsRenameGo"]'); await p.waitForTimeout(500);
 grps = await groups(); const cr = grps.find(g => g[0] === 'Customer reporting');
 check('edit tab: renamed and moved to the chosen group', cr && cr[1].includes('governance') && await p.evaluate(() => window.FWBViews.navFor().flatMap(g => g.items).find(i => i[0] === 'governance')[1] === 'Governance'));
@@ -104,7 +104,7 @@ await p.waitForTimeout(1500); await p.reload(); await p.waitForSelector('.tl-gri
 grps = await groups(); const names = grps.map(g => g[0]); const gOf = id => (grps.find(g => g[1].includes(id)) || [''])[0];
 check('old layout: no old group names remain', !names.some(n => /^(2\. Workshops|3\. Requirements|4\. BRD & Approvals|5\. Configuration & Implementation|7\. FTR|10\. Hypercare|Process & State Flows)$/.test(n)), names.join(' | '));
 check('old layout: moved tabs land in the matching new groups', gOf('ftr') === '4. UAT & FTR' && gOf('delivery') === '3. Solution design & BRD' && gOf('cx_p1') === '7. Hypercare', [gOf('ftr'), gOf('delivery'), gOf('cx_p1')].join(', '));
-check('old layout: the standard group order leads (the saved one predates the current groups) and the order inside merged groups is kept', names.slice(0, 2).join(',') === 'Home,1. Project introduction' && (grps.find(g => g[0] === '2. Requirement sessions') || [0, []])[1][0] === 'rstrans', JSON.stringify(grps.find(g => g[0] === '2. Requirement sessions')));
+check('old layout: the standard group order leads (the saved one predates the current groups) and the order inside merged groups is kept', names.slice(0, 3).join(',') === 'Home,PMO,1. Project introduction' && (grps.find(g => g[0] === '2. Requirement sessions') || [0, []])[1][0] === 'rstrans', JSON.stringify(grps.find(g => g[0] === '2. Requirement sessions')));
 check('old layout: labels, hidden tabs and an extra (empty) group are kept', !(await menu()).includes('kpi') && await p.evaluate(() => window.FWBViews.navFor().flatMap(g => g.items).find(i => i[0] === 'brd')[1] === 'BRD') && !!(await p.$('.tl-g[data-g="My extras"]')));
 
 const pp = await b.newPage({ viewport: { width: 390, height: 844 } }); await pp.goto(BASE + `/#/p/${pid}/workspace`); await pp.reload(); await pp.waitForSelector('.tl-grid', { timeout: 15000 }).catch(() => { });

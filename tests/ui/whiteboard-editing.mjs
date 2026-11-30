@@ -52,7 +52,7 @@ check('   a selection rectangle picks up several shapes', (await ST()).sel.lengt
 
 // group drill-in: group two, first click selects group, second click selects one
 await p.click('[data-act="wbFit"]'); await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove())); await p.waitForTimeout(150); await p.click('#wbSvg', { position: { x: 10, y: 10 } }); const c1b = await screen(a2[0].id); await p.mouse.click(c1b.x, c1b.y); await p.keyboard.down('Shift'); const c2b = await screen(a2[1].id); await p.mouse.click(c2b.x, c2b.y); await p.keyboard.up('Shift');
-await p.keyboard.press('Control+g'); await p.waitForTimeout(100); await p.click('#wbSvg', { position: { x: 10, y: 10 } });
+await p.keyboard.press('Control+g'); await p.waitForTimeout(100); await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove())); /* the toasts sit over the shapes since the Facilio layout */ await p.click('#wbSvg', { position: { x: 10, y: 10 } });
 const g1 = await screen(a2[1].id); await p.mouse.click(g1.x, g1.y); const selA = (await ST()).sel.length; await p.mouse.click(g1.x, g1.y); const selB = (await ST()).sel;
 check('   groups: first click selects the group, a second click selects one member', selA === 2 && selB.length === 1 && selB[0] === a2[1].id, `${selA} then ${selB.length}`);
 
@@ -73,7 +73,7 @@ check('   alignment guides show while dragging and snap edges or centres into li
 await p.click('[data-act="wbFit"]'); await p.waitForTimeout(150); const cs = await screen(target.id); await p.mouse.click(cs.x, cs.y, { button: 'right' }); await p.waitForSelector('#wbCtx');
 const menu = await p.$$eval('#wbCtx button', e => e.map(x => x.textContent));
 check('   right-click opens a context menu for the shape', menu.some(t => /Duplicate/.test(t)) && menu.some(t => /Edit the original state flow/.test(t)) && menu.some(t => /Delete/.test(t)), menu.length + ' items');
-await p.keyboard.press('Escape'); const n0 = (await ST()).nodes.length; await p.mouse.click(cs.x, cs.y); await p.keyboard.press('Control+c'); await p.keyboard.press('Control+v'); await p.waitForTimeout(150);
+await p.keyboard.press('Escape'); const n0 = (await ST()).nodes.length; await p.evaluate(() => document.querySelectorAll('.toast').forEach(t => t.remove())); const cs2 = await screen(target.id); await p.mouse.click(cs2.x, cs2.y); /* where the shape is now: Escape can scroll the window a little (the side menu makes the page taller than the window) */ await p.keyboard.press('Control+c'); await p.keyboard.press('Control+v'); await p.waitForTimeout(150);
 check('   copy and paste (Ctrl+C, Ctrl+V) add a copy', (await ST()).nodes.length === n0 + 1);
 await p.keyboard.press('Delete'); await p.waitForTimeout(100); check('   delete removes the pasted copy', (await ST()).nodes.length === n0);
 

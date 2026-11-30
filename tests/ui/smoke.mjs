@@ -17,7 +17,7 @@ const card = await page.$('.proj-card[data-act], .proj-card [data-act="openProje
 check('workspace switch shows Projects as current inside a project', await page.$eval('.ws-switch a[aria-current]', e => e.textContent.trim()) === 'Projects');
 // table rows: focusable and open with Enter
 await page.evaluate(() => window.FWBViews.go('flow')); await page.waitForTimeout(900);
-const rowFocusable = await page.evaluate(() => { const r = document.querySelector('tr[data-act]'); return r ? r.tabIndex : -9; }); check('clickable table rows are keyboard-focusable', rowFocusable === 0, 'tabIndex ' + rowFocusable);
+const rowFocusable = await page.evaluate(() => { const r = document.querySelector('tr[data-act], table td a[data-act]'); return r ? r.tabIndex : -9; }); check('what opens a table row (the row, or since the Facilio list rule its blue name link) is keyboard-focusable', rowFocusable === 0, 'tabIndex ' + rowFocusable);
 // form: validation, Save/Cancel sizes, persistence
 await page.evaluate(() => window.FWBViews.go('resources')); await page.waitForTimeout(900); await page.click('[data-act="resTab"][data-v="notes"]'); await page.waitForTimeout(400);   // Notes is a switch (.seg) on Notes & Links, not a .tabs row
 await page.locator('.page .btn', { hasText: /Add note|New note/ }).first().click(); await page.waitForSelector('#drawer .drawer');
@@ -32,7 +32,9 @@ await page.locator('.page .btn', { hasText: /Add note|New note/ }).first().click
 // phone: menu opens, navigates, closes
 await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
 check('phone: project menu button visible', await page.isVisible('.nav-menu')); await page.click('.nav-menu'); await page.waitForTimeout(300);
-check('phone: menu opens', await page.isVisible('.sidebar .sb-item')); await page.locator('.sidebar .sb-item', { hasText: 'Governance' }).first().click(); await page.waitForTimeout(900);
+check('phone: menu opens', await page.isVisible('.sidebar .sb-item'));
+if (!(await page.locator('.sidebar .sb-item[data-view="governance"]').count())) { await page.click('.sidebar .sb-title[data-g="PMO"]'); await page.waitForTimeout(300); }   // Governance & RAID sits in the PMO group (Facilio look, deploy 545), closed until opened
+await page.locator('.sidebar .sb-item[data-view="governance"]').first().click(); await page.waitForTimeout(900);
 check('phone: menu item navigates and the menu closes', (await page.$eval('.page-header h1', e => e.textContent)).includes('Governance') && !(await page.evaluate(() => document.body.classList.contains('nav-open'))));
 check('phone: no sideways scrolling', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 await page.setViewportSize({ width: 1440, height: 900 });

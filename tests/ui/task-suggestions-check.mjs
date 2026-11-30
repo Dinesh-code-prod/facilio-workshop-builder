@@ -22,7 +22,7 @@ const rows = () => p.$$eval('.pt-sg .pt-sg-row', r => r.map(x => x.innerText));
 let r = await rows(); check('three suggestions are listed under the KPIs', r.length === 3, r.length); check('each shows the reason and the source', r.every(x => /Why: /.test(x) && /Source: /.test(x)) && /Customer said it was sent/.test(r.join()) && /transcript tr-1 line 4/.test(r.join()));
 check('nothing changed in the tasks by being listed', await p.evaluate(() => window.FWBViews.items.get('task', 'a').status === 'In Progress'));
 await p.screenshot({ path: OUT + '/task-suggestions.png' });
-await p.click('.pt-sg-row:has-text("Collect asset list") [data-act="tkSgAccept"]'); await p.waitForFunction(() => window.FWBViews.items.get('task', 'a').status === 'Done', null, { timeout: 15000 });
+await p.click('.pt-sg-row:has-text("Collect asset list") [data-act="tkSgAccept"]'); await p.waitForFunction(() => window.FWBViews.items.get('task', 'a').status === 'Done', null, { timeout: 15000 }); await p.waitForFunction(() => document.querySelectorAll('.pt-sg .pt-sg-row').length === 2, null, { timeout: 15000 }).catch(() => { });   /* the list of suggestions is fetched again after the task is saved */
 r = await rows(); check('Accept closes the task through the normal save and removes the row', r.length === 2 && !r.join().includes('Collect asset list'), r.length);
 await p.click('.pt-sg-row:has-text("Write BRD section") [data-act="tkSgAccept"]'); await p.waitForTimeout(1500);
 r = await rows(); check('an Accept the task rules refuse keeps the row and leaves the task alone', r.length === 2 && (await p.evaluate(() => !window.FWBViews.items.get('task', 'b').owner)));

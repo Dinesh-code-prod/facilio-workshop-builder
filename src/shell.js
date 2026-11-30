@@ -261,7 +261,8 @@
     // flicker (QA 30 Nov 2026): data arriving redrew the same page 2 to 5 times and each redraw replayed its entrance animations. Same page, same HTML: leave it alone;
     // same page, new HTML: show it at once, with one-shot animations jumped to their end (spinners and other repeating ones keep running). A new page still animates in.
     const pk = key + '|' + (S.project ? S.project.id : ''), same = render._pk === pk;
-    if (mEl && same && render._mainH === mainH && render._nb === nbH && render._sb === sbH && app.firstElementChild.classList.contains('navbar')) { F.paintSave(); return; }
+    // not for a view with a mount step: it draws from state the HTML does not show (the whiteboard's board) and adds its listeners to fresh elements, so it needs the redraw
+    if (mEl && same && !view.mount && render._mainH === mainH && render._nb === nbH && render._sb === sbH && app.firstElementChild.classList.contains('navbar')) { F.paintSave(); return; }
     if (mEl && render._nb === nbH && app.firstElementChild.classList.contains('navbar')) { if (render._sb !== sbH) { const nsb = document.createElement('nav'); nsb.innerHTML = sbH; morph(shEl.querySelector(':scope > .sidebar'), nsb, true); } mEl.outerHTML = mainH; } else app.innerHTML = nbH + `<div class="shell"><nav class="sidebar" id="projNav" aria-label="Workspace">${sbH}</nav>${mainH}</div>`;
     if (same) { const nm = document.querySelector('.main'); try { if (nm && nm.getAnimations) nm.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) a.finish(); }); } catch (e) { } }
     render._pk = pk; render._mainH = mainH; render._nb = nbH; render._sb = sbH; { const tb = document.getElementById('nbTabs'); if (tb) { const h = modTabsHtml(); if (render._tb !== h || !tb.firstChild) { tb.innerHTML = h; render._tb = h; } fitTabs(tb); } }   // Facilio: the module tabs sit in the top bar (Icons format)
