@@ -440,7 +440,7 @@
     const wait = { who: 'claude', via: 'project', by: 'Delivery Studio AI', text: 'Looking it up in your project…', typing: true }; a.cl.push(wait); paintCust();
     const history = a.cl.filter(x => x !== wait && x.text && !x.typing).slice(-5, -1).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) }));
     try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', { message: note.slice(0, 590), section: String(S.view || ''), audience: 'customer', history });
-      wait.text = r.text + (r.escalate ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; }
+      wait.text = r.text + (r.escalate && !/project team/i.test(r.text) ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; }
     catch (e) { wait.typing = false; wait.who = 'bad'; wait.text = 'Delivery Studio AI could not answer just now (' + String(e.message || 'try again').replace(/\.$/, '') + '). Try again in a moment, or ask your Facilio project team.'; }
     paintCust();
   });
