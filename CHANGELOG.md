@@ -6,7 +6,15 @@ This file is written from the app's own **What's new** list ([src/whatsnew.js](s
 
 Looking for something else? Every deploy to the live site is in [docs/operations/DEPLOYS.md](docs/operations/DEPLOYS.md), what is planned next is in [docs/ROADMAP-REQUIREMENTS.md](docs/ROADMAP-REQUIREMENTS.md), and every single change is in the commit history on GitHub.
 
-**Versions:** 26, from 1 November 2026 to 21 November 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+**Versions:** 27, from 1 November 2026 to 30 November 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+
+## 3.3.0 · 30 November 2026 · New
+
+**Looks and works like the live Facilio product**
+
+- Lists: the view and search sit in the page header; each table shows its count, column settings and a search box per column; rows are one line and the name opens the record (edit and delete are on the record).
+- Records: the next steps are buttons in the header (for example Reject, Waive off, Convert on a change request), the rest under ⋮. Forms open beside the menu with Cancel and Save at the bottom.
+- Module pages have three tabs: Templates, Fields and Custom buttons, which Claude fills from the requirement sessions.
 
 ## 3.2.0 · 21 November 2026 · New
 
