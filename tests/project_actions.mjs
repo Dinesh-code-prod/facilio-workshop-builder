@@ -122,4 +122,12 @@ await t('a tracker becomes new tasks: duplicates skipped, unknown owners named, 
   made = (await all()).filter(x => /Share asset list|Confirm SLA hours/.test(x.data.title)); assert.deepEqual(made.map(x => x.data.title), ['Confirm SLA hours']);
   const c = (await tool('project_changes', { project: pid, action: 'addtasks', rows: [{ title: 'From Claude' }], source: 'notes.pdf' })).data; assert.ok(c.token, 'Claude can add tasks the same way, after a yes');
 });
+await t('the customer Assistant is answered only from what customers may open: team-only records never reach the AI', async () => {
+  await call('PUT', `/api/projects/${pid}/items/utc/c1`, { data: { title: 'Internal test case', status: 'Failed' } }); await call('PUT', `/api/projects/${pid}/items/uat/u1`, { data: { title: 'UAT round 1', status: 'Open' } });
+  const ask = audience => call('POST', `/api/projects/${pid}/ai/ask`, { message: 'How is UAT going?', task: 'uat', section: 'uat', audience });
+  const team = await ask(undefined), cust = await ask('customer'); assert.equal(team.status, 200, JSON.stringify(team.data)); assert.equal(cust.status, 200, JSON.stringify(cust.data));
+  const labels = r => (r.data.sources || []).map(x => x.label).join(' | ');
+  assert.match(labels(team), /Records: utc/, 'the team answer reads the test cases'); assert.doesNotMatch(labels(cust), /Records: (utc|cal|sdoc|trtext|mfind|lcstage)\b/, 'the customer answer never does: ' + labels(cust));
+  const api = (await import('node:fs')).readFileSync('work/server/api.mjs', 'utf8'); assert.match(api, /hashOf\(\(cust \? 'cask\|' : 'ask\|'\)/, 'customer answers are cached apart from team answers');
+});
 console.log(`\n${n} project action checks passed`);

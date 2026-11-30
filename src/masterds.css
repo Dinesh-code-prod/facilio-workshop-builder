@@ -945,3 +945,5 @@ html body #asst .as-tools .as-send:not(#DS) { width: 32px !important; height: 32
 html body #asst .as-tools .as-send:hover:not(#DS) { background: var(--ds-blue-h) !important; }
 html body #asst .as-tools .as-chip#asMode:not(#DS) { height: 28px !important; padding: 0 8px !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-badge) !important; background: var(--ds-canvas) !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 500 12px/18px var(--ds-head) !important; }
 html body #asst .as-comp:not(#DS) { box-shadow: none !important; background: transparent !important; }
+/* the customer Assistant's suggested questions, centred under the empty-state text (src/assistant.js paintCust) */
+html body #asst .as-sugg:not(#DS) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 16px 0; }
