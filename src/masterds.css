@@ -1014,3 +1014,5 @@ html body .main :is(.tbl-wrap[data-lt] .lt-cols, .rc-head .rc-kebab) > summary:n
 /* long cells cut with an ellipsis so the status column stays in view (Facilio rows never wrap); the name column gets more room */
 html body .main .tbl-wrap[data-lt] tbody td:not(.empty):not(.lt-wrap):not(#DS) { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
 html body .main .tbl-wrap[data-lt] tbody td.lt-name:not(#DS) { max-width: 380px; }
+/* the customer Assistant's suggested questions, centred under the empty-state text (src/assistant.js paintCust) */
+html body #asst .as-sugg:not(#DS) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 16px 0; }

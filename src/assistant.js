@@ -12,7 +12,8 @@
   const st = () => S.ui.asst || (S.ui.asst = { open: false, seen: {}, init: '', sig: '' });
   const L = () => root.FWBKickoffLogic, W = () => root.FWBWorkChat, J = () => V.studioJobs, I = () => V.items;
   const inProject = () => { const h = String((root.location && root.location.hash) || ''); return h.indexOf('#/p/') === 0; };   // the projects home keeps the last project loaded: the chat shows on project pages only
-  const team = () => !!(S.user && S.user.kind !== 'customer' && S.project && S.project.id && inProject() && (!V.isCustomer || !V.isCustomer()));
+  const team = () => !!(S.user && S.user.kind !== 'customer' && !S.custPreview && S.project && S.project.id && inProject() && (!V.isCustomer || !V.isCustomer()));
+  const cust = () => !!(S.user && S.project && S.project.id && inProject() && (S.user.kind === 'customer' || S.custPreview));   // a customer, or a team member previewing the customer view
   let panel = null, tab = null, ticks = 0;
   function ensure() {
     if (panel) return; panel = document.createElement('aside'); panel.id = 'asst'; panel.setAttribute('aria-label', 'Project assistant'); tab = document.createElement('button'); tab.id = 'asstTab'; tab.type = 'button'; tab.setAttribute('data-act', 'asstToggle'); tab.setAttribute('aria-label', 'Open or close the project assistant');
@@ -103,7 +104,8 @@
     const left = Math.ceil((eta - ms) / 6e4); if (em) em.textContent = (run ? 'Working ' : 'Waiting ') + clock(ms) + ' · ' + (left > 0 ? 'about ' + left + ' min left' : 'taking longer than usual, still ' + (run ? 'working' : 'in the queue')); el.classList.toggle('late', left <= 0); }); }
   setInterval(() => { if (document.body && document.body.classList.contains('asst-open')) tick(); }, 1000);
   function paint() {
-    ensure(); const show = team(); panel.hidden = tab.hidden = !show; if (!show) { document.body.classList.remove('asst-open'); return; }
+    ensure(); const show = team(); if (!show && cust()) { paintCust(); return; } panel.hidden = tab.hidden = !show; if (!show) { document.body.classList.remove('asst-open'); return; }
+    if (panel.dataset.mode === 'cust') { panel.dataset.mode = ''; panel.innerHTML = ''; st().sig = ''; }   // back from the customer preview: the team panel is drawn again
     const k = J() && J().K(); const jobs = k && Array.isArray(k.jobs) && k.pid === S.project.id ? L().jobRows(k.jobs).sort((x, y) => Date.parse(y.at || 0) - Date.parse(x.at || 0)) : [];   // newest first here; the thread below reverses it, so the newest chat is at the bottom
     const open = jobs.filter(j => j.open), ask = jobs.filter(j => j.status === 'needs_input').length;
     const a = st(); if (a.init !== S.project.id) { a.init = S.project.id; a.seen = {}; a.fin = null; a.open = false; jobs.forEach(j => { if (j.status !== 'claimed' && j.status !== 'needs_input') a.seen[key(j)] = 1; }); }   // work that finished before the project was opened does not pop the panel; work still running when it opens does
@@ -410,6 +412,38 @@
   V.ACT.asstQuote = a => { const a1 = st(); a1.quote = String(a.getAttribute('data-q') || '').slice(0, 70); a1.sig = ''; paint(); const m = document.getElementById('asM'); if (m && a1.quote) m.focus(); };   // Reply under an answer: your next message says what it follows up on
   // the one Claude button (top bar): open the chat ready to type; the message carries the page you are on, so Claude works on it
   V.ACT.askClaude = () => { const a = st(); if (!a.open) { a.open = true; a.sig = ''; paint(); askUsage(); } setTimeout(() => { const m = document.getElementById('asM'); if (m) { const pg = (document.querySelector('.main h1') || {}).textContent || 'this page'; m.placeholder = 'What should Claude do on ' + pg.trim() + '? For example: export it as a document, analyse the file, update the solution.'; m.focus(); } }, 60); };
+  // ---- the customer's Assistant (user, 30 Nov 2026: "no Claude assistant for customers; help them with Delivery Studio AI only, for their point of view") ----
+  // Answers come from the customer's own project: quick facts from the records their browser holds (a real customer's browser only holds what they may see), else Delivery
+  // Studio AI on the server with audience customer (POST /ai/ask leaves out every team-only document and record). No Claude, no jobs, no changes, no files. In the team's
+  // Customer preview the quick facts are skipped, because a team member's browser holds team-only records too.
+  const CSUGG = ['What is waiting for us?', 'What happens next and when?', 'What is the status of the BRD?'];
+  function paintCust() {
+    panel.hidden = tab.hidden = false; const a = st(); if (a.cinit !== S.project.id) { a.cinit = S.project.id; a.cl = []; } a.cl = a.cl || [];
+    document.body.classList.toggle('asst-open', !!a.open); const tabH = FAB + '<span class="as-fab-t">Assistant</span>'; if (tab._h !== tabH) { tab._h = tabH; tab.className = ''; tab.innerHTML = tabH; tab.title = 'Ask about your project'; }
+    const body = a.cl.length ? a.cl.map(m => '<section class="as-run"><div class="ki-feed as-feed">' + W().feed([m]) + '</div></section>').join('')
+      : '<p class="as-empty">Ask about your project: what is waiting for you, what happens next, the plan dates, the BRD, UAT or training. Answers come from your project in Delivery Studio.</p><div class="as-sugg">' + CSUGG.map(q => '<button type="button" class="btn sm" data-act="custQuick" data-t="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>';
+    const bodyEl = panel.dataset.mode === 'cust' && panel.querySelector('.as-body');
+    if (bodyEl) { if (bodyEl._b !== body) { bodyEl._b = body; morph(bodyEl, body); enterNew(bodyEl, false); bodyEl.scrollTop = bodyEl.scrollHeight; } return; }
+    panel.dataset.mode = 'cust';
+    panel.innerHTML = '<div class="as-head"><div class="as-t"><i class="as-logo" aria-hidden="true">' + SYM + '</i><span class="as-tt"><b>Assistant</b><small>Ask about your project</small></span></div><div class="as-hb"><button type="button" class="as-ib" data-act="asstToggle" aria-label="Close the assistant" title="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div></div>'
+      + '<div class="as-body">' + body + '</div><div class="as-comp"><div class="as-crow"><textarea id="asM" rows="2" maxlength="590" aria-label="Your question" placeholder="Ask about your project"></textarea><div class="as-tools">'
+      + (SRec() ? '<button type="button" class="as-mic" id="asMic" data-act="asstMic" aria-pressed="false" aria-label="Speak your question" title="Speak"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5"/></svg></button>' : '')
+      + '<button type="button" class="as-send" data-act="custSend" aria-label="Send" title="Send"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5"/></svg></button></div></div></div>';
+    const b0 = panel.querySelector('.as-body'); b0._b = body; enterNew(b0, true); b0.scrollTop = b0.scrollHeight;
+  }
+  V.ACT.custQuick = el => { const box = document.getElementById('asM'); if (!box) return; box.value = el.getAttribute('data-t') || ''; return V.ACT.custSend(el); };
+  V.ACT.custSend = el => V.busy(el, async () => {
+    micOff(); const box = document.getElementById('asM'), note = box ? box.value.trim() : ''; if (!note) { V.toast('Write your question first.', 3000, true); return; }
+    const a = st(); a.open = true; a.cl = a.cl || []; box.value = ''; a.cl.push({ who: 'you', text: note, at: hhmm(), ts: Date.now() });
+    const q = S.user.kind === 'customer' && !S.custPreview && V.quickFacts ? V.quickFacts(note) : null, pages = navPages().map(p => p[0]);
+    if (q) { a.cl.push({ who: 'claude', via: 'app', text: q.text, actions: q.view && pages.includes(q.view) ? [{ label: 'Open the page', act: 'koOpen', attrs: { view: q.view } }] : [] }); paintCust(); return; }
+    const wait = { who: 'claude', via: 'project', by: 'Delivery Studio AI', text: 'Looking it up in your project…', typing: true }; a.cl.push(wait); paintCust();
+    const history = a.cl.filter(x => x !== wait && x.text && !x.typing).slice(-5, -1).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) }));
+    try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', { message: note.slice(0, 590), section: String(S.view || ''), audience: 'customer', history });
+      wait.text = r.text + (r.escalate ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; }
+    catch (e) { wait.typing = false; wait.who = 'bad'; wait.text = 'Delivery Studio AI could not answer just now (' + String(e.message || 'try again').replace(/\.$/, '') + '). Try again in a moment, or ask your Facilio project team.'; }
+    paintCust();
+  });
   V.ACT.asstToggle =() => { const a = st(); a.open = !a.open; a.sig = ''; paint(); if (a.open) askUsage(); };
   V.ACT.asstUsage = () => { askUsage(); };
   document.addEventListener('input', e => { if (e.target && e.target.id === 'asM') { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; } });   // the message box grows with the text
