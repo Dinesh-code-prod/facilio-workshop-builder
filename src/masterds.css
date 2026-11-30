@@ -1049,3 +1049,11 @@ html body .main .page :is(.rv-row, .tl-g, .tl-row, li.tl-g, .tr-more-m summary):
 html body .main .page td.empty:not(#DS) { border-radius: 0 !important; }
 /* card titles 14/500 everywhere, Claude setup included (it had 18/600) */
 html body .main .page .card > .card-h > :is(h2, h3, b, strong):not(#DS) { font: 500 14px/20px var(--ds-head) !important; }
+/* a reply's subject heading and what it was built from (src/workchat.js message: m.topic, m.from) */
+html body #asst .ki-topic:not(#DS) { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+html body #asst .ki-tp:not(#DS) { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 4px; background: #DBE9FF; color: #0024D6; font-size: 12px; font-weight: 500; line-height: 22px; }
+html body #asst .ki-tp:not(#DS)::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+html body #asst .ki-ts:not(#DS) { color: #607796; font-size: 12px; }
+html body #asst .ki-from:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid #EAE9E9; color: #607796; font-size: 12px; }
+html body #asst .ki-fl:not(#DS) { font-weight: 500; margin-right: 2px; }
+html body #asst .ki-fc:not(#DS) { padding: 0 6px; border: 1px solid #DBDBDB; border-radius: 4px; background: #FAFAFA; color: #283648; line-height: 20px; }

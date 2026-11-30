@@ -82,7 +82,7 @@
     if (j.status === 'done') { let sum = String(j.summary || 'Done.'), o = j.kind === 'make_guide' && /\buat\b/i.test(String(j.section || (j.params && j.params.section) || j.label || '')) && V.uatguide ? ['uatguide', 'Open the UAT guide'] : OPEN[j.kind]; if (o && !(V[o[0]] && V[o[0]].html)) o = null; const m = /\n?\s*Tab:\s*([a-z_]{2,24})\s*$/i.exec(sum); if (m) { sum = sum.slice(0, m.index).trim() || 'Done.'; const id = m[1].toLowerCase(); if (V[id] && V[id].html) o = [id, 'Open it to review what changed']; }   // chat: Claude names the tab where the change is; only a real page gets a button
     out.push({ who: 'claude', text: sum, at: when(j.finishedAt), actions: (o ? [{ label: LABEL[o[0]] && j.kind === 'chat' ? 'Open ' + LABEL[o[0]] : o[1], act: 'koOpen', attrs: { view: o[0] }, primary: true }] : []).concat(BLOCK.test(sum) ? [SETUP] : []) }); const dc = draftCard(j); if (dc) out.push(dc); }
     const q = String(j.kind === 'chat' ? j.note : j.label || '').replace(/\s+/g, ' ').trim(), vw = V.asstViewOf(j), area = vw && LABEL[vw] ? LABEL[vw].replace(/^the /, '') : (j.stage && j.stage !== 'other' ? STAGE[j.stage] || '' : ''), t0 = when(j.claimedAt || j.at);   // every Claude reply says which question it answers and where; every line has a time
-    out.forEach((m, i) => { if (!m.at && m.who !== 'sys') m.at = t0; if (m.who === 'claude' && !m.via) m.via = 'claude'; if (q && m.who === 'claude' && (!i || out[i - 1].who !== 'claude')) m.head = { q: q.length > 70 ? q.slice(0, 70) + '…' : q, full: q.slice(0, 70), area, view: vw && V[vw] && V[vw].html ? vw : '' }; });
+    out.forEach((m, i) => { if (!m.at && m.who !== 'sys') m.at = t0; if (m.who === 'claude' && !m.via) m.via = 'claude'; if (q && m.who === 'claude' && (!i || out[i - 1].who !== 'claude')) { m.head = { q: q.length > 70 ? q.slice(0, 70) + '…' : q, full: q.slice(0, 70), area, view: vw && V[vw] && V[vw].html ? vw : '' }; m.topic = area ? area[0].toUpperCase() + area.slice(1) : W().topicOf(q); } });   // the reply's heading: the area it landed in, else what the question is about
     return out;
   }
   // a message the panel has not shown before rises into place (180 ms, strong ease-out, a 40 ms stagger when several arrive); messages already shown, and the whole thread when
@@ -159,7 +159,7 @@
   // routine text work (rewrite, summarise, reformat, extract) on what the person typed: DeepSeek answers at once; when it fails, the same request goes to Claude
   async function askRoutine(note, box, plan) {
     const a = st(); a.local = a.local || []; a.open = true; box.value = ''; const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    youBubble(note); const wait = { who: 'claude', via: 'deepseek', text: 'DeepSeek is working on it…', typing: true }; a.local.push(wait); a.sig = ''; paint();
+    youBubble(note); const wait = { who: 'claude', via: 'deepseek', topic: W().topicOf(note) === 'Project' ? 'Writing help' : W().topicOf(note), text: 'DeepSeek is working on it…', typing: true }; a.local.push(wait); a.sig = ''; paint();
     try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/assistant/do', { message: note.slice(0, 6000) }); wait.text = r.text + (r.notice ? '\n\n' + r.notice : ''); wait.typing = false; wait.actions = [{ label: 'Ask Claude to check this', act: 'asstEscalate', attrs: { t: ('Check and improve this answer to "' + note.slice(0, 200) + '": ' + r.text).slice(0, 560) } }]; }
     catch (e) { wait.typing = false; let sent = false; try { sent = await V.askClaude(note.slice(0, 560), { title: note.slice(0, 80) }); } catch (e2) { sent = false; }
       wait.who = sent ? 'claude' : 'bad'; wait.text = sent ? 'DeepSeek could not do this one (' + String(e.message || 'no answer').replace(/\.$/, '') + '), so I passed it to Claude.' : 'DeepSeek could not do this: ' + (e.message || 'try again'); if (!sent) wait.actions = [{ label: 'Ask Claude', act: 'asstEscalate', attrs: { t: note.slice(0, 560) }, primary: true }]; }
@@ -169,7 +169,7 @@
     const a = st(); a.local = a.local || []; a.open = true; box.value = ''; const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     if (!(plan && plan.quiet)) youBubble(note); const wait = { who: 'claude', via: 'project', text: 'Project AI is looking it up in the project records…', typing: true }; a.local.push(wait); a.sig = ''; paint();
     const askBody = { message: (plan && plan.intent && plan.intent.toLowerCase() !== note.toLowerCase() ? note + ' (meaning: ' + plan.intent + ')' : note).slice(0, 590), section: String(S.view || ''), task: plan && plan.route === 'help' ? 'app' : (plan && plan.task) || '', history: (a.local || []).filter(x => x.text && !x.typing && x !== wait && !(x.who === 'you' && x.text === note)).slice(-4).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) })), hint: (V.quickHint && V.quickHint(note)) || '' };
-    try { let r; try { r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } catch (e1) { if (!/could not be reached|took too long|not answering|failed/i.test(String(e1 && e1.message))) throw e1; wait.text = 'DeepSeek was slow, trying once more…'; a.sig = ''; paint(); r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } wait.text = r.text + (r.notice ? '\n\n' + r.notice : ''); wait.typing = false; wait.who = 'claude'; wait.via = r.provider === 'claude' ? 'claude' : 'project'; wait.actions = []; if (plan && plan.view && V[plan.view] && V[plan.view].html) wait.actions.push({ label: 'Open ' + (plan.label || plan.view), act: 'koOpen', attrs: { view: plan.view } });
+    try { let r; try { r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } catch (e1) { if (!/could not be reached|took too long|not answering|failed/i.test(String(e1 && e1.message))) throw e1; wait.text = 'DeepSeek was slow, trying once more…'; a.sig = ''; paint(); r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', askBody); } wait.text = r.text + (r.notice ? '\n\n' + r.notice : ''); wait.typing = false; wait.who = 'claude'; wait.via = r.provider === 'claude' ? 'claude' : 'project'; wait.topic = W().topicOf(note, r.task); wait.from = W().fromLabels(r.sources); wait.actions = []; if (plan && plan.view && V[plan.view] && V[plan.view].html) wait.actions.push({ label: 'Open ' + (plan.label || plan.view), act: 'koOpen', attrs: { view: plan.view } });
       if (r.escalate) { wait.actions.push({ label: 'Ask Claude to look deeper', act: 'asstEscalate', attrs: { t: note.slice(0, 560) }, primary: true }); wait.text += '\n\nThe records did not settle it. Claude can read the documents in full: ' + etaText('small'); } }
     catch (e) { const why = e.message || 'try again'; wait.typing = false; wait.via = 'project';
       let sent = false; try { sent = await V.askClaude(note.slice(0, 560), { title: note.slice(0, 80) }); } catch (e2) { sent = false; }   // DeepSeek failed: the same question goes to Claude through the queue, so nobody is left with an error
@@ -235,14 +235,14 @@
   const scopeBody = c => { const extraFlows = []; c.modules.forEach(n => (F.flowsForModule(n) || []).forEach(f => { if (f.origin !== 'existing' || f.edited) return; const m = F.flowModel(f.id); if (m) extraFlows.push({ id: f.id, name: f.name, module: n, enabled: f.enabled !== false, model: m }); }));
     return { modules: c.modules, inScope: c.inScope, flows: c.flows, requirements: c.requirements, known: asstMods(), extraFlows, fromPage: true }; };
   const actUrl = n => '/api/projects/' + S.project.id + '/actions/' + n;
-  const reply = (text, actions) => { const m = say(text, actions); m.who = 'claude'; m.via = 'app'; st().sig = ''; paint(); return m; };   // a plan or a result reads as an answer (left, not a centred note)
+  const reply = (text, actions, topic) => { const m = say(text, actions); m.who = 'claude'; m.via = 'app'; if (topic) m.topic = topic; st().sig = ''; paint(); return m; };   // a plan or a result reads as an answer (left, not a centred note)
   // one flow for every action: preview (nothing written), Confirm runs exactly that preview, the result says what was read back, Undo puts it back
-  const ACTS = { scope: { body: scopeBody, page: ['modules', 'Modules'], reload: () => F.reloadSection('workshop'), check: 'the module names' },
-    tasks: { body: c => ({ filter: c.filter, set: c.set }), page: ['tasks', 'Tasks'], reload: () => I().load(['task'], true), check: 'the tasks and the names' },
-    addtasks: { body: c => c.body, page: ['tasks', 'Tasks'], reload: () => I().load(['task'], true), check: 'the rows' } };
+  const ACTS = { scope: { body: scopeBody, page: ['modules', 'Modules'], reload: () => F.reloadSection('workshop'), check: 'the module names', topic: 'Scope & modules' },
+    tasks: { body: c => ({ filter: c.filter, set: c.set }), page: ['tasks', 'Tasks'], reload: () => I().load(['task'], true), check: 'the tasks and the names', topic: 'Tasks' },
+    addtasks: { body: c => c.body, page: ['tasks', 'Tasks'], reload: () => I().load(['task'], true), check: 'the rows', topic: 'Tasks' } };
   const scopePlan = (c, id) => actPlan('scope', c, id), tasksPlan = (c, id) => actPlan('tasks', c, id);
   async function actPlan(name, c, id) {
-    const A = ACTS[name], m = reply('Checking what this changes…');
+    const A = ACTS[name], m = reply('Checking what this changes…', null, A.topic);
     try {
       if (F.hasUnsaved()) await F.flush(); if (F.hasUnsaved()) throw new Error('your latest edits are not saved yet. Wait for Saved at the top, then ask again.');
       const body = A.body(c), r = await root.FWBApi.post(actUrl(name), body), p = r.plan;
@@ -257,10 +257,10 @@
     let r; try { r = await root.FWBApi.post(actUrl(x.name), Object.assign({}, x.body, { token: x.token })); } catch (e) { say('Nothing was changed: ' + (e.message || 'try again')); return; }
     await afterAction(x.name);
     reply(r.verified ? 'Done and checked: ' + r.summary + '. The saved project was read back and matches.' : (r.done ? 'Saved, but not everything matched when read back: ' : 'Nothing was saved: ') + r.checks.filter(k => !k.ok).map(k => k.what).join('; ') + '. Please check the ' + A.page[1] + ' page before relying on it.',
-      (r.undoId ? [{ label: 'Undo', act: 'asstScopeUndo', attrs: { id: r.undoId, n: x.name } }] : []).concat([{ label: 'Open ' + A.page[1], act: 'koOpen', attrs: { view: A.page[0] } }])); });
+      (r.undoId ? [{ label: 'Undo', act: 'asstScopeUndo', attrs: { id: r.undoId, n: x.name } }] : []).concat([{ label: 'Open ' + A.page[1], act: 'koOpen', attrs: { view: A.page[0] } }]), A.topic); });
   V.ACT.asstScopeUndo = el => V.busy(el, async () => { const id = el.getAttribute('data-id'), name = el.getAttribute('data-n') || 'scope'; if (!id) return; el.disabled = true;
     let r; try { r = await root.FWBApi.post(actUrl('undo'), { id }); } catch (e) { say('Could not undo: ' + (e.message || 'try again')); return; }
-    await afterAction(name); reply(r.verified ? r.summary + '. Checked: the project is back as it was.' : r.summary + ', but the read-back did not match. Please check the ' + ACTS[name].page[1] + ' page.'); });
+    await afterAction(name); reply(r.verified ? r.summary + '. Checked: the project is back as it was.' : r.summary + ', but the read-back did not match. Please check the ' + ACTS[name].page[1] + ' page.', null, ACTS[name].topic); });
   // attachments: files go to the project's team-only files (category chat_attachment) and the message to Claude names them with their ids; Claude reads them with
   // project_jobs action file_urls. Project AI and DeepSeek cannot read files, so a message with attachments always goes to Claude.
   const attPaint = () => { const el = document.getElementById('asAtt'), fs = st().files || []; if (!el) return; el.hidden = !fs.length;
@@ -277,10 +277,10 @@
   const TASKQ = /\b(add|create|import|make|turn|convert|log|put|load|raise|track)\b[^]*\b(tasks?|to-?dos?|action items?|actions)\b|\b(tasks?|action items?)\b[^]*\b(from|out of)\b/i, TESTQ = /\btest ?cases?\b/i;
   async function trackerTo(f, note, claudeNote) {
     const T = V.trackerLogic, a = st(), id = 'c' + Date.now(); a.local = a.local || []; a.open = true; a.local.push({ who: 'you', text: note + ' [' + f.name + ']', at: hhmm(), ts: Date.now() });
-    if (TESTQ.test(note) && !/\btasks?\b/i.test(note)) { if (V.ACT.utcImport && V.ACT.utcFile) { V.go('uat'); V.ACT.utcImport(); V.ACT.utcFile({ files: [f.file] }); reply('Opened the UAT test case import with ' + f.name + ': check the matched columns and the preview, then press Import.'); return true; } return false; }
+    if (TESTQ.test(note) && !/\btasks?\b/i.test(note)) { if (V.ACT.utcImport && V.ACT.utcFile) { V.go('uat'); V.ACT.utcImport(); V.ACT.utcFile({ files: [f.file] }); reply('Opened the UAT test case import with ' + f.name + ': check the matched columns and the preview, then press Import.', null, 'UAT'); return true; } return false; }
     let sheets; try { sheets = await V.readSheets(f.file); } catch (e) { return false; }
     const best = Object.entries(sheets).map(([n, rows]) => ({ n, rows, hdr: T.findHeaderRow(rows) })).filter(x => x.hdr >= 0).map(x => Object.assign(x, { map: T.suggestMap(x.rows[x.hdr]) })).map(x => Object.assign(x, T.toTasks(x.rows, x.hdr, x.map))).sort((p, q) => q.tasks.length - p.tasks.length)[0];
-    if (!best || !best.tasks.length) { reply(best ? 'Every row in ' + f.name + ' is already closed (' + best.closed + '), so there is nothing to add.' : 'I could not find a column that looks like a task in ' + f.name + ', so Claude reads it instead.'); return !!best; }
+    if (!best || !best.tasks.length) { reply(best ? 'Every row in ' + f.name + ' is already closed (' + best.closed + '), so there is nothing to add.' : 'I could not find a column that looks like a task in ' + f.name + ', so Claude reads it instead.', null, 'Tasks'); return !!best; }
     const head = best.rows[best.hdr], label = k => (T.FIELDS.find(x => x[0] === k) || [k, k])[1], cols = Object.entries(best.map).map(([k, i]) => label(k) + ' ← “' + String(head[i]).trim() + '”').join(', ');
     const type = /\b(uat|test|defect|bug)/i.test(note + ' ' + f.name + ' ' + head.join(' ')) ? 'UAT Task' : /\b(issue|blocker)/i.test(note) ? 'Issue / Blocker' : 'Internal Action';
     const info = 'From ' + f.name + (Object.keys(sheets).length > 1 ? ', sheet “' + best.n + '”' : '') + '. Columns used: ' + cols + '. Other columns go into each task’s details.' + (best.closed ? ' ' + best.closed + ' row' + (best.closed > 1 ? 's' : '') + ' already closed in the tracker ' + (best.closed > 1 ? 'were' : 'was') + ' left out.' : '');
@@ -290,7 +290,7 @@
   function applyPending() {
     const p = S.ws && S.ws.pendingFlowsOff; if (!p || S.readonly) return; const mods = Object.keys(p).filter(k => p[k] === true); if (!mods.length) return; const done = [];
     mods.forEach(mod => { const ids = []; (F.flowsForModule(mod) || []).forEach(f => { if (f.origin !== 'existing' || f.edited) return; const e = F.editableFlow(f.id); if (e && e.enabled !== false) { e.enabled = false; e.offBy = 'pending'; ids.push(f.id); done.push(f.name); } }); p[mod] = { applied: ids }; });
-    F.changed('State flows switched off (asked through Claude)', mods.join(', ')); if (done.length) reply('As asked through Claude, these state flows are now switched off in the design (kept, not deleted): ' + done.join(', ') + '. Undo the change in Claude, or switch them back on in the State flow builder.');
+    F.changed('State flows switched off (asked through Claude)', mods.join(', ')); if (done.length) reply('As asked through Claude, these state flows are now switched off in the design (kept, not deleted): ' + done.join(', ') + '. Undo the change in Claude, or switch them back on in the State flow builder.', null, 'Configuration');
   }
   // the project check (server action check): findings grouped by severity, each with what to do and a page to open. It also runs by itself, per person and project:
   // when the project opens or once a day (default), and it speaks only when there is a critical or high finding it has not shown before, so it is never noise. Off stops it.
@@ -298,7 +298,7 @@
   const wKey = () => 'fwb.watch.' + S.project.id, wGet = () => { try { return JSON.parse(localStorage.getItem(wKey()) || '{}'); } catch (e) { return {}; } }, wSet = o => { try { localStorage.setItem(wKey(), JSON.stringify(Object.assign(wGet(), o))); } catch (e) { } if (!S.readonly) root.FWBApi.post(actUrl('watch'), { set: o }).catch(() => { }); };   // kept on the account too, so every browser agrees
   const freqBtns = () => Object.keys(FREQ).filter(f => f !== (wGet().freq || 'daily')).map(f => ({ label: 'Check ' + (f === 'off' ? 'never' : f === 'open' ? 'on open' : 'daily'), act: 'asstCheckFreq', attrs: { f } }));
   async function projectCheck(quiet) {
-    let r; try { r = await root.FWBApi.post(actUrl('check'), {}); } catch (e) { if (!quiet) reply('The project check did not run: ' + (e.message || 'try again')); return; }
+    let r; try { r = await root.FWBApi.post(actUrl('check'), {}); } catch (e) { if (!quiet) reply('The project check did not run: ' + (e.message || 'try again'), null, 'Project check'); return; }
     const all = r.groups.flatMap(g => g.items.map(x => Object.assign({ sev: g.sev }, x))), seen = new Set(wGet().seen || []);
     const fresh = all.filter(x => (x.sev === 'critical' || x.sev === 'high') && !seen.has(x.key)); wSet({ at: new Date().toISOString().slice(0, 10), seen: all.map(x => x.key) });
     if (quiet && !fresh.length) return;
@@ -306,9 +306,9 @@
     const text = !show.length ? 'Project check: nothing needs attention right now.' : (quiet ? 'Project check found something new.\n' : 'Project check: ' + r.total + ' finding' + (r.total > 1 ? 's' : '') + (r.why ? '. ' + r.why : '') + '\n')
       + groups.map(([s, xs]) => SEVN[s] + ' (' + xs.length + ')\n' + xs.slice(0, 5).map(x => '• ' + x.title + (x.action ? '. Do: ' + x.action : '')).join('\n') + (xs.length > 5 ? '\n• and ' + (xs.length - 5) + ' more' : '')).join('\n\n');
     const pages = navPages(), links = []; show.forEach(x => (x.links || []).forEach(l => { const pg = pages.find(p => p[0] === l.view); if (links.length < 3 && pg && !links.some(k => k.attrs.view === l.view)) links.push({ label: 'Open ' + pg[1], act: 'koOpen', attrs: { view: l.view } }); }));
-    reply(text + '\n\nRuns by itself ' + FREQ[wGet().freq || 'daily'] + '; it speaks only about new critical or high findings.', links.concat(freqBtns()));
+    const fq = wGet().freq || 'daily'; reply(text + '\n\n' + (fq === 'off' ? 'It does not run by itself now; ask “check this project” any time.' : 'Runs by itself ' + FREQ[fq] + '; it speaks only about new critical or high findings.'), links.concat(freqBtns()), 'Project check');
   }
-  function setFreq(f) { wSet({ freq: f }); reply('The project check now runs ' + FREQ[f] + (f === 'off' ? '. Ask “check this project” any time.' : ', and tells you only about new critical or high findings.')); }
+  function setFreq(f) { wSet({ freq: f }); reply('The project check now runs ' + FREQ[f] + (f === 'off' ? '. Ask “check this project” any time.' : ', and tells you only about new critical or high findings.'), null, 'Project check'); }
   V.ACT.asstCheckFreq = el => setFreq(el.getAttribute('data-f') || 'daily');
   let watchPid = '';
   function watchTick() { if (!team() || !S.project || !S.ws || watchPid === S.project.id) return; watchPid = S.project.id; const pid = S.project.id; setTimeout(() => { try { applyPending(); } catch (e) { /* optional */ } }, 3000);
@@ -349,7 +349,7 @@
       if (tried) { st().files = []; attPaint(); box.value = ''; if (await trackerTo(sheet, note, withFiles)) return; }   // a tracker: read here, previewed, confirmed
       st().files = []; attPaint(); await toClaude(withFiles, raw, { route: 'small' }, await liveClaude(), box, !tried); return; }   // any other file, or a layout it could not read: Claude reads it (your message already shows)
     if ((st().mode || 'auto') === 'auto' && V.chatCmd) { const c = V.chatCmd.match(note, { pages: navPages(), modules: asstMods(), today: new Date(), kickoffApproved: (F.doc('kickoff_pack') || {}).status === 'approved' }); if (c) { runCmd(c, note, box); return; } }
-    if ((st().mode || 'auto') !== 'cl') { const q = V.quickFacts && V.quickFacts(note); if (q) { const a0 = st(); a0.local = a0.local || []; a0.open = true; box.value = ''; a0.local.push({ who: 'you', text: note, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); const r0 = { who: 'claude', via: 'app', text: q.text }; if (q.view && V[q.view] && V[q.view].html) r0.actions = [{ label: 'Open ' + q.view, act: 'koOpen', attrs: { view: q.view } }]; a0.local.push(r0); a0.sig = ''; paint(); return; } }   // an exact answer from the records: no AI, no wait
+    if ((st().mode || 'auto') !== 'cl') { const q = V.quickFacts && V.quickFacts(note); if (q) { const a0 = st(); a0.local = a0.local || []; a0.open = true; box.value = ''; a0.local.push({ who: 'you', text: note, at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }); const r0 = { who: 'claude', via: 'app', topic: W().topicOf(note), text: q.text }; if (q.view && V[q.view] && V[q.view].html) r0.actions = [{ label: 'Open ' + ((navPages().find(p => p[0] === q.view) || [])[1] || q.view), act: 'koOpen', attrs: { view: q.view } }]; a0.local.push(r0); a0.sig = ''; paint(); return; } }   // an exact answer from the records: no AI, no wait
     let mode = st().mode || 'auto', plan = { route: mode === 'cl' ? 'small' : 'lookup', task: '', view: '' };
     youNow(note, box);   // your message shows now; who answers is decided after
     const liveP = mode === 'auto' ? liveClaude() : Promise.resolve(false);   // this person's Claude watcher runs: Claude answers in seconds, so in Auto it takes every question
@@ -436,11 +436,11 @@
     micOff(); const box = document.getElementById('asM'), note = box ? box.value.trim() : ''; if (!note) { V.toast('Write your question first.', 3000, true); return; }
     const a = st(); a.open = true; a.cl = a.cl || []; box.value = ''; a.cl.push({ who: 'you', text: note, at: hhmm(), ts: Date.now() });
     const q = S.user.kind === 'customer' && !S.custPreview && V.quickFacts ? V.quickFacts(note) : null, pages = navPages().map(p => p[0]);
-    if (q) { a.cl.push({ who: 'claude', via: 'app', text: q.text, actions: q.view && pages.includes(q.view) ? [{ label: 'Open the page', act: 'koOpen', attrs: { view: q.view } }] : [] }); paintCust(); return; }
+    if (q) { a.cl.push({ who: 'claude', via: 'app', topic: W().topicOf(note), text: q.text, actions: q.view && pages.includes(q.view) ? [{ label: 'Open the page', act: 'koOpen', attrs: { view: q.view } }] : [] }); paintCust(); return; }
     const wait = { who: 'claude', via: 'project', by: 'Delivery Studio AI', text: 'Looking it up in your project…', typing: true }; a.cl.push(wait); paintCust();
     const history = a.cl.filter(x => x !== wait && x.text && !x.typing).slice(-5, -1).map(x => ({ who: x.who === 'you' ? 'you' : 'assistant', text: String(x.text).slice(0, 220) }));
     try { const r = await root.FWBApi.post('/api/projects/' + S.project.id + '/ai/ask', { message: note.slice(0, 590), section: String(S.view || ''), audience: 'customer', history });
-      wait.text = r.text + (r.escalate && !/project team/i.test(r.text) ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; }
+      wait.text = r.text + (r.escalate && !/project team/i.test(r.text) ? '\n\nYour project records do not settle this one: your Facilio project team can answer it.' : ''); wait.typing = false; wait.topic = W().topicOf(note, r.task); wait.from = W().fromLabels(r.sources); }
     catch (e) { wait.typing = false; wait.who = 'bad'; wait.text = 'Delivery Studio AI could not answer just now (' + String(e.message || 'try again').replace(/\.$/, '') + '). Try again in a moment, or ask your Facilio project team.'; }
     paintCust();
   });
