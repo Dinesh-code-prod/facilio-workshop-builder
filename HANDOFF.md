@@ -9,7 +9,7 @@
   - Deleted projects verified quiet.
   - New tests: `tests/ui/builders-import-check.mjs`, `tests/deleted_project_quiet.mjs`, `tests/scale_projects.mjs` (`npm run test:projects`), plus stronger `commented_code`.
 - **Open:**
-  - Browser checks broken since main's Facilio look merge: smoke, tabs-layouts, taskboard, wb-selection, dash-modern, whiteboard-miro and wb-controls have expectations or overlays to update. `bigview-mail` (Bigger view does not widen) and `task-suggestions` (Accept leaves the row) look like real regressions. `discover-login-audit` has 9 contrast failures in reduced motion (#607796 on #F5F5F5).
+  - Browser checks broken by the Facilio-look merge: fixed on branch `qa/ui-check-fixes` (commits 87ffa90, bcc166a, main up to deploy 549 merged in; NOT pushed). App fixes: Bigger view widens again (over the whole window), the whiteboard redraws its board (the flicker shortcut skipped `mount`), Discover more description text #384A62. Check fixes: smoke, tabs-layouts, taskboard, task-suggestions (a race), whiteboard-editing, whiteboard-miro, wb-selection, wb-controls, dash-modern; `qa-run-ui` skips ui-coverage (an hour-long crawl that rewrites a committed report). All 11 pass alone on the merged code, `npm test` green (before the second merge). Not done: a full `qa-run-ui` run (stopped after `audit` hit its 240 s limit; audit is a long sweep the 27 Nov register also left out). Still open: the whiteboard page is taller than the window in the side-menu format, so Escape scrolls the window a little.
   - Framed Support Desk, Meteor and Comet show an empty frame until signed in.
   - A Claude solution document always comes in as a new document.
   - Transcripts has two tab rows. See the report.
