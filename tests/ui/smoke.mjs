@@ -17,7 +17,7 @@ const card = await page.$('.proj-card[data-act], .proj-card [data-act="openProje
 check('workspace switch shows Projects as current inside a project', await page.$eval('.ws-switch a[aria-current]', e => e.textContent.trim()) === 'Projects');
 // table rows: focusable and open with Enter
 await page.evaluate(() => window.FWBViews.go('flow')); await page.waitForTimeout(900);
-const rowFocusable = await page.evaluate(() => { const r = document.querySelector('tr[data-act]'); return r ? r.tabIndex : -9; }); check('clickable table rows are keyboard-focusable', rowFocusable === 0, 'tabIndex ' + rowFocusable);
+const rowFocusable = await page.evaluate(() => { const r = document.querySelector('tr[data-act], table td a[data-act]'); return r ? r.tabIndex : -9; }); check('what opens a table row (the row, or since the Facilio list rule its blue name link) is keyboard-focusable', rowFocusable === 0, 'tabIndex ' + rowFocusable);
 // form: validation, Save/Cancel sizes, persistence
 await page.evaluate(() => window.FWBViews.go('resources')); await page.waitForTimeout(900); await page.click('[data-act="resTab"][data-v="notes"]'); await page.waitForTimeout(400);   // Notes is a switch (.seg) on Notes & Links, not a .tabs row
 await page.locator('.page .btn', { hasText: /Add note|New note/ }).first().click(); await page.waitForSelector('#drawer .drawer');

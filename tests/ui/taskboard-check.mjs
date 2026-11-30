@@ -18,8 +18,10 @@ const pid = await p.evaluate(async () => {
 });
 const st = id => p.evaluate(id => window.FWBViews.items.get('task', id).status, id);
 const drawerOpen = () => p.evaluate(() => !!document.getElementById('drawer'));
-// the Project assistant opens by itself when a Claude job of the local data moves and then covers the board: close it as a person would (as tests/ui/tasks-check.mjs does)
-const shut = () => p.evaluate(() => { const a = window.FWB.S.ui.asst; if (a && a.open) window.FWBViews.ACT.asstToggle(); });
+// the Project assistant opens by itself (a Claude job of the local data moves, or "Project check found something new" after a card moves) and then covers the board:
+// close it as a person would (as tests/ui/tasks-check.mjs does), and keep closing it while this board check runs (the Assistant has its own checks)
+const shutJs = () => { const go = () => { const a = window.FWB && window.FWB.S.ui.asst; if (a && a.open) window.FWBViews.ACT.asstToggle(); }; go(); if (!window.__asstShut) window.__asstShut = setInterval(go, 100); };
+const shut = () => p.evaluate(shutJs);
 const settle = () => p.waitForTimeout(1200).then(shut);
 await p.goto(BASE + `/#/p/${pid}/tasks`); await p.reload(); await p.waitForSelector('[data-act="tkView"][data-v="board"]', { timeout: 20000 }); await shut();
 await p.click('[data-act="tkView"][data-v="board"]'); await p.waitForSelector('.kb-card');
@@ -54,7 +56,7 @@ await p.screenshot({ path: `${OUT}/taskboard-desktop.png` });
 
 // touch phone
 const t = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const q = await t.newPage(); q.on('pageerror', e => errs.push(e.message));
-await q.goto(BASE + `/#/p/${pid}/tasks`); await q.waitForSelector('[data-act="tkView"][data-v="board"]', { timeout: 20000 }); await q.waitForTimeout(1200); await q.evaluate(() => { const a = window.FWB.S.ui.asst; if (a && a.open) window.FWBViews.ACT.asstToggle(); }); await q.tap('[data-act="tkView"][data-v="board"]'); await q.waitForSelector('.kb-card');
+await q.goto(BASE + `/#/p/${pid}/tasks`); await q.waitForSelector('[data-act="tkView"][data-v="board"]', { timeout: 20000 }); await q.waitForTimeout(1200); await q.evaluate(shutJs); await q.tap('[data-act="tkView"][data-v="board"]'); await q.waitForSelector('.kb-card');
 const ph = await q.evaluate(() => ({ menu: getComputedStyle(document.querySelector('.kb-card[data-id="d"] select.kb-mv')).display, page: document.documentElement.scrollWidth, vw: innerWidth, colW: document.querySelector('.kb-col').getBoundingClientRect().width }));
 check('on a touch phone the status menu is visible on every card', ph.menu === 'block', ph.menu);
 check('on a phone the page does not scroll sideways and a column is most of the screen wide', ph.page <= ph.vw + 1 && ph.colW >= 0.7 * ph.vw, JSON.stringify(ph));
