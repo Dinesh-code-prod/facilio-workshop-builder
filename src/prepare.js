@@ -5,42 +5,7 @@
 (function (root) {
   'use strict';
   const F = root.FWB; const { S, esc } = F; const V = root.FWBViews; const ACT = V.ACT;
-  const STAGES = [
-    ['Kick-off', 'We agree the goals, the people and the plan. You confirm who joins which session.'],
-    ['Requirement sessions', 'Workshops where you show us how work is done today. You confirm what we heard.'],
-    ['Design and configuration', 'We set Facilio up from what you confirmed. You review the design and the forms.'],
-    ['Testing and go-live', 'Your team tries the real scenarios (UAT) and signs off. Then we go live together.'],
-    ['Support and handover', 'We stay close while your team settles in, then hand over the guides and the support route.']
-  ];
-  const CHECK = [
-    'Read the topic of the session in the Workshop Schedule.',
-    'Bring the people who do this work every day, not only managers.',
-    'Collect examples: a recent work order, a form, a report, a spreadsheet.',
-    'Write down what goes wrong today. This is the most useful input we get.',
-    'Note who approves what, and how fast it must happen.',
-    'After the session, check the summary we share and tell us what is wrong.'
-  ];
-  const BRING = [
-    ['Sites and locations', 'The buildings, floors and areas you maintain.'],
-    ['Assets', 'A list or export of equipment, with the fields you track.'],
-    ['People and roles', 'Who raises requests, who works on them, who approves.'],
-    ['Your process today', 'How a request becomes a closed job, even if it is on paper.'],
-    ['Approvals and SLAs', 'Who signs off, and the response and fix times you promise.'],
-    ['Reports you use', 'The reports and dashboards your managers look at.'],
-    ['Vendors and teams', 'Contractors, crafts and shifts that take jobs.']
-  ];
-  const WORDS = [
-    ['Work order', 'A job to be done, from the request to the closed record.'],
-    ['Asset', 'A piece of equipment or a space you maintain.'],
-    ['PPM', 'Planned preventive maintenance: jobs created on a schedule.'],
-    ['Service request', 'A request raised by a tenant, guest or colleague.'],
-    ['Stateflow', 'The steps a record moves through, such as Assigned, In progress, Closed.'],
-    ['Role', 'What a person is allowed to see and do.'],
-    ['SLA', 'The response and fix time you commit to.'],
-    ['Approval', 'A decision someone must give before a record moves on.'],
-    ['Form', 'The screen where information is captured.'],
-    ['UAT', 'User acceptance testing: your team checks Facilio against real scenarios.']
-  ];
+  const { STAGES, CHECK, BRING, WORDS } = root.FWBPrepGuide;   // one copy of the text, shared with the pre-session guide the team e-mails (src/prepguidehtml.js)
   const TABS = [['start', 'Start here'], ['prepare', 'Get ready'], ['words', 'Words you will hear']];
   const isC = () => !!(V.isCustomer && V.isCustomer());
   const tab = () => (TABS.find(t => t[0] === S.ui.prTab) || TABS[0])[0];
