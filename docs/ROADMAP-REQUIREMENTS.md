@@ -21,6 +21,12 @@ Many buttons are small and look alike, so team members find them hard to see and
 - [ ] Unneeded text: list the help lines, captions and notes under titles, cards and buttons that repeat what the screen already shows (for example "Claude reads the sessions and proposes flows, fields and forms. You look at each one and apply or dismiss it."); with the user, keep the few that help and remove or fold away the rest.
 - [ ] Check: `node tests/ui/clutter-audit.mjs`, `tests/ui/button-colour-audit.mjs`, `tests/ui/master-ds-check.mjs` (1920, 1366 and 1100 px; it already reports overlap).
 
+### A01. BRD and Solution document: full Microsoft Word features (user, 2 Dec 2026)
+Every BRD and Solution document the Studio produces opens in Word as a proper Word document, not just text in a file.
+- [ ] List what the Word exports have today and what is missing, for the BRD (`src/brd.js`, `src/brdview.js`) and the Solution document (`skills/facilio-solution-document-builder`): Word heading styles and the navigation pane, a table of contents that updates, cover page, headers and footers with page numbers, numbered sections, captions and cross-references for tables and figures, real Word tables (header row repeats on each page), images, document properties (title, customer, version), version history and sign-off tables, and room for Word comments and track changes in review.
+- [ ] Agree the list with the user, then add what is missing to both documents in the same way.
+- [ ] Check: open each in Word (desktop and web): the navigation pane, a table of contents refresh, page numbers and printing work; the existing BRD and export tests still pass (exported documents keep the Facilio document palette).
+
 ### A0. Pending for tomorrow (7 Nov 2026, after deploy 273)
 - [ ] Check live, signed in: Status reports page (Weekly and Monthly: Build, Preview, Download HTML, E-mail and status drawer, Ask Claude then Record as report); the Training page (Comet moved out of Mockup and UAT); the stage 3 name **Solution design & BRD** everywhere (confirm the name with the user).
 - [x] Done 8 Nov 2026: actual end stamped when a plan task is set Done in the drawer; `make_wsr` and `make_monthly` in the queue prompt docs and `docs/integrations/CLAUDE-INTEGRATION.md`; the live queue task already runs any kind by the claim recipe.
