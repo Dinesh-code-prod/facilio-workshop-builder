@@ -1,0 +1,28 @@
+// Pre-session guide HTML (src/prepguidehtml.js): the file the team e-mails before the requirement sessions. Checks: every section is built from the data given
+// (sessions, module guides, contract review), empty parts are left out, text is escaped, the file asks for nothing from outside, and Learn & Prepare reads the same text.
+import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; import fs from 'node:fs';
+const req = createRequire(import.meta.url); const G = req('../src/prepguidehtml.js'); req('../src/guidelib.js'); const L = globalThis.FWBLearn;
+let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ok  ' + name); };
+const sd = { customer: 'Acme <b>', project: 'FM roll-out', sessions: [{ no: 1, title: 'Session 1', items: ['Work Order Management'], details: [{ heading: '', points: ['How a job is raised today.'] }], stakeholders: ['Helpdesk lead'], date: '2026-12-10' }] };
+const d = { customer: 'Acme <b>', project: 'FM roll-out', consultant: 'Dinesh R', sessionData: sd, modules: [L.BY.wo, L.BY.asset], byModule: { wo: [{ q: 'Who approves jobs over the limit in clause 4?' }] }, contract: { scope: [{ text: 'Work orders for 3 sites' }], mine: [{ text: 'Provide the asset list' }] } };
+
+t('the guide holds the welcome, the sessions, the checklist, the modules in scope, the contract and the words', () => {
+  const h = G.build(d);
+  for (const x of ['Before your requirement sessions', 'What Facilio is', 'Planned workshop sessions', 'How a job is raised today.', 'Before each session', 'What to bring', 'Your modules', 'Work Order Management', 'Asset Management', 'Who should join', 'Questions we will ask', 'Who approves jobs over the limit in clause 4?', 'From your contract', 'Work orders for 3 sites', 'Provide the asset list', 'Words you will hear', 'ask Dinesh R']) assert.ok(h.includes(x), x);
+  assert.ok(h.includes(L.BY.wo.form[0].questions[0].q), 'the standard module questions are listed');
+  assert.ok(!h.includes('Inventory & Procurement'), 'modules outside the scope are left out');
+});
+t('parts with no data are left out, and the guide still builds with nothing but the customer name', () => {
+  const h = G.build({ customer: 'Acme' }); assert.ok(h.includes('Before your requirement sessions') && h.includes('Words you will hear'));
+  for (const x of ['id="sessions"', 'id="modules"', 'id="contract"', 'href="#modules"']) assert.ok(!h.includes(x), x + ' left out');
+});
+t('text is escaped and the file asks for nothing from outside', () => {
+  const h = G.build(Object.assign({}, d, { project: '<script>alert(1)</script>' })); assert.ok(!h.includes('<script>alert') && !h.includes('Acme <b>'));
+  assert.ok(h.includes("default-src 'none'") && !/src="https?:/.test(h), 'self-contained, the page policy blocks outside requests');
+});
+t('Learn & Prepare reads the same text, and the Requirement schedule page has the button', () => {
+  assert.match(fs.readFileSync(new URL('../src/prepare.js', import.meta.url), 'utf8'), /const \{ STAGES, CHECK, BRING, WORDS \} = root\.FWBPrepGuide;/);
+  const w = fs.readFileSync(new URL('../src/wsplan.js', import.meta.url), 'utf8'); assert.ok(w.includes('data-act="wpPrepGuide"') && w.includes('ACT.wpPrepGuide'));
+  const b = fs.readFileSync(new URL('../build.mjs', import.meta.url), 'utf8'); assert.ok(b.includes("'src/prepguidehtml.js', 'src/prepare.js'"), 'loads before Learn & Prepare');
+});
+console.log(n + ' pre-session guide checks passed');
