@@ -1,5 +1,13 @@
 # Handoff
 
+**TEAM GUIDE FILMS RETAKEN FOR THE NEW MENU (2 Dec 2026 IST, commit b860f34 on main and feat/simpler-studio, deploy 557):**
+- **Films:** every screen of the Team Guide, Claude setup, Contract intake and Plan re-planning films retaken from the current app (`tools/film-capture.mjs` on a copy of the local data). The Team Guide film follows the 1 Dec 2026 sidebar: 47 clips, 6:16. New clips: PMO overview, Pre-session guide (`tg-prepguide`), Facilio tools, What's new, Feedback, Privacy & data, Jira (`tg-jira`, Project Settings > People & access), Templates.
+- **No clip of a hidden page:** Tasks, Customer mail, Support Desk, Product Tour, Preview as customer and Tabs & Layouts are out of the film; their screens and the old film code are in `archive/hidden-tabs/films/` (README row). `tests/film_player.mjs` fails if a clip exists for any page in `V.FEATURE_VIEWS` or the film names the old groups.
+- **Otto (user: "update the OTTO section based on JIRA nudges"):** the Otto clip shows project details, a Jira issue assigned to you, the plan-timeline "needs attention" message and the morning Jira list, worded as `_jira.mjs` and `_nudges.mjs` send them. The written Team Guide's Otto tile and jobs say the same; Tasks, customer mail and Preview as customer are gone from the written guide while switched off (`src/teamhelp.js`: Run the project filters hidden pages, Working with the customer shows the HTML-by-e-mail list).
+- **Bug fix:** `save_draft` for task `prepguide` links to `/rsplan` and says an owner approves it there (`draftUrl` in `work/server/api.mjs`; assertion in `tests/prep_guide_claude.mjs`). Other AI tasks still link to `/aiwork`, which is hidden (follow-up).
+- **Checked:** `npm test`, master-ds-check (staff and admin, 3 widths, no problems), claude_launch, connector_skills, claude-handoff-check; every clip drawn at its words and at its end on contact sheets; the Team Guide page lays the clips out by the new menu; a clip played in the page.
+- **Not checked:** the films on the live site (only locally); the Facilio tools page embeds Support Desk, which cannot load on a local copy, so its clip keeps the camera on the page top.
+
 **INTERNAL TEAM ONLY, PRE-SESSION GUIDE, OTTO NUDGES FOR JIRA (1 Dec 2026, made on branch `feat/facilio-reference-ds`, cherry-picked onto main in the worktree `D:\facilio\fwb-integrate`, pushed to main and feat/simpler-studio, deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu").
 - **Switched off in `src/features.js`, nothing deleted** (list and reasons in `archive/hidden-tabs/README.md`, "Switched off on 1 Dec 2026"):
   - the customer side and Preview as customer
