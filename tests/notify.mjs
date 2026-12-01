@@ -1,5 +1,6 @@
 // Notifications (work/server/_notify.mjs): the pure rules, then the events on a stand-in platform: who is told, who is not (the person who caused it, customers), the preferences, the quiet hours, the daily Teams cap.
 // NOT checked: real Teams delivery, the live WebSocket push, the browser pop-up.
+import './_tasks_on.mjs';   // Tasks and the mail search are switched off for now; this tests them as they work when switched on
 import assert from 'node:assert/strict';
 import handler from '../work/server/api.mjs';
 import { EVENTS, prefsFor, channelsFor, inQuiet, teamsGate, makeRecord, hashOf, lead, catOf, teamsCard, repeatOf, stateOf, cleanX, pathOf } from '../work/server/_notify.mjs';

@@ -1,4 +1,5 @@
 // Project actions (work/server/_actions.mjs): dry run, token, verify, audit, undo, and the connector tool project_actions. Same stand-in platform as tests/connector_skills.mjs.
+import './_tasks_on.mjs';   // Tasks and the mail search are switched off for now; this tests them as they work when switched on
 import * as A from '../work/server/_actions.mjs';
 import assert from 'node:assert/strict';
 import handler from '../work/server/api.mjs';
