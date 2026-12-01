@@ -27,6 +27,19 @@ Every BRD and Solution document the Studio produces opens in Word as a proper Wo
 - [ ] Agree the list with the user, then add what is missing to both documents in the same way.
 - [ ] Check: open each in Word (desktop and web): the navigation pane, a table of contents refresh, page numbers and printing work; the existing BRD and export tests still pass (exported documents keep the Facilio document palette).
 
+### A02. Claude Code channel: the Studio starts Claude by itself (user, 2 Dec 2026)
+Today a person has to open Claude and ask. With a Claude Code channel (research preview; https://code.claude.com/docs/en/channels), a small local helper pushes a Studio job into the person's open Claude Code session, and Claude starts at once with the connector tools. Instant answers back to the page are done (deploy 556).
+- [ ] Design: how the local helper hears about new jobs (`project_jobs` with `jobs_presence`) and how it signs in to the Studio safely (for example a short-lived personal key the Studio issues). Agree with the user before building.
+- [ ] Build the channel plugin (declares `claude/channel`, sends `notifications/claude/channel`; a reply tool if needed) and a "Send to Claude" button on the job pages.
+- [ ] Check with one or two team members first. Limits: works only while Claude Code is open; Team or Enterprise org owners must switch channels on.
+- [ ] Update the Claude side as `CLAUDE.md` asks (connector tools, skills text, Claude setup page and films).
+
+### A03. Buttons and tabs respond at once inside projects (user, 2 Dec 2026)
+Inside a project, clicking a button or a tab feels slow, or nothing seems to happen for a moment.
+- [ ] Measure: open each sidebar tab and page tab inside a project and press the main buttons; note how long each takes until the screen changes (browser performance trace on the local copy with the 100-project load data, `npm run test:load`).
+- [ ] Fix the slow ones: show the new tab or a pressed/busy state at once, then fill in the data; avoid redrawing the whole page for one change; stop double clicks starting the same work twice.
+- [ ] Check: every tab and main button shows a visible response within about 0.1 s and finishes within about 1 s where the data is local; the browser checks still pass.
+
 ### A0. Pending for tomorrow (7 Nov 2026, after deploy 273)
 - [ ] Check live, signed in: Status reports page (Weekly and Monthly: Build, Preview, Download HTML, E-mail and status drawer, Ask Claude then Record as report); the Training page (Comet moved out of Mockup and UAT); the stage 3 name **Solution design & BRD** everywhere (confirm the name with the user).
 - [x] Done 8 Nov 2026: actual end stamped when a plan task is set Done in the drawer; `make_wsr` and `make_monthly` in the queue prompt docs and `docs/integrations/CLAUDE-INTEGRATION.md`; the live queue task already runs any kind by the claim recipe.
