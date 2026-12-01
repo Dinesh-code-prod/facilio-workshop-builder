@@ -42,19 +42,20 @@ await p.evaluate(async ([pid, M]) => { const api = (k, id, d) => fetch(`/api/fn/
   await api('usecase', 'uc1', { title: 'Approve a hot-work permit', modules: [M.name] });
   await api('task', 'tk1', { title: 'Configure the escalation rule', type: 'Implementation Task', status: 'To Do', module: M.label });
   await api('ugd', 'ug1', { title: 'Permit guide', status: 'draft', plan: { modules: [M.label], roles: [], level: 'steps', sources: { cfg: true } }, sections: [] }); }, [pid, MOD]);
-await p.goto(BASE + `/#/p/${pid}/changes`); await p.reload(); await p.waitForSelector('[data-act="crImpact"]', { timeout: 20000 }); await p.waitForTimeout(600);
+await p.goto(BASE + `/#/p/${pid}/changes`); await p.reload(); await p.waitForSelector('[data-act="crOpen"]', { timeout: 20000 });   /* the list: since the Facilio list rule its rows have no buttons, Impact sits in the change request's own page (its ⋮ menu) */ await p.waitForTimeout(600);
 await p.evaluate(() => window.FWBViews.ACT.crDecide({ getAttribute: () => 'crx' })); await p.waitForSelector('#cr_by'); await p.fill('#cr_by', 'Owner One'); await p.click('[data-act="crDecideSave"][data-v="CR Converted"]'); await p.waitForTimeout(900);
 let cr = await p.evaluate(async pid => (await (await fetch(`/api/fn/api/projects/${pid}/items?kinds=cr`)).json()).items.find(i => i.id === 'crx').data, pid);
 check('approving keeps the title, description and price of the change request', cr.title === 'Escalate permits after four hours' && cr.description === 'Notify the HSE manager' && cr.price === 1200 && cr.status === 'CR Converted', JSON.stringify(cr).slice(0, 160));
 check('the decision is dated and named', !!cr.decidedAt && cr.decisionBy === 'Owner One');
 check('an agreed change shows "Impact review pending"', /Impact review pending/.test(await p.textContent('.tbl')));
-await p.click('[data-act="crImpact"][data-id="crx"]'); await p.waitForSelector('#drawer .tbl'); const imp = await p.textContent('#drawer');
+await p.click('[data-act="crOpen"][data-id="crx"]'); await p.waitForSelector('.rc-head .rc-kebab > summary'); await p.click('.rc-head .rc-kebab > summary'); await p.click('[data-act="crImpact"][data-id="crx"]'); await p.waitForSelector('#drawer .tbl'); const imp = await p.textContent('#drawer');
 check('the impact list names the requirements in the area (not the rejected one)', /REQ-101/.test(imp) && /REQ-102/.test(imp) && !/REQ-103/.test(imp));
 check('…the use case, the task, the user guide and the BRD / FTR sections', /Approve a hot-work permit/.test(imp) && /Configure the escalation rule/.test(imp) && /Permit guide/.test(imp) && /BRD/.test(imp) && /FTR/.test(imp), [/Approve a hot-work permit/.test(imp), /Configure the escalation rule/.test(imp), /Permit guide/.test(imp), /BRD/.test(imp), /FTR/.test(imp)].join());
 await p.screenshot({ path: `${OUT}/lifecycle-impact.png` });
 await p.click('[data-act="crImpactDone"]'); await p.waitForTimeout(800);
 cr = await p.evaluate(async pid => (await (await fetch(`/api/fn/api/projects/${pid}/items?kinds=cr`)).json()).items.find(i => i.id === 'crx').data, pid);
 check('marking the impact reviewed keeps the record and records who and when', cr.title === 'Escalate permits after four hours' && cr.price === 1200 && !!cr.impactReviewedAt && cr.status === 'CR Converted');
+await p.evaluate(() => window.FWBViews.go('changes')); await p.waitForSelector('[data-act="crOpen"]'); await p.waitForTimeout(400);   /* back to the list, where the tag shows */
 check('the pending tag is gone', !/Impact review pending/.test(await p.textContent('.tbl')));
 check('no page errors', !errs.length, errs.slice(0, 2).join(' | '));
 console.log(`${res.filter(Boolean).length}/${res.length} checks passed`); await b.close();

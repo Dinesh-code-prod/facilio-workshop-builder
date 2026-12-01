@@ -250,7 +250,9 @@
     return head + '<div class="page-body tr fb">' + banner + bar + path + body + '</div>';
   }, mount() { I().load(['ugd', 'vid', 'utc', 'ai']); srcLoad(); const t = st(), find = k => Array.prototype.find.call(document.querySelectorAll('.fb-item'), x => x.getAttribute('data-k') === k);
     // a just-made folder or video: shown once (scrolled to and focused), highlighted for a few seconds even if the page re-renders meanwhile (saving does)
-    if (t.flash && !t.flashTill) { t.flashTill = Date.now() + 2600; const el = find(t.flash); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); } setTimeout(() => { t.flash = ''; t.flashTill = 0; document.querySelectorAll('.fb-flash').forEach(x => x.classList.remove('fb-flash')); }, 2600); }
+    if (t.flash && !t.flashTill) { t.flashTill = Date.now() + 2600; const el = find(t.flash); if (el) { el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true }); }
+      { const k = t.flash; setTimeout(() => { const e2 = find(k); if (e2 && (!document.activeElement || document.activeElement === document.body)) e2.focus({ preventScroll: true }); }, 350); }   // the dialog that made it fades out for 300 ms (V.motion.close) and drops the focus when it goes: focus the new item again
+      setTimeout(() => { t.flash = ''; t.flashTill = 0; document.querySelectorAll('.fb-flash').forEach(x => x.classList.remove('fb-flash')); }, 2600); }
     else if (t.sel && (!document.activeElement || document.activeElement === document.body)) { const el = find(t.sel); if (el) el.focus({ preventScroll: true }); }   // a re-render keeps the keyboard on the chosen item
   } };
   // ---- the file-browser list: choose an item by clicking its row (Enter or a double click opens it), arrows move between items ----

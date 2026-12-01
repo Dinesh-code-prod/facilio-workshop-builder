@@ -7,14 +7,14 @@ const OUT = args.find(a => !a.startsWith('--')) || 'tests/ui/out/qa-ui-register.
 const only = flag('only') ? flag('only').split(',') : null, skip = (flag('skip') || '').split(',').filter(Boolean), LIMIT = Number(flag('timeout') || 240) * 1000;
 // helpers and long animation or film tools, not pass/fail checks
 const NOT_CHECKS = ['devserver', 'use-edge', 'csp-watch', '_shot_login', 'intro-frames', 'road-frames', 'road-frames-live', 'tree-slide', 'shots', 'report', 'wide', 'public', 'exports', 'ui-coverage'];   // exports: superseded by exports-all (see its header); ui-coverage: a crawl of over an hour that rewrites docs/reports/ui-coverage-register-2026-11-27.md and never fails, run it by hand (its header)
-// checks default to different ports; every one is pointed at one server, except those whose first argument is an output folder
+// checks default to different ports; every one is pointed at one server (those whose first argument is an output folder get tests/ui/out/<name>, then the server)
 const BASE = flag('base') || 'http://localhost:4173', OUT_FIRST = ['audit', 'exports', 'exports-all', 'ref-theme-sweep'];
 const all = fs.readdirSync('tests/ui').filter(f => f.endsWith('.mjs')).map(f => f.replace(/\.mjs$/, '')).filter(n => !NOT_CHECKS.includes(n));
 const list = all.filter(n => (!only || only.includes(n)) && !skip.includes(n));
 const res = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const run = name => new Promise(ok => {
   const t0 = Date.now(); let out = '';
-  const c = spawn(process.execPath, ['--import', './tests/ui/use-edge.mjs', 'tests/ui/' + name + '.mjs'].concat(OUT_FIRST.includes(name) ? [] : [BASE]),{ env: Object.assign({}, process.env, { PW_CHANNEL: 'msedge' }) });
+  const c = spawn(process.execPath, ['--import', './tests/ui/use-edge.mjs', 'tests/ui/' + name + '.mjs'].concat(OUT_FIRST.includes(name) ? ['tests/ui/out/' + name, BASE] : [BASE]),{ env: Object.assign({}, process.env, { PW_CHANNEL: 'msedge' }) });
   c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d);
   const kill = setTimeout(() => { out += '\n[QA RUNNER] time limit reached'; c.kill(); }, LIMIT);
   // some checks print FAIL lines or a short "x/y passed" count but still exit 0: count those as failures (code 2), so a register never shows them as passed

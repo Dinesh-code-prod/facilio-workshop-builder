@@ -8,6 +8,8 @@ import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://localhost:4173';
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; const check = (n, ok, d) => { res.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + n + (d !== undefined && d !== '' ? '  (' + String(d).slice(0, 300) + ')' : '')); };
+// the Project assistant opens by itself when Claude work arrives (a saved draft, a finished job) and covers the page: keep it closed, this journey does not use it
+await ctx.addInitScript(() => setInterval(() => { const a = window.FWB && window.FWB.S && window.FWB.S.ui && window.FWB.S.ui.asst; if (a && a.open && window.FWBViews) window.FWBViews.ACT.asstToggle(); }, 100));
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]', { state: 'attached' });
 const api = (method, path, body) => p.evaluate(async ([m, u, bd]) => { const r = await fetch('/api/fn/api' + u, { method: m, headers: { 'content-type': 'application/json' }, body: bd === undefined ? undefined : JSON.stringify(bd) }); let d = null; try { d = await r.json(); } catch (e) { } return { status: r.status, data: d }; }, [method, path, body]);
 const tool = (name, body) => p.evaluate(async ([n, bd]) => { const r = await fetch('/api/fn/api/', { method: 'POST', headers: { 'content-type': 'application/json', 'x-work-mcp': '1', 'x-work-mcp-tool': n }, body: JSON.stringify(bd) }); let d = null; try { d = await r.json(); } catch (e) { } return { status: r.status, data: d }; }, [name, body]);
