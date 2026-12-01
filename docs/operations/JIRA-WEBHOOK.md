@@ -1,5 +1,7 @@
 # Jira webhook: one-time setup
 
+> **PARKED (user, 2 Dec 2026): do not set this up.** Otto helps only with what Delivery Studio itself does. Reasons and status: `docs/plans/OTTO-JIRA-NUDGES-PLAN-2026-12-01.md`.
+
 Jira pushes issue updates to Delivery Studio. The Studio never calls Jira and needs no Jira API token. Otto then tells each assignee in Teams about new assignments and, each morning, lists their Jira issues due within 3 days or overdue.
 
 Code: `work/server/_jira.mjs`. The webhook is declared in `work/work.json` (`webhooks`, name `jira`). Test: `tests/jira_hook.mjs`. Plan: `docs/plans/OTTO-JIRA-NUDGES-PLAN-2026-12-01.md`.
