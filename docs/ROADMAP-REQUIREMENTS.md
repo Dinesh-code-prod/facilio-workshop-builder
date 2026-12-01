@@ -12,6 +12,21 @@ Live is deploy 142 (3 Nov 2026). Commits: `b5acdbf`, `df9039a`.
 
 ## Part A. Pending and not checked
 
+### A00. Today 12:00 (2 Dec 2026): button sizes, colliding tabs and extra text on every sidebar tab (user)
+Many buttons are small and look alike, so team members find them hard to see and click. Example: Solution design > Claude proposals for the design ("Add the org package", "Write with Claude", "Generate its flow with Claude", "More", "Ask Claude for this module's flows", "Apply", "Dismiss").
+- [ ] Walk every sidebar tab (Home, stages 1 to 7, Files & quality, Claude & tools, Help, Settings) and every page tab, drawer, pop-up and table row; list each button with its page, label and size (before screenshots).
+- [ ] Agree with the user one size for page actions and one for row actions (Facilio geometry: 8 px corners, 14/500 text; fields are 40 px high), and which button on each page is the one solid one.
+- [ ] Fix it once in `src/masterds.css` (the last style layer), not page by page; then after screenshots.
+- [ ] Tabs that collide or break: find every tab row that overlaps, wraps onto two lines or gets cut off (top bar module tabs, page tabs, stage tabs, drawer tabs) at 1920, 1366 and 1100 px, and fix each so it fits on one line.
+- [ ] Unneeded text: list the help lines, captions and notes under titles, cards and buttons that repeat what the screen already shows (for example "Claude reads the sessions and proposes flows, fields and forms. You look at each one and apply or dismiss it."); with the user, keep the few that help and remove or fold away the rest.
+- [ ] Check: `node tests/ui/clutter-audit.mjs`, `tests/ui/button-colour-audit.mjs`, `tests/ui/master-ds-check.mjs` (1920, 1366 and 1100 px; it already reports overlap).
+
+### A01. BRD and Solution document: full Microsoft Word features (user, 2 Dec 2026)
+Every BRD and Solution document the Studio produces opens in Word as a proper Word document, not just text in a file.
+- [ ] List what the Word exports have today and what is missing, for the BRD (`src/brd.js`, `src/brdview.js`) and the Solution document (`skills/facilio-solution-document-builder`): Word heading styles and the navigation pane, a table of contents that updates, cover page, headers and footers with page numbers, numbered sections, captions and cross-references for tables and figures, real Word tables (header row repeats on each page), images, document properties (title, customer, version), version history and sign-off tables, and room for Word comments and track changes in review.
+- [ ] Agree the list with the user, then add what is missing to both documents in the same way.
+- [ ] Check: open each in Word (desktop and web): the navigation pane, a table of contents refresh, page numbers and printing work; the existing BRD and export tests still pass (exported documents keep the Facilio document palette).
+
 ### A0. Pending for tomorrow (7 Nov 2026, after deploy 273)
 - [ ] Check live, signed in: Status reports page (Weekly and Monthly: Build, Preview, Download HTML, E-mail and status drawer, Ask Claude then Record as report); the Training page (Comet moved out of Mockup and UAT); the stage 3 name **Solution design & BRD** everywhere (confirm the name with the user).
 - [x] Done 8 Nov 2026: actual end stamped when a plan task is set Done in the drawer; `make_wsr` and `make_monthly` in the queue prompt docs and `docs/integrations/CLAUDE-INTEGRATION.md`; the live queue task already runs any kind by the claim recipe.
