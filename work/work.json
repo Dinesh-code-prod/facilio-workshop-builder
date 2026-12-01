@@ -1479,5 +1479,18 @@
     }
    }
   ]
- }
+ },
+ "webhooks": [
+  {
+   "name": "jira",
+   "function": "api",
+   "secret": "jira-webhook",
+   "verify": {
+    "strategy": "hmac_sha256",
+    "header": "x-hub-signature",
+    "encoding": "hex"
+   },
+   "dedupe_header": "x-atlassian-webhook-identifier"
+  }
+ ]
 }

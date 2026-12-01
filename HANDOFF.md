@@ -4,7 +4,13 @@
 - **Pre-session guide (built):** Kick-off, plan and schedule > Requirement schedule > **Pre-session guide** downloads one HTML file to e-mail the customer. It holds the sessions, what to bring, the modules in scope (from the standard module guides: who should join, what to bring, the questions we will ask) and "From your contract".
   - Code: `src/prepguidehtml.js` (it also holds the Learn & Prepare text that `src/prepare.js` now reads) and `V.prepGuideData` / `ACT.wpPrepGuide` in `src/wsplan.js`. Test: `tests/prep_guide_html.mjs`.
   - Checked in the browser with two sessions held in memory. A real e-mail send was not checked.
-- **Otto nudges for Jira (plan only, nothing built):** `docs/plans/OTTO-JIRA-NUDGES-PLAN-2026-12-01.md`. Jira pushes to the Studio through a facilio.work webhook (no Jira API token), and Otto tells the assignee and adds Jira items to the daily message. It needs a Jira admin and the user's go-ahead.
+- **Otto nudges for Jira (built, option B of `docs/plans/OTTO-JIRA-NUDGES-PLAN-2026-12-01.md`; NOT deployed, so the webhook does not exist yet):**
+  - **How it works:** Jira pushes issue events to the app's webhook (`work/work.json` `webhooks`: `jira`, HMAC with the plain secret `jira-webhook`).
+  - **Server:** `work/server/_jira.mjs` stores them as read-only, team-only records of kind `jira`. Otto tells a newly assigned team member once (`jira_assigned`), and the daily sweep lists each person's Jira issues due within 3 days or overdue (`jira_due`).
+  - **Page:** Project Settings > People & access > Jira (`src/jiracard.js`) sets the Jira project key and who is who. Claude reads the issues with `get_records` kind `jira`.
+  - **Setup:** `docs/operations/JIRA-WEBHOOK.md`. The owner creates the secret and deploys; a Jira admin adds the webhook once; each project sets its key.
+  - **Test:** `tests/jira_hook.mjs`.
+  - **Not checked:** a real Jira delivery and its signature header, which comes from Jira's documentation via a third-party guide.
 
 **INTERNAL TEAM ONLY: PAGES SWITCHED OFF, NEW SIDEBAR (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu"); list and reasons in `archive/hidden-tabs/README.md` ("Switched off on 1 Dec 2026").
 - **Switched off in `src/features.js`, nothing deleted:**
