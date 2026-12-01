@@ -63,7 +63,7 @@
     try {
       ws = new root.WebSocket('wss://' + root.location.host + '/ws');
       ws.onopen = () => { back = 2000; };
-      ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m || m.type === 'rate_limited') return; const d = m.data; if (d && d.type === 'notify' && (!st.h || d.for === st.h)) load(); };
+      ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (!m || m.type === 'rate_limited') return; const d = m.data; if (d && d.type === 'notify' && (!st.h || d.for === st.h)) load(); if (d && d.type === 'handoff' && (!st.h || d.for === st.h)) document.dispatchEvent(new Event('fwb-handoff')); };
       ws.onclose = () => { ws = null; setTimeout(connect, back); back = Math.min(back * 2, 60000); };
       ws.onerror = () => { try { ws.close(); } catch (e) { } };
     } catch (e) { ws = null; }
