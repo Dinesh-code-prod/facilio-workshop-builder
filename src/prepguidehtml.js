@@ -50,6 +50,7 @@
     + '.pg-steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}.pg-steps li{display:flex;gap:12px;align-items:flex-start}.pg-n{flex:none;width:28px;height:28px;border-radius:50%;background:#0024D6;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}'
     + '.pg-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.pg-2{grid-template-columns:1fr}}.pg-muted{color:#4A5784;font-size:14px}.pg-chk li{margin:4px 0}'
     + '.pg-mod{border-top:1px solid #DCE4F3;padding-top:14px;margin-top:14px}.pg-mod:first-of-type{border-top:0;margin-top:0;padding-top:0}dl.pg-w{margin:0}dl.pg-w dt{font-weight:600;margin-top:8px}dl.pg-w dd{margin:0;color:#4A5784;font-size:14px}'
+    + '.pg-fp h3{font-size:18px;margin:16px 0 4px}.pg-fp ul{padding-left:20px}.pg-fp li{margin:3px 0}'
     + '@media print{.pg-nav{display:none}.pg-card,.pg-hd{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   const ul = (l, f) => (arr(l).length ? '<ul class="pg-chk">' + arr(l).map(x => '<li>' + f(x) + '</li>').join('') + '</ul>' : '');
   const pair = x => '<b>' + esc(x[0]) + '</b>' + (x[1] ? ' <span class="pg-muted">' + esc(x[1]) + '</span>' : '');
@@ -60,16 +61,18 @@
       + '<div class="pg-2"><div><h4>Who should join</h4>' + ul(m.people, p => esc(Array.isArray(p) ? p[1] : p)) + '</div><div><h4>What to bring</h4>' + ul(m.bring, pair) + '</div></div>'
       + (qs.length ? '<h4>Questions we will ask</h4>' + ul(qs, esc) : '') + (arr(contractQs).length ? '<h4>From your contract</h4>' + ul(contractQs, x => esc(x.q || x)) : '') + '</div>';
   }
-  /** d: { customer, project, consultant, sessionData (src/sessionhtml.js body data, optional), modules: [module guide objects], byModule: { key: [{ q }] }, contract: { scope, mine, out, assumed } } */
+  /** d.forProject: the approved part Claude wrote for this contract, as HTML the page already made safe (V.md escapes the text); left out when there is none.
+      d: { customer, project, consultant, sessionData (src/sessionhtml.js body data, optional), modules: [module guide objects], byModule: { key: [{ q }] }, contract: { scope, mine, out, assumed } } */
   function body(d) {
     const cust = d.customer || 'your team'; const sd = d.sessionData; const mods = arr(d.modules); const c = d.contract || {}; const by = d.byModule || {};
     const hasSess = sd && arr(sd.sessions).length; const hasCon = ['scope', 'mine', 'out', 'assumed'].some(k => arr(c[k]).length);
-    const nav = [['start', 'Start here'], hasSess && ['sessions', 'Your sessions'], ['ready', 'Get ready'], mods.length && ['modules', 'Your modules'], hasCon && ['contract', 'From your contract'], ['words', 'Words you will hear']].filter(Boolean);
+    const fp = String(d.forProject || ''); const nav = [['start', 'Start here'], fp && ['project', 'For your project'], hasSess && ['sessions', 'Your sessions'], ['ready', 'Get ready'], mods.length && ['modules', 'Your modules'], hasCon && ['contract', 'From your contract'], ['words', 'Words you will hear']].filter(Boolean);
     const con = (t, k, note) => (arr(c[k]).length ? '<div><h4>' + esc(t) + '</h4>' + (note ? '<p class="pg-muted">' + esc(note) + '</p>' : '') + ul(c[k], x => esc(x.text || x)) + '</div>' : '');
     return '<div class="pg-hd"><p class="meta">' + esc(cust) + ' × Facilio' + (d.project ? ' · ' + esc(d.project) : '') + '</p><h1>Before your requirement sessions</h1><p>What to read, who to bring and what we will ask, so every session is useful.</p></div>'
       + '<nav class="pg-nav" aria-label="Sections">' + nav.map(x => '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>').join('') + '</nav>'
       + '<section class="pg-card" id="start"><h2>What Facilio is</h2><p>Facilio is where your team manages assets, work orders, planned maintenance, service requests, inspections and reports. This project sets it up around how <b>' + esc(cust) + '</b> works.</p>'
       + '<h4>The road ahead</h4><ol class="pg-steps">' + STAGES.map((s, i) => '<li><span class="pg-n">' + (i + 1) + '</span><div><b>' + esc(s[0]) + '</b><div class="pg-muted">' + esc(s[1]) + '</div></div></li>').join('') + '</ol></section>'
+      + (fp ? '<section class="pg-card pg-fp" id="project"><h2>For your project</h2>' + fp + '</section>' : '')
       + (hasSess ? '<section id="sessions"><style>' + SH().css + '</style>' + SH().body(sd) + '</section>' : '')
       + '<section class="pg-card" id="ready"><div class="pg-2"><div><h2>Before each session</h2>' + ul(CHECK, esc) + '</div><div><h2>What to bring</h2>' + ul(BRING, pair) + '</div></div></section>'
       + (mods.length ? '<section class="pg-card" id="modules"><h2>Your modules</h2><p class="pg-muted">The parts of Facilio in your project. Please read the one your session is about before it starts.</p>' + mods.map(m => moduleHtml(m, by[m.key])).join('') + '</section>' : '')
