@@ -98,7 +98,11 @@
   // PDF (pdfmake): the bundled Roboto has no Arabic letters, so Arabic text came out blank. Arabic runs are drawn with Noto Sans
   // Arabic (shaped by the PDF engine) and the words of each run are put in visual right-to-left order.
   const ARC = '؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿'; const AR1 = new RegExp('[' + ARC + ']'), ARR = new RegExp('([' + ARC + ']+(?:[\\s،؛؟]+[' + ARC + ']+)*)');
-  const arRuns = s => String(s).split(ARR).filter(x => x !== '').flatMap(x => AR1.test(x) ? x.split(/\s+/).reverse().flatMap((w, i) => (i ? [{ text: ' ' }] : []).concat([{ text: w, font: 'NotoArabic' }])) : [{ text: x }]); // spaces kept as separate runs: a space inside a right-to-left run would be drawn on the wrong side
+  // DEF-06: Noto Sans Arabic draws dotted letters as a shared base shape plus separate dot glyphs (its ccmp feature), and a PDF maps text per glyph, so the drawn word reads back
+  // as letters split by control characters and cannot be searched or copied. Each word is drawn as before and followed by an invisible copy without ccmp (whole letters, one per
+  // glyph), 0.1 pt and fully transparent, which gives viewers, search and copy the real word.
+  const arWord = w => [{ text: w, font: 'NotoArabic' }, { text: w, font: 'NotoArabic', fontFeatures: { ccmp: false }, fontSize: 0.1, opacity: 0 }];
+  const arRuns = s => String(s).split(ARR).filter(x => x !== '').flatMap(x => AR1.test(x) ? x.split(/\s+/).reverse().flatMap((w, i) => (i ? [{ text: ' ' }] : []).concat(arWord(w))) : [{ text: x }]); // spaces kept as separate runs: a space inside a right-to-left run would be drawn on the wrong side
   function pdfArabic(n) {
     if (typeof n === 'string') return AR1.test(n) ? { text: arRuns(n) } : n; if (Array.isArray(n)) return n.map(pdfArabic); if (!n || typeof n !== 'object') return n;
     const o = Object.assign({}, n); if (typeof o.text === 'string' && AR1.test(o.text)) o.text = arRuns(o.text); else if (Array.isArray(o.text)) o.text = o.text.flatMap(t => typeof t === 'string' ? (AR1.test(t) ? arRuns(t) : [t]) : [pdfArabic(t)]);
@@ -250,6 +254,11 @@
     if (V.wfKeep && V.wfKeep()) { const sb = document.querySelector('.sidebar'); if (sb) { sb.innerHTML = navHtml(); render._sb = null; } return; } // a Facilio tools frame is open on the same site: re-rendering would reload it
     const main = document.querySelector('.main'); const scroll = main ? main.scrollTop : 0;
     const active = document.activeElement; const activeBind = active && active.getAttribute && active.getAttribute('data-bind'); const caret = active && active.selectionStart;
+    // typing in a box that saves itself on blur (the BRD paper, guide documents): a redraw removes it and Chromium fires no blur, so the words were lost (QA 1 Dec 2026).
+    // Save it now, before the page is drawn from the data, and put the caret back at its end after the redraw.
+    const ceSel = active && active.isContentEditable && active.closest && active.closest('.main') ? ['data-txt', 'data-blk', 'data-ul', 'data-th', 'data-cell', 'id'].map(k => active.getAttribute(k) && `[${k}="${CSS.escape(active.getAttribute(k))}"]`).find(Boolean) : null;
+    if (ceSel) active.blur();
+    const ceBack = () => { if (!ceSel || (document.activeElement && document.activeElement !== document.body)) return; const el = document.querySelector('.main ' + ceSel); if (!el || !el.isContentEditable) return; el.focus(); const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
     if (S.ui.view === 'rsquestions') S.ui.view = 'workshop';   // an old #/p/<id>/rsquestions link
     const key = ALIAS[S.ui.view] && !V[S.ui.view] ? ALIAS[S.ui.view] : S.ui.view; const view = V[key] || (/^cx_/.test(key) && V.customPage) || V.overview;
     let body; if (V.ui && V.ui.blocked(key)) body = `<div class="page-body">${V.ui.denied('this page')}</div>`; else try { body = view.html(); if (SETUP_IDS.includes(key)) body = setupFrame(key, body); } catch (e) { console.error(e); body = `<div class="page-body">${V.ui ? V.ui.error('This page could not be displayed', 'Something went wrong while drawing this page. Your work is safe. Try again, or go back to the overview. (' + String((e && e.message) || e).slice(0, 140) + ')') : '<div class="notice err">This view could not be displayed.</div>'}</div>`; }
@@ -262,12 +271,14 @@
     // same page, new HTML: show it at once, with one-shot animations jumped to their end (spinners and other repeating ones keep running). A new page still animates in.
     const pk = key + '|' + (S.project ? S.project.id : ''), same = render._pk === pk;
     // not for a view with a mount step: it draws from state the HTML does not show (the whiteboard's board) and adds its listeners to fresh elements, so it needs the redraw
-    if (mEl && same && !view.mount && render._mainH === mainH && render._nb === nbH && render._sb === sbH && app.firstElementChild.classList.contains('navbar')) { F.paintSave(); return; }
+    if (mEl && same && !view.mount && render._mainH === mainH && render._nb === nbH && render._sb === sbH && app.firstElementChild.classList.contains('navbar')) { F.paintSave(); ceBack(); return; }
     if (mEl && render._nb === nbH && app.firstElementChild.classList.contains('navbar')) { if (render._sb !== sbH) { const nsb = document.createElement('nav'); nsb.innerHTML = sbH; morph(shEl.querySelector(':scope > .sidebar'), nsb, true); } mEl.outerHTML = mainH; } else app.innerHTML = nbH + `<div class="shell"><nav class="sidebar" id="projNav" aria-label="Workspace">${sbH}</nav>${mainH}</div>`;
     if (same) { const nm = document.querySelector('.main'); try { if (nm && nm.getAnimations) nm.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) a.finish(); }); } catch (e) { } }
     render._pk = pk; render._mainH = mainH; render._nb = nbH; render._sb = sbH; { const tb = document.getElementById('nbTabs'); if (tb) { const h = modTabsHtml(); if (render._tb !== h || !tb.firstChild) { tb.innerHTML = h; render._tb = h; } fitTabs(tb); } }   // Facilio: the module tabs sit in the top bar (Icons format)
+    { const nb = document.querySelector('header.navbar'); if (nb) document.documentElement.style.setProperty('--nb-h', nb.offsetHeight + 'px'); }   // the shell and the menu fill the window under the real top bar (masterds.css); a fixed 56 px left every page 4 px taller than the window
     const m = document.querySelector('.main'); if (m) m.scrollTop = scroll; const sbNew = document.querySelector('.sidebar'); if (sbNew) sbNew.scrollTop = sbTop;
     if (view.mount) try { view.mount(); } catch (e) { console.error(e); }
+    ceBack();
     if (V.listTools) try { V.listTools.apply(); } catch (e) { console.error(e); }   // count, column settings and column search on list tables (src/listtools.js)
     if (V.motion) V.motion.route(key + '|' + (S.project ? S.project.id : ''));
     if (activeBind) { const el = document.querySelector(`[data-bind="${CSS.escape(activeBind)}"]`); if (el && el.tagName !== 'SELECT') { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) { } } }

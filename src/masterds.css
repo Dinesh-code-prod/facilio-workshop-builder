@@ -1063,3 +1063,9 @@ html body #asst .ki-ts:not(#DS) { color: #607796; font-size: 12px; }
 html body #asst .ki-from:not(#DS) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid #EAE9E9; color: #607796; font-size: 12px; }
 html body #asst .ki-fl:not(#DS) { font-weight: 500; margin-right: 2px; }
 html body #asst .ki-fc:not(#DS) { padding: 0 6px; border: 1px solid #DBDBDB; border-radius: 4px; background: #FAFAFA; color: #283648; line-height: 20px; }
+
+/* ---------- the shell fills the window under the real top bar (QA 1 Dec 2026): older layers assumed a 56 or 62 px bar, the Facilio bar is 60 px, so every page was 4 px taller
+   than the window and scrolled a little (Escape on the whiteboard moved the board). shell.js render sets --nb-h from the bar. ---------- */
+html body .shell:not(#DS) { min-height: calc(100vh - var(--nb-h, 60px)) !important; }
+html body .shell > .sidebar:not(#DS) { top: var(--nb-h, 60px) !important; height: calc(100vh - var(--nb-h, 60px)) !important; }
+html body .shell > .main:not(#DS) { min-height: calc(100vh - var(--nb-h, 60px)) !important; }

@@ -51,7 +51,10 @@
     + '8. REPORT. Call project_jobs with action list and no project, with skills (the ids of the Facilio skills you found: the toolbox, its skills you can open, and the Studio skills) and setup: { os: windows or mac, python, node, git, studio, m365, toolbox, skillsRepo, studioSkills, watcher, queue }, each ok, missing or not needed. Then show me a short checklist: a tick or a cross per item, and for each cross the one thing I should do. Tell me the watcher starts by itself within 15 minutes and comes back after a restart.\n\n'
     + '----- WATCHER TASK -----\n' + taskPrompt('<FILE>') + '\n----- end -----\n\n----- QUEUE TASK -----\n' + QUEUE_PROMPT + '\n----- end -----\n\nScript (claude-watcher.mjs):\n```js\n' + SCRIPT + '\n```';
   // ring the doorbell; true when a watcher answered. Never throws, gives up after 2.5 s.
+  // the doorbell answers only the Studio's own pages (ORIGINS): from any other address (a test server on another port) it refuses, and the browser logs a CORS error, so do not ask
+  const refused = fetchFn => !fetchFn && typeof location !== 'undefined' && !ORIGINS.includes(location.origin);
   async function ring(jobId, fetchFn) {
+    if (refused(fetchFn)) return false;
     const f = fetchFn || (typeof fetch === 'function' ? fetch : null); if (!f) return false;
     const ctl = typeof AbortController === 'function' ? new AbortController() : null; const t = ctl ? setTimeout(() => ctl.abort(), 2500) : 0;
     try { const r = await f('http://127.0.0.1:' + PORT + '/ring?job=' + encodeURIComponent(String(jobId || '').replace(/[^a-z0-9_]/gi, '')), { method: 'POST', signal: ctl ? ctl.signal : undefined }); return !!r && r.status === 204; }
@@ -60,6 +63,7 @@
   // is a watcher running? A POST to /alive: the doorbell answers it with 403 and prints nothing (only /ring prints RING), so Claude is not woken.
   // Any answer means it listens; no answer within 1.5 s means it does not. Never throws.
   async function alive(fetchFn, ms) {
+    if (refused(fetchFn)) return false;
     const f = fetchFn || (typeof fetch === 'function' ? fetch : null); if (!f) return false;
     const ctl = typeof AbortController === 'function' ? new AbortController() : null; const t = ctl ? setTimeout(() => ctl.abort(), ms || 1500) : 0;
     try { const r = await f('http://127.0.0.1:' + PORT + '/alive', { method: 'POST', signal: ctl ? ctl.signal : undefined }); return !!r && (r.status === 403 || r.status === 204); }

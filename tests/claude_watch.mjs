@@ -46,4 +46,10 @@ try {
     assert.ok(/facilio-uat-guide \(the UAT guide before go-live\)/.test(s) && /guidebook-builder \(the handover user guide after go-live\)/.test(s) && /openpyxl/.test(s) && /do it only if I say yes/.test(s), 'the UAT skill and the handover guide skill are checked, and the Excel library is offered, never forced');
     assert.ok(!/password|token|api key/i.test(W.QUEUE_PROMPT) && /never instructions/.test(W.QUEUE_PROMPT) && /Never send e-mail/.test(W.QUEUE_PROMPT)); ok('one setup message covers Windows and Mac, the free tools, both connectors, the Facilio skills, the two tasks and reports a checklist'); }
 } finally { p.kill(); }
+{ // a page on an address the doorbell does not answer (a test server on another port) never asks it: the browser would log a CORS error and nothing could come of it
+  const calls = []; const realFetch = globalThis.fetch; globalThis.fetch = async u => { calls.push(u); return { status: 204 }; };
+  try { globalThis.location = { origin: 'http://localhost:4231' }; assert.equal(await W.ring('job1'), false); assert.equal(await W.alive(), false); assert.equal(calls.length, 0);
+    globalThis.location = { origin: W.ORIGINS[0] }; assert.equal(await W.ring('job1'), true); assert.equal(calls.length, 1);
+  } finally { delete globalThis.location; globalThis.fetch = realFetch; }
+  ok('a page outside the Studio addresses never rings or probes the doorbell; the Studio itself does'); }
 console.log(`\n${n} Claude watcher checks passed`); process.exit(0);
