@@ -33,7 +33,9 @@
       out.push({ id, module: str(g.module, 120), moduleLabel: str(g.label || g.module, 160) || 'General', text: str(q.text, 600), why: str(q.why, 600), priority: str(q.priority, 20), kind: str(q.kind, 40),
         sources: arr(q.sources).slice(0, 6).map(s => ({ type: str(obj(s).type, 40), ref: str(obj(s).ref, 160), quote: str(obj(s).quote, 240) })),
         status: STATUSES.includes(e.status) ? e.status : 'toask', note: multi(e.note), evidence: e.evidence ? cleanEvidence(e.evidence, obj(e.evidence).confidence) : null, made: obj(e.made),
-        live: l ? cleanEvidence(l.evidence, l.confidence) : null }); }); });
+        live: l ? cleanEvidence(l.evidence, l.confidence) : null,
+        // an answer Claude read in a saved call transcript (session_questions save_answers); a proposal until a person accepts it
+        proposed: e.proposed && typeof e.proposed === 'object' && str(e.proposed.answer, 600) ? { answer: str(e.proposed.answer, 600), quote: str(e.proposed.quote, 500), speaker: str(e.proposed.speaker, 80), at: str(e.proposed.at, 40) } : null }); }); });
     return out;
   }
 

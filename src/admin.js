@@ -439,7 +439,7 @@
     try { list = (await API.get(`/api/admin/projects/${id}/members`, { noAuthRedirect: true })).members; } catch (e) { return toast(e.message, 4000, true); }
     drawer('Members — ' + p.name, `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Role</th><th></th></tr></thead><tbody>${list.map(m => `<tr><td><b>${esc(m.name)}</b><div class="xs muted">${esc(m.email)}</div></td><td>${chip(m.role === 'owner' ? 'r-super' : m.role === 'viewer' ? 'h-stale' : 'h-healthy', m.role)}</td><td><button class="btn sm" data-act="adminRemoveMember" data-id="${esc(id)}" data-uid="${esc(m.id)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">No members. Add an owner below.</td></tr>'}</tbody></table></div>
       <h3 style="margin:18px 0 6px">Add or change a member</h3><label class="afld">Email of an existing account<input id="am_email" type="email"></label>
-      <label class="afld">Role<select id="am_role"><option value="owner">Owner (full control)</option><option value="editor" selected>Editor</option><option value="viewer">Viewer (read-only)</option></select></label>`,
+      <label class="afld">Role<select id="am_role"><option value="owner">Owner (full control)</option><option value="editor">Editor</option><option value="viewer" selected>Viewer (read-only)</option></select></label>`,
       `<button class="btn" data-act="closeDrawer">Close</button><button class="btn primary" data-act="adminAddMember" data-id="${esc(id)}">Save member</button>`);
   }
   ACT.admMembers = a => membersDrawer(a.getAttribute('data-id')); ACT.adminMembers = ACT.admMembers;

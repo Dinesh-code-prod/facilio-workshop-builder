@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<!-- Hand-run test of the meeting question card (not part of the app). Open in Chrome or Edge 116+, press Pop out, then join any call. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meeting card test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style id="card-css">
+  :root { --blue:#0024D6; --ink:#283648; --cap:#607796; --line:#EAE9E9; --line2:#DBDBDB; --amber:#B7791F; --green:#2E7D32; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Roboto, Arial, sans-serif; color: var(--ink); background:#FAFAFA; }
+  button, input, textarea { font-family: inherit; }
+  .btn { height:36px; padding:0 14px; border-radius:8px; border:1px solid var(--line2); background:#fff; color:var(--ink); font-size:14px; font-weight:500; cursor:pointer; }
+  .btn:hover { background:#F5F5F5; }
+  .btn:focus-visible, .chip:focus-visible, input:focus, textarea:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,36,214,.15); }
+  .btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.primary:hover { background:#001DB0; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:12px; width:100%; max-width:380px; }
+  .row { display:flex; align-items:center; gap:8px; }
+  .cap { font-size:12px; color:var(--cap); }
+  .title { font-size:16px; font-weight:500; }
+  .q { font-size:16px; font-weight:500; line-height:1.4; }
+  .chip { font-size:12px; padding:4px 8px; border-radius:4px; border:1px solid var(--line2); background:#fff; color:var(--ink); cursor:pointer; }
+  .bar { height:4px; border-radius:4px; background:var(--line); overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--blue); transition: width .3s; }
+  .qbox { border:1px solid var(--line); border-radius:12px; padding:14px; display:flex; gap:14px; align-items:flex-start; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  input[type=text], input[type=number], textarea { border:1px solid var(--line2); border-radius:8px; padding:8px 10px; font-size:14px; color:var(--ink); width:100%; }
+  .notes div { font-size:13px; color:var(--cap); }
+  .over { font-size:12px; color:var(--amber); }
+  .hidden { display:none !important; }
+  .setup { max-width:760px; margin:32px auto; padding:0 16px; display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:24px; align-items:start; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  kbd { font-size:11px; border:1px solid var(--line2); border-radius:4px; padding:0 4px; color:var(--cap); }
+  body.pip { background:#fff; }
+  body.pip .card { border:none; max-width:none; padding:12px; }
+</style>
+</head>
+<body>
+<div class="setup" id="setup">
+  <div class="panel">
+    <div class="title">Meeting card test</div>
+    <div class="cap">One question per line. Add minutes after a bar, for example: <code>Who approves P1 work orders? | 3</code>. Lines without minutes get 2.</div>
+    <textarea id="src" rows="10">Which work orders need approval before work starts? | 3
+Do approval levels change with priority? | 3
+Who assigns work orders to technicians today? | 2
+What response and resolution times apply per priority? | 3
+Do technicians close work orders on mobile? | 2
+Which work order reports does management review weekly? | 2</textarea>
+    <div class="row">
+      <label class="cap" for="len" style="white-space:nowrap">Meeting length (min)</label>
+      <input id="len" type="number" min="5" max="240" step="5" value="60" style="width:90px">
+    </div>
+    <div id="err" class="over hidden"></div>
+    <div class="row">
+      <button class="btn" id="load">Load questions</button>
+      <button class="btn" id="copy">Copy results</button>
+    </div>
+    <div class="cap">Shortcuts in the card: <kbd>A</kbd> answered, <kbd>P</kbd> park, <kbd>S</kbd> skip, <kbd>Space</kbd> pause. Your notes stay in this browser only.</div>
+    <div id="pipmsg" class="cap"></div>
+  </div>
+
+  <div id="home">
+    <div class="card" id="card">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="cap">Live meeting</div><div class="title">Question card</div></div>
+        <div class="row" style="gap:6px">
+          <span id="clock" class="cap" style="font-variant-numeric:tabular-nums">00:00 / 60:00</span>
+          <button class="btn" id="pause" aria-label="Pause timer" style="width:36px;padding:0">&#10074;&#10074;</button>
+        </div>
+      </div>
+      <div><div class="bar"><div id="bar"></div></div><div id="prog" class="cap" style="margin-top:6px"></div></div>
+      <div class="qbox">
+        <svg width="58" height="58" viewBox="0 0 58 58" style="flex:none" aria-hidden="true">
+          <circle cx="29" cy="29" r="25" fill="none" stroke="#EAE9E9" stroke-width="4"/>
+          <circle id="ring" cx="29" cy="29" r="25" fill="none" stroke="#0024D6" stroke-width="4" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="0" transform="rotate(-90 29 29)"/>
+          <text id="left" x="29" y="33" text-anchor="middle" font-size="13" font-weight="500" fill="#283648">0:00</text>
+        </svg>
+        <div style="min-width:0">
+          <div id="q" class="q"></div>
+          <div id="over" class="over hidden" style="margin-top:6px">Over time. Move on or park it?</div>
+        </div>
+      </div>
+      <input id="note" type="text" placeholder="What the customer said, then Enter" aria-label="Note">
+      <div id="notes" class="notes"></div>
+      <div class="row">
+        <button class="btn primary" id="ans" style="flex:1">Answered</button>
+        <button class="btn" id="park">Park</button>
+        <button class="btn" id="skip">Skip</button>
+      </div>
+      <div id="next" class="cap"></div>
+      <div class="row cap" style="border-top:1px solid #EAE9E9;padding-top:10px;gap:14px">
+        <span><span class="dot" style="background:var(--green)"></span><span id="cA">0</span> answered</span>
+        <span><span class="dot" style="background:var(--amber)"></span><span id="cP">0</span> parked</span>
+        <span><span class="dot" style="background:var(--cap)"></span><span id="cS">0</span> skipped</span>
+      </div>
+      <button class="btn" id="pop">Pop out over the call</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const card = $('card');
+  let Q = [], i = 0, left = 0, el = 0, total = 3600, paused = false, pipWin = null;
+
+  const fmt = s => { const a = Math.abs(s); return (s < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0'); };
+  const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+  function parse(text) {
+    return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const [q, m] = l.split('|').map(s => s.trim());
+      const min = Number(m);
+      return { q, t: Math.round((Number.isFinite(min) && min > 0 ? min : 2) * 60), status: 'open', notes: [] };
+    }).filter(x => x.q);
+  }
+
+  function load() {
+    const parsed = parse($('src').value), len = Number($('len').value);
+    if (!parsed.length) return showErr('Add at least one question.');
+    if (!Number.isFinite(len) || len < 5) return showErr('Meeting length must be 5 minutes or more.');
+    showErr('');
+    Q = parsed; i = 0; el = 0; total = Math.round(len * 60); paused = false;
+    ['A', 'P', 'S'].forEach(k => $('c' + k).textContent = '0');
+    render();
+  }
+  function showErr(t) { $('err').textContent = t; $('err').classList.toggle('hidden', !t); }
+
+  function render() {
+    $('notes').innerHTML = '';
+    if (i >= Q.length) {
+      $('q').textContent = Q.length ? 'All questions covered. Use Copy results.' : 'Load questions to start.';
+      $('next').textContent = ''; $('prog').textContent = Q.length + ' of ' + Q.length;
+      $('bar').style.width = '100%'; $('over').classList.add('hidden'); $('left').textContent = '-';
+      $('ring').setAttribute('stroke-dashoffset', '157'); return;
+    }
+    const x = Q[i];
+    $('q').textContent = x.q;
+    $('prog').textContent = 'Question ' + (i + 1) + ' of ' + Q.length;
+    $('bar').style.width = Math.round(i / Q.length * 100) + '%';
+    $('next').textContent = Q[i + 1] ? 'Next: ' + Q[i + 1].q : 'Last question';
+    x.notes.forEach(addNoteEl);
+    left = x.t; tick();
+  }
+
+  function tick() {
+    $('clock').textContent = mmss(el) + ' / ' + mmss(total);
+    const x = Q[i]; if (!x) return;
+    $('ring').setAttribute('stroke-dashoffset', String(Math.round(157 * (1 - Math.max(left, 0) / x.t))));
+    $('left').textContent = fmt(left);
+    const over = left < 0;
+    $('ring').setAttribute('stroke', over ? '#B7791F' : '#0024D6');
+    $('over').classList.toggle('hidden', !over);
+  }
+
+  function addNoteEl(t) { const d = document.createElement('div'); d.textContent = '· ' + t; $('notes').appendChild(d); }
+  function addNote(t) { if (!Q[i]) return; Q[i].notes.push(t); addNoteEl(t); }
+
+  const MARK = { A: 'answered', P: 'parked', S: 'skipped' };
+  function mark(k) {
+    if (i >= Q.length) return;
+    Q[i].status = MARK[k]; Q[i].spent = Q[i].t - left;
+    $('c' + k).textContent = String(Number($('c' + k).textContent) + 1);
+    i++; render();
+  }
+
+  function togglePause() {
+    paused = !paused;
+    $('pause').innerHTML = paused ? '&#9654;' : '&#10074;&#10074;';
+    $('pause').setAttribute('aria-label', paused ? 'Resume timer' : 'Pause timer');
+  }
+
+  function results() {
+    return Q.map((x, n) => (n + 1) + '. [' + x.status + (x.spent != null ? ', ' + fmt(x.spent) : '') + '] ' + x.q
+      + x.notes.map(t => '\n   - ' + t).join('')).join('\n');
+  }
+
+  // Keys work in the main page and in the pop-out window.
+  function onKey(e) {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    const k = e.key.toUpperCase();
+    if (MARK[k]) { e.preventDefault(); mark(k); }
+    else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+  }
+
+  async function popOut() {
+    if (pipWin) { pipWin.close(); return; }
+    if (!('documentPictureInPicture' in window)) {
+      $('pipmsg').textContent = 'This browser cannot float a window on top. Use Chrome or Edge 116 or later.';
+      return;
+    }
+    try {
+      pipWin = await documentPictureInPicture.requestWindow({ width: 380, height: 600 });
+    } catch (err) {
+      $('pipmsg').textContent = 'The pop-out was blocked: ' + err.message; return;
+    }
+    // Copy the fonts and styles, then move the live card into the floating window.
+    document.querySelectorAll('link[rel=stylesheet], style').forEach(n => pipWin.document.head.appendChild(n.cloneNode(true)));
+    pipWin.document.title = 'Meeting card';
+    pipWin.document.body.classList.add('pip');
+    pipWin.document.body.appendChild(card);
+    pipWin.document.addEventListener('keydown', onKey);
+    $('pop').textContent = 'Put the card back';
+    $('pipmsg').textContent = 'The card is floating. Drag it next to your call window.';
+    pipWin.addEventListener('pagehide', () => {
+      $('home').appendChild(card);
+      $('pop').textContent = 'Pop out over the call';
+      $('pipmsg').textContent = '';
+      pipWin = null;
+    });
+  }
+
+  $('load').onclick = load;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(results()); $('pipmsg').textContent = 'Results copied.'; }
+    catch { $('pipmsg').textContent = 'Copy failed. Select the text below instead.'; console.log(results()); }
+  };
+  $('ans').onclick = () => mark('A');
+  $('park').onclick = () => mark('P');
+  $('skip').onclick = () => mark('S');
+  $('pause').onclick = togglePause;
+  $('pop').onclick = popOut;
+  $('note').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.value.trim()) { addNote(e.target.value.trim()); e.target.value = ''; } });
+  document.addEventListener('keydown', onKey);
+
+  setInterval(() => { if (paused || !Q.length) return; el++; if (i < Q.length) left--; tick(); }, 1000);
+  load();
+})();
+</script>
+</body>
+</html>

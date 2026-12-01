@@ -89,4 +89,9 @@ t('after a session: answered, open, said and missed, per module of the session',
   assert.equal(by('Asset Management').answered.length + by('Asset Management').open.length, 0, 'a skipped question is neither answered nor missed'); assert.equal(by('Asset Management').missed.length, 1, 'a finding goes to the module its words mention');
   assert.equal(by('').open.length, 1); assert.equal(by('').missed.length, 1); assert.deepEqual(L.afterReport(null, [], []), []);
 });
+t('an answer Claude found in a transcript shows as a proposal; a settled or empty one is not invented', () => {
+  const id = list0()[0].id, id2 = list0()[1].id; const doc = { q: { [id]: { status: 'toask', proposed: { answer: 'Monthly PM for all plants', quote: 'We run it monthly', speaker: 'Priya', at: '00:03', transcriptId: 'tr_1' } }, [id2]: { proposed: { answer: '' } } } };
+  const l = L.questionList(prepared(), doc, {}); assert.deepEqual(l[0].proposed, { answer: 'Monthly PM for all plants', quote: 'We run it monthly', speaker: 'Priya', at: '00:03' }); assert.equal(l[0].status, 'toask');
+  assert.equal(l[1].proposed, null, 'a proposal without an answer is ignored'); assert.equal(list0()[0].proposed, null);
+});
 console.log(n + ' workshop logic checks passed');

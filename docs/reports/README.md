@@ -6,6 +6,7 @@ Audits, reviews and status reports, each with a date. They describe how things w
 |---|---|
 | [AUDIT-2026-11-04.md](AUDIT-2026-11-04.md) | Audit, 4 Nov 2026 (Part E step 0, and the "audit first" of Part D) |
 | [GUIDES-AND-DOCUMENTS-ANALYSIS-2026-11-08.md](GUIDES-AND-DOCUMENTS-ANALYSIS-2026-11-08.md) | Guides, UAT guide, solution document and imported documents: what exists, what was missing (8 Nov 2026) |
+| [MEETING-COPILOT-FEASIBILITY-2026-11-30.md](MEETING-COPILOT-FEASIBILITY-2026-11-30.md) | Meeting Copilot: can Studio hear customer meetings live, suggest questions and save findings? Options, costs, open-source references (30 Nov 2026) |
 | [MASTER-ASSESSMENT-2026-11-06.md](MASTER-ASSESSMENT-2026-11-06.md) | Master transformation: assessment and plan (6 Nov 2026) |
 | [QA-FULL-PRODUCT-2026-11-27/](QA-FULL-PRODUCT-2026-11-27/README.md) | Full product QA and remediation: feature inventory, flow map, test register, defects and fixes, outstanding items (27 Nov 2026) |
 | [REDIRECTS-2026-11-25.md](REDIRECTS-2026-11-25.md) | Every button that jumps to another page, page by page, kept or removed by rule (25 Nov 2026) |

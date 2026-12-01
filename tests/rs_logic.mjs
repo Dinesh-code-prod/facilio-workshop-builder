@@ -1,5 +1,5 @@
 // Requirement session transcripts and findings (work/server/_rsapi.mjs): cleaning, merging, replacing, limits. A decided finding is never overwritten.
-import assert from 'node:assert/strict'; import { cleanFinding, mergeFindings, upsertTranscript, KINDS, LIMITS } from '../work/server/_rsapi.mjs';
+import assert from 'node:assert/strict'; import { cleanFinding, mergeFindings, upsertTranscript, mergeAnswers, KINDS, LIMITS } from '../work/server/_rsapi.mjs';
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ok  ' + name); }; const NOW = '2026-11-06T10:00:00Z';
 t('a finding is cleaned; an unknown kind or an empty text is dropped', () => {
   assert.deepEqual(cleanFinding({ kind: ' PROMISE ', text: '  We will\nmigrate  assets ', quote: 'q', speaker: 'Asha', at: '00:12:03' }), { kind: 'promise', text: 'We will migrate assets', quote: 'q', speaker: 'Asha', at: '00:12:03', ref: '', module: '' });
@@ -37,5 +37,23 @@ t('contract checks and imported documents: three more kinds, a contract referenc
   const b = mergeFindings([], 'brd', [{ kind: 'gap', text: 'SMS alerts' }], NOW), m = mergeFindings(b.items, 'msa', [{ kind: 'outside_contract', text: 'Arabic support', ref: 'p.4 section 2.1' }], NOW); assert.equal(m.items.length, 2);
   const again = mergeFindings(m.items, 'msa', [{ kind: 'not_discussed', text: 'Dashboards' }], NOW); assert.deepEqual(again.items.map(f => f.transcriptId + ':' + f.kind).sort(), ['brd:gap', 'msa:not_discussed'], 'a new contract check replaces only the open contract checks');
   const d = upsertTranscript([], { title: 'Client requirements', source: 'document', ref: 'doc:req.xlsx:100', text: '[Sheet: Needs]\nPortal | Arabic labels | High' }, NOW); assert.equal(d.items[0].source, 'document'); assert.equal(upsertTranscript(d.items, { source: 'document', ref: 'doc:req.xlsx:100', text: '[Sheet: Needs]\nPortal | Arabic labels | Low' }, NOW).items.length, 1);
+});
+t('a proposed answer is kept only when its quote is in the transcript, and never changes a question a person settled', () => {
+  const tr = { id: 'tr_3', text: 'Priya: When the facility director is away, the deputy manager approves the work orders. Sam: Noted.' };
+  const room = { q: { q_done: { status: 'answered', note: 'Told us earlier' }, q_skip: { status: 'skipped' }, q_asked: { status: 'asked', note: 'keep me' } } };
+  const r = mergeAnswers(room, tr, [
+    { questionId: 'q_asked', answer: 'The deputy manager approves when the director is away', quote: 'the deputy manager approves the work orders', speaker: 'Priya', at: '00:12' },
+    { questionId: 'q_new', answer: 'Deputy approves', quote: 'THE deputy   manager approves, the work orders!' },
+    { questionId: 'q_made_up', answer: 'Vendors get portal access', quote: 'vendors get portal access in phase one' },
+    { questionId: 'q_done', answer: 'x', quote: 'the deputy manager approves the work orders' },
+    { questionId: 'q_skip', answer: 'x', quote: 'the deputy manager approves the work orders' },
+    { questionId: '__proto__', answer: 'x', quote: 'the deputy manager approves the work orders' },
+    { questionId: 'q_short', answer: 'x', quote: 'Noted' }, { questionId: 'q_none', quote: 'the deputy manager approves the work orders' }, null, 'x'
+  ], NOW);
+  assert.equal(r.added, 2); assert.equal(r.dropped, 8, 'invented quotes, settled questions, unsafe ids, short quotes and missing answers are dropped');
+  assert.equal(r.doc.q.q_asked.status, 'asked', 'the status is never changed: a person accepts'); assert.equal(r.doc.q.q_asked.note, 'keep me'); assert.equal(r.doc.q.q_asked.proposed.speaker, 'Priya'); assert.equal(r.doc.q.q_asked.proposed.transcriptId, 'tr_3');
+  assert.ok(r.doc.q.q_new.proposed, 'case, spacing and punctuation do not matter in the quote check'); assert.equal(r.doc.q.q_new.status, undefined);
+  assert.equal(r.doc.q.q_done.proposed, undefined); assert.equal(r.doc.q.q_skip.proposed, undefined); assert.equal(r.doc.q.q_made_up, undefined); assert.equal(Object.getPrototypeOf(r.doc.q), Object.prototype);
+  assert.equal(mergeAnswers(null, tr, 'x', NOW).added, 0); assert.deepEqual(mergeAnswers(null, null, [{ questionId: 'a', answer: 'b', quote: 'the deputy manager approves' }], NOW).doc, { q: {} });
 });
 console.log(n + ' requirement session store checks passed');

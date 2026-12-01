@@ -53,6 +53,7 @@ The shell that draws the menu and top bar, loads the project, and the helpers ev
 | [seefacilio.js](seefacilio.js) | Product Tour: what Facilio really looks like, shown as real product screens on sample data, grouped the way a customer thinks (raise and track work, know your assets, quotes and invoices, field... |
 | [session.js](session.js) | Session expiry and keeping what a person typed. |
 | [settings.js](settings.js) | Project Settings & Exports: project details, people, project members (app access), customer access, configuration source, JSON exports A–E (versioned schemas), and the audit trail. |
+| [recovery.js](recovery.js) | Project Settings › Recovery: the Recycle bin (records deleted in the last 30 days) and earlier versions of the important documents; a project owner restores either (server: work/server/_safety.mjs). |
 | [shell.js](shell.js) | Shell: authentication, project list & creation, workspace navigation, shared UI utilities, event delegation. |
 | [showcase.js](showcase.js) | Explore Facilio (Customer Showcase): Facilio modules and updates the implementation team chooses to show a customer, and the customer's "I'm interested" requests. |
 | [teamguide.js](teamguide.js) | Team guide: a roadmap-style walkthrough of what a teammate can do at each delivery stage, with a button that opens the right page. |
