@@ -1,5 +1,30 @@
 # Handoff
 
+**INTERNAL TEAM ONLY, PRE-SESSION GUIDE, OTTO NUDGES FOR JIRA (1 Dec 2026, made on branch `feat/facilio-reference-ds`, cherry-picked onto main in the worktree `D:\facilio\fwb-integrate`, pushed to main and feat/simpler-studio, deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu").
+- **Switched off in `src/features.js`, nothing deleted** (list and reasons in `archive/hidden-tabs/README.md`, "Switched off on 1 Dec 2026"):
+  - the customer side and Preview as customer
+  - the showcase pages
+  - the opening tree intro and sign-in animations (the sign-in page shows the grown tree as a still, `public/brand/tree-grown.webp` from `tools/tree-still.mjs`)
+  - Tasks, Tickets, Support Desk and Customer mail
+  - Tabs & Layouts
+  - the admin Dashboard
+- **How the switch works:**
+  - Links to a hidden page land on the Dashboard, and buttons to them are hidden.
+  - On the server, task reminders, the task digest, stage tasks and the hourly mail search are paused (`TASKS_PAUSED`, `MAIL_OFF`; tests turn them on with `tests/_tasks_on.mjs`).
+  - Otto's lifecycle nudges use plan-timeline signals only.
+- **Sidebar:**
+  - Home; PMO (kept exactly as the user set it on 27 Nov); 1. Contract & plan; 2. Requirement sessions; 3. Solution design; 3. Module design; 4. BRD & sign-off; 5. UAT & FTR; 6. Training guides; 7. Go-live & handover; Files & links; Claude & tools; Help; Settings.
+  - The stage names are also in `ROADMAP` (`_portfolio.mjs`, `src/timeline.js`) and the admin `STAGES`.
+- **Pre-session guide:** Requirement schedule > Pre-session guide downloads one HTML file to e-mail the customer (`src/prepguidehtml.js`).
+  - The card "Pre-session guide: the part for this contract" asks the person's Claude (job `prep_guide`, AI task `prepguide`, read with `get_task_pack`, saved with `save_draft`).
+  - A project owner approves it, and only then does the guide include it.
+- **Otto nudges for Jira:** Jira pushes issue events to the webhook `jira` (`work/work.json`; HMAC with the plain secret `jira-webhook`). `work/server/_jira.mjs` stores them as read-only `jira` records, Otto tells a new assignee once, and the daily sweep lists Jira issues due within 3 days or overdue. Settings: Project Settings > People & access > Jira. One-time setup: `docs/operations/JIRA-WEBHOOK.md`.
+- **Not merged on purpose:** three older commits on `feat/facilio-reference-ds` stay off main until the user decides: the guides one-Ask-Claude flow (055283c), the connector tool merge 40 to 32 (08ed971; everyone would have to re-add the connector) and Facilio Run (8c15828).
+- **Not checked:**
+  - a real Jira delivery (needs the secret and a Jira admin)
+  - a real Claude run of `prep_guide`
+  - the Team Guide films (they still show the old menu)
+
 **QA AFTER THE BRD: UAT, FTR, guides, tasks and mail, go-live, handover, solution document (30 Nov 2026, branch `qa/full-product-2026-11-27` in the worktree `D:\facilio\fwb-qa`; merged into main and feat/simpler-studio and pushed 30 Nov 2026, NOT deployed).** Report: `docs/reports/QA-POST-BRD-2026-11-30.md`.
 - **Fixed (9):** confirmed requirements under a module outside the scope were counted nowhere (go-live said none existed, UAT drafted no test case); the demo's BRD and solution document showed 0 modules (scope and module names in the wrong shape); "video" guide requests failed at save (recipe named `vidguide`, now `vidscript`); the UAT guide preview showed raw table text; the Jira CSV let a formula through and mapped Low to Lowest; "Back to Uatrun"; a dead UAT blocker link; a self-contradicting go-live note.
 - **New guards:** `tests/ui/postbrd-journey-check.mjs` (20 steps, UAT to go-live; 7 fail on the old code); assertions in `tests/demo_project.mjs` and `tests/work_adapter.mjs`. After deploying, an admin resets the demo project so it picks up the new seed.

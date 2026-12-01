@@ -1,6 +1,7 @@
 // A deleted project goes quiet (user, 30 Nov 2026: "if we delete a project, it should not push anything again to people"). Deleting archives the project
 // (DELETE /api/projects/:id); nothing in it may reach anyone afterwards: the due-task sweep and its Teams messages, Claude's job list and claims, the
 // Teams task digest, my_tasks, and the admin owner nudge. Two projects with the same overdue task and waiting job; one is deleted. Stand-in platform as tests/notify.mjs.
+import './_tasks_on.mjs';   // Tasks and their reminders are switched off for now; this tests them as they work when switched on
 import assert from 'node:assert/strict';
 import handler from '../work/server/api.mjs';
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('  ok  ' + name); };
