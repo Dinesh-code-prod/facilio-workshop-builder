@@ -1,6 +1,6 @@
 # Handoff
 
-**PRE-SESSION GUIDE AND THE OTTO-JIRA PLAN (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).**
+**PRE-SESSION GUIDE AND THE OTTO-JIRA PLAN (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, pushed 2 Dec 2026, NOT deployed).**
 - **Pre-session guide (built):** Kick-off, plan and schedule > Requirement schedule > **Pre-session guide** downloads one HTML file to e-mail the customer. It holds the sessions, what to bring, the modules in scope (from the standard module guides: who should join, what to bring, the questions we will ask) and "From your contract".
   - Code: `src/prepguidehtml.js` (it also holds the Learn & Prepare text that `src/prepare.js` now reads) and `V.prepGuideData` / `ACT.wpPrepGuide` in `src/wsplan.js`. Test: `tests/prep_guide_html.mjs`.
   - Checked in the browser with two sessions held in memory. A real e-mail send was not checked.
@@ -13,7 +13,7 @@
   - **Test:** `tests/jira_hook.mjs`.
   - **Not checked:** a real Jira delivery and its signature header, which comes from Jira's documentation via a third-party guide.
 
-**INTERNAL TEAM ONLY: PAGES SWITCHED OFF, NEW SIDEBAR (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu"); list and reasons in `archive/hidden-tabs/README.md` ("Switched off on 1 Dec 2026").
+**INTERNAL TEAM ONLY: PAGES SWITCHED OFF, NEW SIDEBAR (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, pushed 2 Dec 2026, NOT deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu"); list and reasons in `archive/hidden-tabs/README.md` ("Switched off on 1 Dec 2026").
 - **Switched off in `src/features.js`, nothing deleted:**
   - the customer side and Preview as customer
   - the showcase pages
@@ -36,7 +36,7 @@
   - HTML-by-e-mail for the pre-session guide (Learn & Prepare, Module guides) is the next idea.
 - **This commit carries only this change.** Another session's uncommitted QA changes in `api.mjs`, `package.json` and others were left as they were.
 
-**GUIDES, UAT GUIDE AND FTR: ONE ASK-CLAUDE FLOW (27 Nov 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Plan and status: `docs/plans/GUIDES-UAT-FTR-FLOW-2026-11-27.md`.
+**GUIDES, UAT GUIDE AND FTR: ONE ASK-CLAUDE FLOW (27 Nov 2026, branch `feat/facilio-reference-ds`, committed, pushed 2 Dec 2026, NOT deployed).** Plan and status: `docs/plans/GUIDES-UAT-FTR-FLOW-2026-11-27.md`.
 - Training, UAT guide and FTR pages show the FTR > UAT guide > Training path, Claude's status line and one Ask-Claude form; Claude's drafts are filed as guides; the live org package travels with guide and FTR requests. The guide document scrolls inside its box.
 - Not checked: a real Claude run end to end; `tests/ui/guide-draft-check.mjs` stops at a reload where the "Text you had not saved" box covers the page (not confirmed whether it predates this change).
 - Left uncommitted on purpose: another session's QA work (BRD lock in api.mjs, kickoff.js, quickfacts.js, rangefilter.js, package.json, .gitignore, launch.json, tests/ui route fixes, new tests and tools/qa-run-ui.mjs).
