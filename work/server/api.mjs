@@ -1732,7 +1732,9 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
       const row = await dbGet('ho', id); const r = row && row.value; if (!r || r.user !== s.id) throw new HttpError(404, 'That hand-off was not found'); if (Date.parse(r.exp) < Date.now()) throw new HttpError(410, 'This hand-off has expired');
       let keep = { result: text }; if (text.length > 60000) { const put = await CTX.files.put({ filename: 'handoff-' + id + '-answer.txt', body: text, content_type: 'text/plain', private: true }); keep = { result: '', resFile: put.file_id }; }   // a database value holds about 128 KB
       if (r.resFile) { try { await CTX.files.delete(r.resFile, { private: true }); } catch (e) { } }
-      await dbPut('ho', id, Object.assign({}, r, { result: '', resFile: '' }, keep, { exp: new Date(Date.now() + 864e5).toISOString() })); await audit(r.project, s.id, 'claude-handoff-result', 'connector · ' + text.length + ' chars'); return { received: true, message: 'Delivery Studio has your answer. The person sees it as a preview and confirms it there; nothing is saved until then. Also show the answer in this chat, in case the Delivery Studio page was closed.' }; }
+      await dbPut('ho', id, Object.assign({}, r, { result: '', resFile: '' }, keep, { exp: new Date(Date.now() + 864e5).toISOString() })); await audit(r.project, s.id, 'claude-handoff-result', 'connector · ' + text.length + ' chars');
+      try { if (CTX.broadcast) await CTX.broadcast({ type: 'handoff', for: hashOf(s.email) }); } catch (e) { /* over the realtime budget: the page still checks every 4 seconds */ }   // content-free: the open page fetches the answer at once
+      return { received: true, message: 'Delivery Studio has your answer. The person sees it as a preview and confirms it there; nothing is saved until then. Also show the answer in this chat, in case the Delivery Studio page was closed.' }; }
   };
   // ---------- demo project ----------
   // One per person, with example data in every section, so the Team Guide can send people to a project where each page already shows what good looks like.

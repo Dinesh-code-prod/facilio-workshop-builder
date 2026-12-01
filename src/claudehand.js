@@ -57,14 +57,17 @@
     if (!o.dest && !(o.files || []).length && S.project) { try { const r = await V.claudeSubmit(Object.assign({}, o, { prompt })); return { ok: true, said: 'Sent to Claude through the connector. The chat on the side shows its progress.', id: r.id }; } catch (e) { toast((e.message || 'Could not send the request') + ' Opening Claude instead.', 6000, true); } }
     return V.claudeLaunch(Object.assign({}, o, { prompt }), o.dest || 'web'); };
 
-  let HO = null; let poll = null;
-  const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } };
+  let HO = null; let poll = null; let pollNow = null; let pollBusy = false;
+  const stopPoll = () => { if (poll) { clearInterval(poll); poll = null; } pollNow = null; };
   function startPoll(r, quiet) { stopPoll(); if (!r.id || !HO) return; const id = r.id, pid = S.project.id; const until = Date.parse(r.expires) || Date.now() + 3600e3; let bad = 0;
-    poll = setInterval(async () => {
+    const tick = async () => {
       if (!HO || (!quiet && !document.getElementById('hoR'))) { stopPoll(); return; }
       if (Date.now() > until) { stopPoll(); if (quiet) { HO = null; V.asstSay('No answer arrived and this request has expired. If Claude finished, press Import from Claude and paste its reply.'); return; } setStatus('No answer has arrived and the hand-off has expired. If Claude finished, paste its reply below.', true); return; }
       try { const g = await API.get(`/api/projects/${pid}/handoff/${id}`); bad = 0; if (g.status === 'done') { stopPoll(); if (quiet) { V.asstSay('Claude answered' + (HO && HO.name ? ': ' + HO.name : '') + '. Checking it now; you confirm before anything is saved.'); await bringBack(g.result); } else { const box = document.getElementById('hoR'); if (box) box.value = g.result; setStatus('Claude\'s answer arrived. Checking it now.'); await bringBack(); } } }
-      catch (e) { if (++bad < 4 && !(e.status && e.status < 500 && e.status !== 429)) return; stopPoll(); setStatus((e.message || 'The hand-off ended.') + ' If Claude finished, paste its reply below.', true); } }, 4000); }
+      catch (e) { if (++bad < 4 && !(e.status && e.status < 500 && e.status !== 429)) return; stopPoll(); setStatus((e.message || 'The hand-off ended.') + ' If Claude finished, paste its reply below.', true); } };
+    pollNow = async () => { if (pollBusy) return; pollBusy = true; try { await tick(); } finally { pollBusy = false; } };   // one check at a time, so an answer is never brought back twice
+    poll = setInterval(pollNow, 4000); }
+  if (document.addEventListener) document.addEventListener('fwb-handoff',() => { if (pollNow) pollNow(); });   // the server says Claude answered (src/notifyclient.js): check now instead of waiting up to 4 seconds
   async function bringBack(given) {
     if (!HO) return; const quiet = !!HO.quiet; const reply = given != null ? String(given) : ((document.getElementById('hoR') || {}).value || ''); if (!reply.trim()) { toast('Paste Claude\'s reply first', 4000, true); return; }
     try { const r = await API.post(HO.replyUrl || HO.url, HO.replyBody ? HO.replyBody(reply) : Object.assign({}, HO.body, { reply })); const f = HO.onReply; if (!HO.into && !quiet) closeDrawer(); HO = null; stopPoll(); if (f) await f(r); } catch (e) { toast(e.message || 'Could not read the reply', 6000, true); setStatus((e.message || 'Could not read the reply') + ' You can correct it in the box and press Bring the reply back.', true); } }
