@@ -25,4 +25,9 @@ t('Learn & Prepare reads the same text, and the Requirement schedule page has th
   const w = fs.readFileSync(new URL('../src/wsplan.js', import.meta.url), 'utf8'); assert.ok(w.includes('data-act="wpPrepGuide"') && w.includes('ACT.wpPrepGuide'));
   const b = fs.readFileSync(new URL('../build.mjs', import.meta.url), 'utf8'); assert.ok(b.includes("'src/prepguidehtml.js', 'src/prepare.js'"), 'loads before Learn & Prepare');
 });
+t('the part Claude wrote for this contract, once approved, comes right after the welcome; without it the section and its link are left out', () => {
+  const h = G.build(Object.assign({}, d, { forProject: '<h3>Your project in plain words</h3><p>Three towers in Dubai.</p>' })); assert.ok(h.includes('id="project"') && h.includes('href="#project"') && h.includes('Three towers in Dubai.'));
+  assert.ok(h.indexOf('id="start"') < h.indexOf('id="project"') && h.indexOf('id="project"') < h.indexOf('id="sessions"'), 'after the welcome, before the sessions');
+  assert.ok(!G.build(d).includes('For your project'));
+});
 console.log(n + ' pre-session guide checks passed');

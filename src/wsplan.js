@@ -23,9 +23,23 @@
       + (w ? '' : '<button type="button" class="btn primary" data-act="newSession">+ Add a session</button><button type="button" class="btn" data-act="wpImport" title="Give Claude a plan in any layout: it builds the sessions for you to review">Import a plan</button>')
       + (ss.length ? '<span class="seg wp-exp" role="group" aria-label="Export the plan"><button type="button" data-act="wpXlsx">Excel</button><button type="button" data-act="koSessDl">HTML</button><button type="button" data-act="wpPdf">PDF</button></span><button type="button" class="btn" data-act="wpPrepGuide" title="One HTML file to e-mail to the customer before the sessions: the sessions, what to bring, the modules in scope and the questions from the contract">Pre-session guide</button><button type="button" class="btn ghost" data-act="koSessView">View</button>' : '') + '</div></div>';
   }
+  // the part of the pre-session guide that follows this contract (user, 1 Dec 2026): Claude writes it (job prep_guide, AI task prepguide), a project owner approves it, the guide includes it
+  const prepDrafts = () => (I().list('ai') || []).filter(x => x.task === 'prepguide' && x.content && x.status !== 'rejected').sort((a, b) => String(b._created || '').localeCompare(String(a._created || '')));
+  const prepLatest = () => prepDrafts().find(x => x.status === 'approved') || null;
+  const prepJob = () => { const J = V.studioJobs, k = J && J.K && J.K(); return k && k.pid === S.project.id ? (k.jobs || []).find(j => j.kind === 'prep_guide' && ['waiting', 'claimed'].includes(j.status)) : null; };
+  const noRefs = t => String(t || '').replace(/\s?\[S\d+\]/g, '');   // the customer copy has no [S#] source marks
+  function prepCard() {
+    if (ro()) return ''; const l = prepDrafts(), d = l[0], ok = prepLatest(), job = prepJob(), owner = S.project.role === 'owner';
+    const state = job ? 'Claude is writing it now. The draft shows here when it is saved.' : d && d.status === 'approved' ? 'Approved by ' + esc(d.approvedBy || 'the owner') + (d.approvedAt ? ' on ' + esc(V.fmtDate(String(d.approvedAt).slice(0, 10))) : '') + '. It is in the Pre-session guide.'
+      : d ? 'Claude\'s draft is ready. Read it' + (owner ? ' and approve it' : '; a project owner approves it') + ' before it goes to the customer.' + (ok ? ' Until then the guide keeps the version approved earlier.' : '') : 'Ask Claude to write the part that follows this contract: the project in plain words, the modules and connected apps it names, what to prepare for each session, the customer\'s responsibilities and the open questions. You approve it before it goes out.';
+    return '<div class="card wp-prep"><div class="card-h"><b>Pre-session guide: the part for this contract</b><span class="small muted">Added to the standard guide the customer gets</span></div><div class="card-b"><p class="small" style="margin:0 0 10px">' + state + '</p>'
+      + (d ? '<details class="wp-prep-d"><summary class="small">Read ' + (d.status === 'approved' ? 'the approved text' : 'the draft') + '</summary><div class="small" style="margin-top:8px">' + (V.md ? V.md(noRefs(d.content)) : esc(noRefs(d.content))) + '</div></details>' : '')
+      + '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">' + (d && d.status !== 'approved' && owner ? '<button type="button" class="btn sm primary" data-act="wpPrepApprove" data-id="' + esc(d.id) + '">Approve</button>' : '')
+      + (job ? '' : '<button type="button" class="btn sm' + (d ? '' : ' primary') + '" data-act="wpPrepAsk">' + (d ? 'Ask Claude again' : 'Ask Claude to write it') + '</button>') + '</div></div></div>';
+  }
   function draftsCard() {
-    const l = ro() ? [] : drafts(); if (!l.length) return '';
-    return '<div class="card wp-drafts"><div class="card-h"><b>Plans Claude built from your files</b><span class="small muted">Review them, then add them to the plan</span></div><div class="card-b">' + l.map(x => '<div class="ev-row" style="align-items:center;gap:8px"><span class="ev-t"><b>' + esc(x.rec.title || 'Imported plan') + '</b> <span class="xs muted">' + x.plan.sessions.length + ' session' + (x.plan.sessions.length === 1 ? '' : 's') + ' · ' + esc(V.fmtDate(String(x.rec._created || '').slice(0, 10))) + '</span><div class="xs muted">' + esc(x.plan.sessions.slice(0, 3).map(s => s.title).join(' · ')) + (x.plan.sessions.length > 3 ? ' …' : '') + '</div></span><button type="button" class="btn sm primary" data-act="wpApply" data-id="' + esc(x.rec.id) + '" data-m="add">Add to the plan</button><button type="button" class="btn sm" data-act="wpApply" data-id="' + esc(x.rec.id) + '" data-m="replace">Replace the plan</button></div>').join('') + '</div></div>';
+    const l = ro() ? [] : drafts(); if (!l.length) return prepCard();
+    return prepCard() + '<div class="card wp-drafts"><div class="card-h"><b>Plans Claude built from your files</b><span class="small muted">Review them, then add them to the plan</span></div><div class="card-b">' + l.map(x => '<div class="ev-row" style="align-items:center;gap:8px"><span class="ev-t"><b>' + esc(x.rec.title || 'Imported plan') + '</b> <span class="xs muted">' + x.plan.sessions.length + ' session' + (x.plan.sessions.length === 1 ? '' : 's') + ' · ' + esc(V.fmtDate(String(x.rec._created || '').slice(0, 10))) + '</span><div class="xs muted">' + esc(x.plan.sessions.slice(0, 3).map(s => s.title).join(' · ')) + (x.plan.sessions.length > 3 ? ' …' : '') + '</div></span><button type="button" class="btn sm primary" data-act="wpApply" data-id="' + esc(x.rec.id) + '" data-m="add">Add to the plan</button><button type="button" class="btn sm" data-act="wpApply" data-id="' + esc(x.rec.id) + '" data-m="replace">Replace the plan</button></div>').join('') + '</div></div>';
   }
   V.wsplan = { bar, guide, draftsCard, mount() { I().load(['ai']); } };
   const download = (name, blob) => V.download(name, blob);
@@ -47,8 +61,16 @@
     const keys = new Set(Object.keys(by).filter(k => (by[k] || []).length && L.BY[k]));
     sd.sessions.forEach(x => (x.modules || []).forEach(m => { const g = L.forModule(m); if (g) keys.add(g.key); }));
     L.MODS.forEach(m => { if ([m.name, m.short].some(n => n && said.includes(String(n).toLowerCase().replace(/s$/, '')))) keys.add(m.key); });   // sessions named by the module's words
-    return { customer: S.project.customer, project: S.project.name, consultant: S.user && S.user.name, sessionData: sd, modules: L.MODS.filter(m => keys.has(m.key)), byModule: by, contract: cp.prepare || {} };
+    const fp = prepLatest();   // only an approved draft goes to the customer
+    return { customer: S.project.customer, project: S.project.name, consultant: S.user && S.user.name, sessionData: sd, modules: L.MODS.filter(m => keys.has(m.key)), byModule: by, contract: cp.prepare || {}, forProject: fp && V.md ? V.md(noRefs(fp.content)) : '' };
   };
+  ACT.wpPrepAsk = a => V.busy(a, async () => {
+    const J = V.studioJobs; if (!J || J.guard()) return;
+    const r = await J.post('/jobs', { kind: 'prep_guide', section: 'rsplan', note: 'Pre-session guide for ' + (S.project.customer || 'the customer') }); V.toast(r.duplicate ? 'That request is already waiting.' : 'Sent to Claude. Its draft shows here for you to read and approve.', 7000); J.load(true); V.render();
+  });
+  ACT.wpPrepApprove = a => V.busy(a, async () => {
+    await API().post('/api/projects/' + S.project.id + '/ai/' + encodeURIComponent(a.getAttribute('data-id')) + '/decision', { decision: 'approve' }); await I().load(['ai'], true); V.toast('Approved. The Pre-session guide now includes it.', 5000); V.render();
+  });
   ACT.wpPrepGuide = () => { try { const d = V.prepGuideData(); V.download('before-your-sessions-' + F.slug(S.project.customer || 'customer') + '.html', new Blob([root.FWBPrepGuide.build(d)], { type: 'text/html' })); V.toast('Saved. Attach the file to your e-mail to ' + (S.project.customer || 'the customer') + (d.modules.length ? '' : '. No module of the scope was found in the sessions, so the module pages are left out') + '.', 7000); } catch (e) { V.toast('The guide could not be built: ' + (e.message || 'error'), 6000, true); } };
   ACT.wpImport = () => V.busy(null, async () => {
     const J = V.studioJobs; if (ro() || !J || J.guard()) return; const f = (await V.pickFile('.xlsx,.xlsm,.xls,.csv,.docx,.pdf,.txt,.md,.html,.htm,.eml,.png,.jpg,.jpeg'))[0]; if (!f) return;
