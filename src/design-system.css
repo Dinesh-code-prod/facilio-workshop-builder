@@ -544,5 +544,6 @@ body .wb-legend .lg.ok { border-color: #29A01E; } body .wb-legend .lg.pr { borde
 body .wb-host .wb-el { cursor: grab; } body .wb-host .wb-eh { cursor: crosshair; }
 @media (max-width: 860px) { body .wb-legend { display: none; } }
 
-/* while an intro (road or tree) covers the page, the sign-in page underneath stops its own CSS animations, so the intro has the GPU to itself */
-body:has(.ri:not(.lifting)) .auth *, body:has(.cn.ti:not(.liq):not(.leafout):not(.exit):not(.out)) .auth * { animation-play-state: paused !important; }
+/* while an intro (road or tree) covers the page, the sign-in page underneath stops its own CSS animations, so the intro has the GPU to itself.
+   Not the ambient tree (.cn.ti.ambient, the sign-in background since 1 Dec 2026): it never leaves, so the headline and Open workspace stayed paused at invisible */
+body:has(.ri:not(.lifting)) .auth *, body:has(.cn.ti:not(.ambient):not(.liq):not(.leafout):not(.exit):not(.out)) .auth * { animation-play-state: paused !important; }
