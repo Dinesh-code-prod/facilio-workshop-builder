@@ -1,4 +1,5 @@
 // The hourly customer-mail search (user, 19 Nov 2026): a team member's queue check-in queues a search of THEIR mailbox once an hour; muted projects, customers and people off the team never get one. Run: node tests/mail_hourly.mjs
+import './_tasks_on.mjs';   // Tasks and the mail search are switched off for now; this tests them as they work when switched on
 import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { installJobs } from '../work/server/_jobsapi.mjs'; import { newJob } from '../work/server/_jobs.mjs';
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }

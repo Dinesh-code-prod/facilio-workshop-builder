@@ -41,3 +41,16 @@ Tabs removed earlier with no page file of their own (supportdesk, agents, agentd
 User, 30 Nov 2026: a module page keeps only **Templates**, **Fields** and **Custom buttons** (Claude fills them from the requirement sessions; custom buttons can create a module or generate or run a script). Views, Related, Automation, Requirements, Review, Internal notes and Process are no longer shown. Their code is still live, so no copy is kept here: `TABS.*` in `src/module.js`, `V.modTabBody.views` in `src/views.js`, `V.modTabsExtra` / `V.modTabBody` in `src/extras.js`.
 
 To bring one back: add its id to `SHOWN` and its entry to `shownTabs` in `V.module.html` (`src/module.js`), and draw its body from `TABS[t]` or `V.modTabBody[t]` again.
+
+## Switched off on 1 Dec 2026 (internal team only, for now)
+
+These pages are hidden by a switch in `src/features.js`, not taken out of the menu. Their code, records and connector tools stay exactly as they are, so no copy is kept here: setting the switch to `true` brings every page of that switch back (menu, buttons, links). While a switch is off, links, bookmarks and saved layouts that name its pages land on the Dashboard, and Tabs & Layouts cannot show them.
+
+| Switch | Pages and parts | Who saw it | Why it was switched off | Still running behind it |
+|---|---|---|---|---|
+| `customerSide` | Customer Introduction, Learn & Prepare, Module guides, Connecting Your Systems, Customer User Guide, Customer Portal, Preview as customer | Customer, team | The Studio is for the Facilio team for now; the customer view comes back once it is designed. Customer-facing content goes out as HTML by e-mail. | Nothing; the records stay |
+| `showcase` | Product Tour, Dashboard Gallery, Discover more, Facilio Screens, Admin > Discover more | Customer, team | Showcase pages, not delivery work | Nothing |
+| `intros` | The opening tree intro, the roadmap story after sign-in, "See how Delivery Studio helps", "Discover more" on the sign-in page | Everyone | Not needed for the team | `?intro=1` still plays the tree intro |
+| `taskTools` | Tasks (with My private tasks and Stage tasks), Tickets, Support Desk tab, Customer mail | Team | Jira and Support Desk do this work | Task records stay: UAT issues and hypercare issues are task records. The server pauses task reminders, the task digest, stage tasks and the hourly mail search (`TASKS_PAUSED` in `work/server/_missed.mjs`, `MAIL_OFF` in `work/server/_jobsapi.mjs`); set both back with the switch. |
+| `layouts` | Tabs & Layouts and its custom pages | Team | One standard menu for everyone | Saved layouts are kept and apply again when the switch is on |
+| `adminPortfolio` | Admin > Dashboard (Command center and its tabs) | Admin | One real project so far; portfolio views come back with more projects | Admin Assistant and Otto's nudges (plan timeline only) |

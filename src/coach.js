@@ -10,19 +10,18 @@
   const F = root.FWB; const { S, esc } = F; const V = root.FWBViews; const ACT = V.ACT;
   const doc = root.document;
   // stage number: [what happens, what you finish with]
-  const STAGE = {
+  const STAGE = {   // the numbered groups of the menu (src/shell.js NAV, 1 Dec 2026)
     1: ['Read the signed contract, plan the project and run the kick-off.', 'A project plan and the kick-off deck.'],
     2: ['Run the workshops with the customer. AI reads the recordings and drafts the notes.', 'Requirements, use cases and open questions.'],
-    3: ['Agree the solution module by module, then write the BRD from it.', 'A BRD the customer has signed off.'],
-    4: ['The customer tests. Every test links back to a requirement.', 'Test results and the FTR workbook.'],
-    5: ['Write the guides the customer\'s staff will use.', 'User guides and walkthroughs.'],
-    6: ['Check that everything is ready, then switch on.', 'A signed go-live checklist.'],
-    7: ['Support closely for the first weeks after go-live.', 'Hypercare reports.'],
-    8: ['Hand the project to the support team and close it.', 'The handover pack and closure report.']
+    3: ['Agree the solution module by module: the process, the state flows, forms, roles and notifications.', 'A solution the customer agrees with.'],
+    4: ['Write the BRD from the solution and get it signed.', 'A BRD the customer has signed off.'],
+    5: ['The customer tests. Every test links back to a requirement.', 'Test results and the FTR workbook.'],
+    6: ['Write the guides the customer’s staff will use.', 'User guides and walkthroughs.'],
+    7: ['Go live, support closely through hypercare, then hand over and close.', 'A signed go-live, the handover pack and the closure report.']
   };
   // groups without a stage number (the team's project-wide groups, and the customer's menu)
   const GROUP = {
-    'Home': ['Where the project stands today and what needs you.', ''], 'Tasks & mail': ['Tasks, the project mailbox and hand-offs, all the way through.', ''],
+    'Home': ['Where the project stands today and what needs you.', ''], 'Tasks & mail': ['Tasks, the project mailbox and hand-offs, all the way through.', ''], 'Files & quality': ['Notes, links and files kept with the project, and the traceability check.', ''], 'Claude & tools': ['Set up Claude, check what it sent back, and open the Facilio tools.', ''],
     'Reports': ['Status reports and what the AI drafted.', ''], 'Notes & Links': ['Notes, links and files kept with the project.', ''],
     'Customer View': ['The pages the customer sees. Switch on only what they need.', ''], 'Help': ['Set up Claude, the Team Guide and what changed lately.', ''], 'Settings': ['People, access and the menu itself.', ''],
     'Your project': ['Where your project stands: the dashboard, the contract, the scope and the plan.', 'You know the plan and what is due next.'],

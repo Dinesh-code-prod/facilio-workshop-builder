@@ -8,7 +8,7 @@ import { OPEN, LIMITS, KINDS, cleanRequest, newJob, step, brief, leaseExpired } 
 import { hashOf } from './_notify.mjs';
 import { canTake, status as helperStatus, words as helperWords, cleanUsage, mergeUsage, usageDue, cleanSkills, cleanSetup } from './_helper.mjs';
 // customer mail: switched off 13 Nov 2026, back on 19 Nov 2026 (user): each team member's Claude searches their own Outlook once an hour; turning a mail into a task stays a person's click
-const MAIL_OFF = false;
+const MAIL_OFF = !(globalThis.process && process.env && process.env.FWB_TASKS_ON === '1');   // Customer mail is switched off for now (user, 1 Dec 2026; src/features.js taskTools): no hourly mail search jobs
 const MAIL_EVERY_MIN = 60;
 export function installJobs(d) {
   const { route, ok, HttpError, me, projectAccess, pickProject, dbGet, dbPut, dbList, withLock, audit, CONNECTOR, rid, CTX } = d; const C = () => (d.ctx ? d.ctx() : CTX) || {}; const notify = d.notify || (async () => 0);

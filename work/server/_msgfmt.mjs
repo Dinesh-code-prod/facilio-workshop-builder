@@ -61,5 +61,7 @@ export const NEXT = {
   milestone_due: 'Check the work behind it is on track. If the date cannot hold, move it in the plan and tell the team why.',
   escalation: 'Talk to each owner today: get it finished, or agree a new date and write down why it slipped.',
   daily_digest: 'Start with what is overdue. Press a button below, or open Delivery Studio to update the rest.',
-  project_added: 'Open the project and read the Team Guide today, then set up Claude.'
+  project_added: 'Open the project and read the Team Guide today, then set up Claude.',
+  jira_assigned: 'Open it in Jira, check the due date and start it, or tell the reporter if it is not yours.',
+  jira_due: 'Open each one in Jira: finish it, or move its due date there and say why.'
 };

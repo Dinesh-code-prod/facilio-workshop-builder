@@ -169,7 +169,8 @@
       return { key: n, g: (w.gl || {})[n] || n, sec: (src && src.sec) || '', ik, icon: (src && src.icon) || 'flag', items: its, extra: !src, builtin: !!src, parent: Number((w.gp || {})[n]) || 0, ikSet: !!(w.gi || {})[n], renamed: !!(w.gl || {})[n] }; }).filter(g => g.items.length || all);
   }
   // the menu as shown: tabs limited to roles the person does not have are left out (the server still decides access)
-  V.wsApply = (groups, opt) => { const w = ws(); opt = opt || {}; const o = { mobile: false, role: opt.role !== undefined ? opt.role : (S.project && S.project.role) }; const out = compute(groups, w, false, o); return out.map(g => ({ g: g.g, key: g.key, sec: g.sec, ik: g.ik, icon: g.icon, parent: g.parent, ikSet: g.ikSet, renamed: g.renamed, items: g.items.map(x => [x.id, x.l, x.t, x.sub]) })); };
+  // Tabs & Layouts switched off (src/features.js): the standard menu, so a layout saved earlier can neither hide a page nor bring a hidden one back
+  V.wsApply = (groups, opt) => { const w = V.featureHidden && V.featureHidden('workspace') ? wsNorm({}) : ws(); opt = opt || {}; const o = { mobile: false, role: opt.role !== undefined ? opt.role : (S.project && S.project.role) }; const out = compute(groups, w, false, o); return out.map(g => ({ g: g.g, key: g.key, sec: g.sec, ik: g.ik, icon: g.icon, parent: g.parent, ikSet: g.ikSet, renamed: g.renamed, items: g.items.map(x => [x.id, x.l, x.t, x.sub]) })); };
   V.customPage = {
     html() {
       const id = String(S.ui.view || '').replace(/^cx_/, ''); const c = ws().custom.find(x => x.id === id); if (!c) return '<div class="page-body"><div class="notice err"><span>This page was removed from the workspace.</span></div></div>';

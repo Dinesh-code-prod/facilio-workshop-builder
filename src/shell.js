@@ -150,31 +150,31 @@
   // (for example the BRD draft, forms, state flows, the process whiteboard, configuration inputs and roles sit together in "Solution Design & Configuration", under sub-headings).
   // `sec` is the small section heading drawn above the first group of each part; `fi` is the group's Facilio icon.
   // Tabs & Layouts (src/templates.js) can rename, re-icon, reorder, add and delete groups per project on top of this.
-  // The team menu in project order: the project home, what runs the whole project, then the stages from kick-off to hypercare and closure,
-  // then support, what the customer sees, settings and the rarely needed pages. Sub-headings (subs: page id to heading) group the design pages.
+  // The team menu (user, 1 Dec 2026: "structure the sidebar tabs"): the project home, then the delivery stages in the order the documents are made
+  // (contract and plan > requirement sessions > solution design > BRD > UAT > training > go-live and handover), then the project's files and the tools.
+  // No main tab holds more than four pages; a busy stage is two main tabs that share its number (3). Groups whose pages are switched off in src/features.js
+  // (Tasks & mail, the customer pages, Show Facilio) stay listed here so a switch brings them back; they do not show while every page in them is off.
   const NAV = [
     // Home is the first tab (user, 19 Nov 2026); a project created with a contract still opens on Contract intake (ACT.createProject)
     { g: 'Home', sec: 'Project', icon: 'home', fi: 'g_dash', items: [['projdash', 'Dashboard'], ['lifecycle', 'Project cycle']] },
     // PMO (user, 27 Nov 2026: "one sidebar tab for the PMO ... where we are standing, the risks, the deliverables, the milestones"): the project's tracking in one
-    // place, a sub-admin view; the pages that were spread over BRD & sign-off and Reports live here now
+    // place, a sub-admin view; the pages that were spread over BRD & sign-off and Reports live here now (kept as it is in the 1 Dec 2026 sidebar)
     { g: 'PMO', sec: 'Project', icon: 'shield', fi: 'governance', items: [['pmo', 'PMO overview'], ['governance', 'Governance & RAID'], ['changes', 'Change Requests'], ['statusrep', 'Status reports'], ['trace', 'Traceability & quality'], ['aiwork', 'Deliverables & AI']] },
-    // the eight stages of the roadmap from the start of the project, then the project-wide tools; a busy stage is several main tabs that share its number (2, 3), so no main tab holds more than four pages
-    { g: '1. Project introduction', sec: 'Discover and define', icon: 'flag', fi: 'kickoff', items: [['msaintake', 'Contract intake'], ['intro', 'Kick-off, plan and schedule']] },
-    { g: '2. Requirement sessions', sec: 'Discover and define', icon: 'mic', fi: 'transcripts', items: [['onboarding', 'Data onboarding'], ['workshop', 'Workshop room (live call)'], ['rstrans', 'Transcripts']] },   // Data Onboarding (the sheet shown in the first session), Transcripts and Use Cases are tabs inside the first entry (src/workshubs.js)
-    { g: '2. Process & checks', sec: 'Discover and define', icon: 'flow', items: [['whiteboard', 'Process whiteboard'], ['rschecks', 'Checks & validations']] },
-    { g: '2. Module design', sec: 'Discover and define', icon: 'modules', items: [['flow', 'State flow builder'], ['modules', 'Forms & templates'], ['roles', 'Roles & access'], ['notifications', 'Notifications']] },   // user, 16 Nov 2026: a third group beside Sessions and Process & checks
-    { g: '3. Solution design & BRD', sec: 'Design and build', icon: 'modules', fi: 'g_config', items: [['solmap', 'Solution'], ['mockup', 'Mockup (Meteor)'], ['slakpi', 'KPIs & SLA']] },   // user, 13 Nov 2026: no input pages here; the whiteboard flow and Claude fill the solution (modules, flow builder, roles, notifications and configuration still open from links)
-    { g: '3. BRD & sign-off', sec: 'Design and build', icon: 'doc', items: [['brd', 'BRD Draft']] },   // Governance & RAID and Change Requests moved to PMO (user, 27 Nov 2026)   // the BRD is written from all of the above
-    { g: '4. UAT & FTR', sec: 'Design and build', icon: 'check', fi: 'ftr', items: [['ftr', 'FTR Report'], ['uatguide', 'UAT guide'], ['delivery', 'Build & test tracker'], ['kpi', 'KPI Workbooks']] },
-    { g: '5. Training guides', sec: 'Launch and support', icon: 'book', fi: 'guide', items: [['guides', 'Guides & Videos']] },
-    { g: 'Tasks & mail', sec: 'Launch and support', icon: 'mail', items: [['tasks', 'Tasks'], ['mailtab', 'Customer mail'], ['supportdesk', 'Support Desk'], ['transfers', 'Transfers'], ['golivehc', 'Go-live & hypercare']] },
-    { g: '8. Project handover', sec: 'Launch and support', icon: 'book', fi: 'g_delivery', items: [['handover', 'Handover & Closure'], ['soldoc', 'Solution document']] },   // soldoc: user, 15 Nov 2026
-    { g: 'Notes & Links', sec: 'Project', icon: 'clip', items: [['resources', 'Notes & Links'], ['docs', 'Documents & Files']] },   // docs: the project SharePoint folder, any file size (src/documents.js, 25 Nov 2026)
+    { g: '1. Contract & plan', sec: 'Discover and define', icon: 'flag', fi: 'kickoff', items: [['msaintake', 'Contract intake'], ['intro', 'Kick-off, plan and schedule']] },
+    { g: '2. Requirement sessions', sec: 'Discover and define', icon: 'mic', fi: 'transcripts', items: [['onboarding', 'Data onboarding'], ['workshop', 'Workshop room (live call)'], ['rstrans', 'Transcripts & requirements'], ['rschecks', 'Checks & validations']] },   // Transcripts, the requirements register, use cases and questions are tabs inside Transcripts (src/workshubs.js)
+    { g: '3. Solution design', sec: 'Design and build', icon: 'flow', fi: 'g_config', items: [['whiteboard', 'Process whiteboard'], ['solmap', 'Solution'], ['mockup', 'Mockup (Meteor)'], ['slakpi', 'KPIs & SLA']] },
+    { g: '3. Module design', sec: 'Design and build', icon: 'modules', items: [['flow', 'State flow builder'], ['modules', 'Forms & templates'], ['roles', 'Roles & access'], ['notifications', 'Notifications']] },
+    { g: '4. BRD & sign-off', sec: 'Design and build', icon: 'doc', items: [['brd', 'BRD Draft']] },   // Governance & RAID and Change Requests live in PMO (user, 27 Nov 2026)
+    { g: '5. UAT & FTR', sec: 'Design and build', icon: 'check', fi: 'ftr', items: [['ftr', 'FTR Report'], ['uatguide', 'UAT guide'], ['delivery', 'Build & test tracker'], ['kpi', 'KPI Workbooks']] },
+    { g: '6. Training guides', sec: 'Launch and support', icon: 'book', fi: 'guide', items: [['guides', 'Guides & Videos']] },
+    { g: '7. Go-live & handover', sec: 'Launch and support', icon: 'book', fi: 'g_delivery', items: [['golivehc', 'Go-live & hypercare'], ['handover', 'Handover & Closure'], ['soldoc', 'Solution document']] },   // soldoc: user, 15 Nov 2026
+    { g: 'Files & links', sec: 'Project', icon: 'clip', items: [['resources', 'Notes & Links'], ['docs', 'Documents & Files']] },   // docs: the project SharePoint folder, any file size (src/documents.js, 25 Nov 2026)
+    { g: 'Tasks & mail', sec: 'Launch and support', icon: 'mail', items: [['tasks', 'Tasks'], ['mailtab', 'Customer mail'], ['supportdesk', 'Support Desk']] },   // switched off (src/features.js taskTools): Jira and Support Desk do this work
     { g: 'Customer View', sec: 'Share with the customer', icon: 'spark', items: [['custintro', 'Customer Introduction'], ['prepare', 'Learn & Prepare'], ['learnlib', 'Module guides']] },
     { g: 'Show Facilio', sec: 'Share with the customer', icon: 'deck', items: [['seefacilio', 'Product Tour'], ['dashboards', 'Dashboard Gallery'], ['explore', 'Discover more'], ['demokit', 'Facilio Screens']] },
     { g: 'Customer portal', sec: 'Share with the customer', icon: 'lock', items: [['integguide', 'Connecting Your Systems'], ['guide', 'Customer User Guide'], ['portal', 'Customer Portal']] },
+    { g: 'Claude & tools', sec: 'Integrations & admin', icon: 'spark', items: [['claudesetup', 'Claude setup'], ['transfers', 'Transfers'], ['webframe', 'Facilio tools']] },   // Transfers: Claude's results waiting for a person to check them
     { g: 'Help', sec: 'Integrations & admin', icon: 'search', items: [['teamhelp', 'Team Guide'], ['whatsnew', "What's new"], ['feedback', 'Feedback'], ['privacy', 'Privacy & data']] },
-    { g: 'Claude & tools', sec: 'Integrations & admin', icon: 'spark', items: [['claudesetup', 'Claude setup'], ['webframe', 'Facilio tools']] },
     { g: 'Settings', sec: 'Integrations & admin', icon: 'gear', fi: 'g_admin', items: [['settings', 'Project Settings'], ['templates', 'Templates'], ['workspace', 'Tabs & Layouts']] }
   ];
   // group names used before 28 Oct 2026, so layouts saved against them land in the matching group of the menu above
@@ -184,6 +184,8 @@
   { const REN = { '5. Hypercare & Handover': '6. Hypercare, Handover & Closure', 'Guides & Video Studio': '5. Training & Guides', 'Support & AI': 'Support & Tickets' }; Object.keys(V.NAV_ALIAS).forEach(k => { V.NAV_ALIAS[k] = REN[V.NAV_ALIAS[k]] || V.NAV_ALIAS[k]; }); Object.assign(V.NAV_ALIAS, REN, { 'AI & Automation': 'Project', 'Project control': 'Project', 'Guides & Documentation': '5. Training & Guides', 'Administration': 'Settings' }); }
   // 5 Nov 2026: the stages were renamed to the 8-stage plan (roadmap E16); group names saved in per-project layouts and the older aliases still land in the right group
   { const R2 = { '3. Mockup & BRD': '3. Solution design & BRD', '1. Kick-off & Planning': '1. Project introduction', '1. Kick-off': '1. Project introduction', '2. Workshops & Requirements': '2. Requirement sessions', '3. Solution Design & Configuration': '3. Solution design & BRD', '4. UAT & Go-Live': '4. UAT & FTR', '5. Training & Guides': '5. Training guides', '6. Hypercare, Handover & Closure': '7. Hypercare', 'Support & Tickets': 'Support' }; Object.keys(V.NAV_ALIAS).forEach(k => { V.NAV_ALIAS[k] = R2[V.NAV_ALIAS[k]] || V.NAV_ALIAS[k]; }); Object.assign(V.NAV_ALIAS, R2); }
+  // 1 Dec 2026: the sidebar restructure; the group names before it point at the new groups
+  { const R3 = { '1. Project introduction': '1. Contract & plan', '2. Process & checks': '2. Requirement sessions', '2. Module design': '3. Module design', '3. Solution design & BRD': '3. Solution design', '3. BRD & sign-off': '4. BRD & sign-off', '4. UAT & FTR': '5. UAT & FTR', '5. Training guides': '6. Training guides', '7. Hypercare': '7. Go-live & handover', '8. Project handover': '7. Go-live & handover', 'Reports': 'PMO', 'Notes & Links': 'Files & links', 'Files & quality': 'Files & links', 'Support': 'Claude & tools' }; Object.keys(V.NAV_ALIAS).forEach(k => { V.NAV_ALIAS[k] = R3[V.NAV_ALIAS[k]] || V.NAV_ALIAS[k]; }); Object.assign(V.NAV_ALIAS, R3); }
   // customer menu: [view, label, portal tab that must be on]
   const CUSTOMER_NAV = [{ g: 'Your project', icon: 'home', items: [['projdash', 'Dashboard', 'projdash'], ['cust_home', 'Welcome', 'cust_home'], ['kickoff', 'Introduction deck', 'kickoff'], ['contract', 'Contract', 'contract'], ['scope', 'Scope', 'scope'], ['timeline', 'Plan Timeline', 'plan']] },
     { g: 'Prepare for sessions', icon: 'flag', items: [['schedule', 'Workshop Schedule', 'schedule'], ['prepare', 'Learn & Prepare', 'prepare'], ['onboarding', 'Data Onboarding', 'onboarding']] },
@@ -223,16 +225,25 @@
     render(); const m = document.querySelector('.main'); if (m) m.scrollTop = 0;
   }
   V.go = go; V.openDrawer = (...a) => drawer(...a);
+  // a page switched off in src/features.js: every button that would open it is hidden wherever it is drawn (pages, drawers, the account menu, the sign-in page),
+  // so a link left in an older page never leads to the Dashboard fallback. Buttons with their own action name are listed here with the switch id they belong to.
+  const OFF_ACTS = { tkOpenGlobal: 'tickets', custPreview: 'custpreview', replayRoadmap: 'roadmap', openWelcome: 'welcome', openDiscover: 'discoverlogin' };
+  const NAV_ACTS = /^(nav|tgGo|railGo|cpGo|koOpen)$/;
+  const OFF_SEL = '[data-view]:not([data-off]),' + Object.keys(OFF_ACTS).map(k => '[data-act="' + k + '"]:not([data-off])').join(',');
+  let offQ = 0;
+  const hideOff = () => { offQ = 0; if (!V.featureHidden) return; document.querySelectorAll(OFF_SEL).forEach(el => { const a = el.getAttribute('data-act') || ''; const v = OFF_ACTS[a] || (NAV_ACTS.test(a) ? el.getAttribute('data-view') : ''); if (v && V.featureHidden(v)) { el.setAttribute('data-off', ''); el.style.setProperty('display', 'none', 'important'); } }); };
+  V.hideOff = hideOff;
+  if (root.MutationObserver && root.document) new root.MutationObserver(() => { if (!offQ) offQ = (root.requestAnimationFrame || setTimeout)(hideOff); }).observe(root.document.documentElement, { childList: true, subtree: true });
   V.setMode = m => { mode = m; render(); };
   V.refreshMode = m => { if (mode === m) render(); };   // for a load that finishes later: redraw only if the person is still there (QA 27 Nov 2026: leaving Admin during its first load pulled them back)
 
   // ---------- render ----------
   let mode = 'boot'; // boot | auth | projects | workspace
   // which colour a page carries: the sidebar group it sits in (0 project, 1 discover, 2 design and build, 3 launch and support, 4 share with the customer, 5 integrations and admin); a customer login always uses the project blue
-  const SEC_OF_GROUP = [0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5];
+  const SEC_NO = { 'Project': 0, 'Discover and define': 1, 'Design and build': 2, 'Launch and support': 3, 'Share with the customer': 4, 'Integrations & admin': 5 };
   // the numbered stage group a page sits in (1 to 5), so the page can wear that stage's colour; null for Project, Share, Integrations and customer logins
   function stageOf(key) { if (S.user && S.user.kind === 'customer') return null; const g = NAV.find(x => x.items.some(it => it[0] === key)); const m = g && /^(\d)\.\s*(.*)$/.exec(g.g); return m ? { n: +m[1], name: m[2] } : null; }
-  function secOf(key) { if (S.user && S.user.kind === 'customer') return 0; const i = NAV.findIndex(g => g.items.some(it => it[0] === key)); return i < 0 ? 0 : (SEC_OF_GROUP[i] || 0); }
+  function secOf(key) { if (S.user && S.user.kind === 'customer') return 0; const g = NAV.find(x => x.items.some(it => it[0] === key)); return (g && SEC_NO[g.sec]) || 0; }
   /** make the old element look like the new one by changing only what differs (a class, a label), so the browser keeps the nodes and nothing flashes; the root keeps its own attributes */
   function morph(o, n, root) {
     if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) { o.replaceWith(n); return; }
@@ -245,6 +256,7 @@
     const app = document.getElementById('app'); if (!app) return;
     if (mode === 'auth') { const keep = {}; document.querySelectorAll('.auth-box input[type=text],.auth-box input[type=email]').forEach(i => { if (i.id && i.value) keep[i.id] = i.value; }); app.innerHTML = authHtml(); Object.entries(keep).forEach(([k, v]) => { const i = document.getElementById(k); if (i && !i.value) i.value = v; }); mountAuth(); return; }
     if (mode !== 'projects') S.ui.homeGuide = false;
+    if (mode === 'tickets' && V.featureHidden && V.featureHidden('tickets')) mode = 'projects';   // Tickets is switched off (src/features.js)
     if (mode === 'projects') { app.innerHTML = navbarHtml(false) + (S.ui.homeGuide && V.homeGuideHtml ? V.homeGuideHtml() : projectsHtml()); if (V.motion) V.motion.route('projects'); return; }
     if (mode === 'tickets') { app.innerHTML = navbarHtml(false) + (V.ticketsGlobalHtml ? V.ticketsGlobalHtml() : ''); return; }
     document.body.classList.toggle('adm-compact', mode === 'admin' && V.navPref('admin') === 'top');   // Admin in compact layout: icons only, names as tooltips
@@ -746,7 +758,7 @@ function projectsHtml() {
       const custViews = navFor().flatMap(g => g.items.map(i => i[0]));
       const startView = S.user.kind === 'customer' ? (h[1] && custViews.includes(h[1]) ? h[1] : (custViews[0] || 'cust_home')) : (h[1] && V[h[1]] ? h[1] : (tabOn('overview') ? 'overview' : 'projdash'));
       go(startView, h[2] ? { [REC[startView] || 'module']: decodeURIComponent(h[2]) } : {});
-      if (V.taskEngine) setTimeout(() => V.taskEngine.run(), 4000);   // the task engine runs whenever a team member opens the project, not only on the Tasks page (it skips customers and read-only access)
+      if (V.taskEngine && !(V.featureHidden && V.featureHidden('tasks'))) setTimeout(() => V.taskEngine.run(), 4000);   // the task engine runs whenever a team member opens the project, not only on the Tasks page (it skips customers and read-only access)
     } finally { loading(false); }
   }
   V.openProject = openProject;

@@ -35,7 +35,7 @@
     K.stageLoad(() => { const h = o.querySelector('[data-dx-stage]'); if (h && el === o) h.outerHTML = K.stage(); });
     const x = o.querySelector('.dx-ov-x'); if (x) x.focus({ preventScroll: true });
   }
-  function open() { if (el) return; back = /#\/discover\b/.test(root.location.hash) ? '#/' : null; if (!/#\/discover\b/.test(root.location.hash) && !/#\/c\//.test(root.location.hash)) { try { root.history.replaceState(null, '', root.location.pathname + root.location.search + '#/discover'); back = '#/'; } catch (e) { } } build(); }
+  function open() { if (el || (V.featureHidden && V.featureHidden('discoverlogin'))) return;   /* switched off for now (src/features.js) */ back = /#\/discover\b/.test(root.location.hash) ? '#/' : null; if (!/#\/discover\b/.test(root.location.hash) && !/#\/c\//.test(root.location.hash)) { try { root.history.replaceState(null, '', root.location.pathname + root.location.search + '#/discover'); back = '#/'; } catch (e) { } } build(); }
   V.discover = { open, close };
   ACT.openDiscover = () => open();
   const check = () => { if (/#\/discover\b/.test(root.location.hash)) open(); };
