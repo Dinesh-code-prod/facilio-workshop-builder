@@ -1112,6 +1112,41 @@ html body .gf-make .gf-pkg:not(#DS) { display: flex; align-items: center; gap: 1
 html body .gf-make .gf-pkg .gf-pkg-t:not(#DS) { flex: 1 1 320px; min-width: 0; }
 html body .gf-make .gf-pkg .tr-chk:not(#DS) { margin: 0; }
 
-/* Sign-in page (1 Dec 2026): the fully grown delivery tree as one still picture where the animated product window was (src/animation/loginflow.js, switch intros) */
-html body .auth-art .lsx.lsx-tree:not(#DS) { margin: 22px 0 0; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14); background: #14185a; aspect-ratio: 16 / 11; max-height: 520px; }
-html body .auth-art .lsx.lsx-tree img:not(#DS) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 70%; }
+/* Sign-in page (1 Dec 2026): the grown tree is the whole page's background, alive (src/animation/treeintro.js ambient mode, mounted by src/animation/loginflow.js); the headline sits over the sky, the sign-in card floats as a glass panel */
+html body .auth:not(#DS) { position: relative; isolation: isolate; background: #0b0d3a !important; }
+html body .auth > .auth-bg:not(#DS) { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #0b0d3a url(brand/tree-grown.webp) 30% 60% / cover no-repeat; }
+html body .auth > .auth-bg > .cn.ti.ambient:not(#DS) { position: absolute !important; inset: 0 !important; z-index: 0 !important; width: 100% !important; height: 100% !important; background: transparent !important; pointer-events: none; }
+html body .auth > .auth-bg > .cn.ti.ambient > :not(canvas):not(#DS) { display: none !important; }
+html body .auth > .auth-bg > .cn.ti.ambient > canvas:not(#DS) { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; }
+html body .auth > .auth-art:not(#DS), html body .auth > .auth-form:not(#DS) { position: relative; z-index: 1; background: transparent !important; }
+html body .auth > .auth-art .av-glow:not(#DS) { display: none !important; }
+/* one page, one palette: no card behind the sign-in parts (no second city picture, no hard lines), and a soft sky-coloured fade keeps the headline clear of the tree */
+html body .auth .auth-box:not(#DS) { background: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0 !important; box-shadow: none !important; }   /* one page: the sign-in parts sit on the tree background itself (user, 1 Dec 2026) */
+html body .auth .auth-box :is(h2, .auth-hello, p, span, small):not(#DS) { text-shadow: 0 1px 12px rgba(11, 13, 58, .85); }
+html body .auth .auth-box .auth-sky:not(#DS) { display: none !important; }
+html body .auth .auth-box .aw-feats:not(#DS), html body .auth .auth-box .aw-acct:not(#DS) { border-color: rgba(255, 255, 255, .08) !important; }
+html body .auth .auth-box .aw-feats > *:not(#DS) { background: rgba(11, 13, 58, .28) !important; border-color: rgba(255, 255, 255, .08) !important; }
+html body .auth > .auth-bg:not(#DS)::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 300px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, #0b0d3a 0%, rgba(11, 13, 58, .72) 45%, rgba(11, 13, 58, 0) 100%); }
+html body .auth > .auth-art .av-copy h1:not(#DS) { text-shadow: 0 2px 18px rgba(11, 13, 58, .9); }
+
+/* Account menu (user, 1 Dec 2026: "fix this ui nicely"): one solid white panel, sections split by single hairlines, every row the same 36 px menu row, the photo actions as two blue text links, the role as a small badge, no glow */
+html body #userPop:not(#DS) { width: 288px !important; padding: 6px !important; background: #fff !important; background-image: none !important; border: 1px solid #EAE9E9 !important; border-radius: 12px !important; box-shadow: 0 12px 32px rgba(40, 54, 72, .14) !important; }
+html body #userPop:not(#DS)::before, html body #userPop:not(#DS)::after { content: none !important; display: none !important; }
+html body #userPop .um-head:not(#DS) { display: grid !important; gap: 2px; padding: 10px 10px 12px !important; margin: 0 !important; border-bottom: 1px solid #EAE9E9 !important; background: none !important; }
+html body #userPop .um-head b:not(#DS) { font: 500 14px/20px Roboto, Arial, sans-serif !important; color: #283648 !important; }
+html body #userPop .um-head span:not(#DS) { font: 400 12px/18px Roboto, Arial, sans-serif !important; color: #607796 !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body #userPop .um-head em:not(#DS) { justify-self: start; margin-top: 6px; padding: 2px 8px; border-radius: 4px; background: #EEF2FF !important; color: #0024D6 !important; font: 500 12px/16px Roboto, Arial, sans-serif !important; font-style: normal !important; }
+html body #userPop .um-photo:not(#DS) { display: flex !important; align-items: center !important; gap: 12px !important; padding: 12px 10px !important; margin: 0 !important; border-bottom: 1px solid #EAE9E9 !important; background: none !important; }
+html body #userPop .um-photo .avatar.lg:not(#DS) { width: 40px !important; height: 40px !important; flex: none; }
+html body #userPop .um-pa:not(#DS) { display: grid !important; gap: 0 !important; min-width: 0; }
+html body #userPop .um-pa > b:not(#DS) { font: 500 12px/18px Roboto, Arial, sans-serif !important; color: #607796 !important; margin: 0 0 2px !important; }
+html body #userPop .um-pa .um-i:not(#DS) { min-height: 24px !important; padding: 2px 0 !important; background: none !important; color: #0024D6 !important; font: 400 14px/20px Roboto, Arial, sans-serif !important; border-radius: 0 !important; }
+html body #userPop .um-pa .um-i:hover:not(#DS), html body #userPop .um-pa .um-i:focus-visible:not(#DS) { background: none !important; text-decoration: underline; }
+html body #userPop .um-i:focus-visible:not(#DS) { outline: 2px solid rgba(0, 36, 214, .35) !important; outline-offset: 1px !important; border-radius: 6px !important; box-shadow: none !important; }
+html body #userPop > .um-i:not(#DS) { display: flex !important; align-items: center; width: 100% !important; min-height: 36px !important; padding: 8px 10px !important; margin: 0 !important; border: 0 !important; border-radius: 8px !important; background: none !important; color: #283648 !important; font: 400 14px/20px Roboto, Arial, sans-serif !important; text-align: left; }
+html body #userPop > .um-i:hover:not(#DS), html body #userPop > .um-i:focus-visible:not(#DS) { background: #F5F6F8 !important; }
+html body #userPop > .um-head + .um-i:not(#DS), html body #userPop > .um-photo + .um-i:not(#DS) { margin-top: 6px !important; }
+html body #userPop .um-lay:not(#DS) { display: grid !important; gap: 6px !important; padding: 10px !important; margin: 6px 0 0 !important; border-top: 1px solid #EAE9E9 !important; background: none !important; }
+html body #userPop .um-lay > span:not(#DS) { font: 500 12px/18px Roboto, Arial, sans-serif !important; color: #607796 !important; }
+html body #userPop .um-sep:not(#DS) { height: 1px !important; margin: 6px 0 !important; background: #EAE9E9 !important; }
+html body #userPop > .um-i.um-out:not(#DS) { color: #D7263D !important; }

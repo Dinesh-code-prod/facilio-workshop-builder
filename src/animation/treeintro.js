@@ -10,9 +10,9 @@
   const V = root.FWBViews; const F = root.FWB; const esc = F.esc;
   const reduceMotion = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   V.treeIntro = function (opts) {
-    opts = opts || {}; const reduce = reduceMotion();
+    opts = opts || {}; const reduce = reduceMotion(); const AMB = opts.ambient || null;   // ambient (sign-in page, user 1 Dec 2026): the grown tree swaying inside a box, no step markers, labels or chrome; never resolves
     return new Promise(resolve => {
-      const o = doc.createElement('div'); o.className = 'cn ti' + (reduce ? ' still' : '') + (opts.wipe ? ' auto' : ''); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Facilio Delivery Studio introduction');
+      const o = doc.createElement('div'); o.className = 'cn ti' + (reduce ? ' still' : '') + (opts.wipe ? ' auto' : ''); o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Facilio Delivery Studio introduction'); if (AMB) { o.className += ' ambient'; o.removeAttribute('role'); o.removeAttribute('aria-modal'); o.removeAttribute('aria-label'); o.setAttribute('aria-hidden', 'true'); }
       const nm = String(opts.name || '').split(' ')[0];
       o.innerHTML = `<canvas aria-hidden="true"></canvas>
         <div class="top"><img src="brand/logo-white.png" alt="Facilio" height="26"><span class="sep"></span><span class="prod">Delivery Studio</span><div class="bars" data-i="bars" role="group" aria-label="Intro progress"></div><button type="button" class="skip" data-i="skip" data-r="skip">Skip</button></div>
@@ -222,9 +222,10 @@
       let ECOST = 0, EDT = 0; let W = 0, H = 0, DPR = 1, FIT = 1, QCAP = 1.5, QTIER = 0, slow = 0, WIDE = true, LR = 0, RT = 58, RB = 0, BL = 0, IDLE = 0;
       function resize() {
         W = o.clientWidth; H = o.clientHeight; DPR = Math.min(QCAP, window.devicePixelRatio || 1); DPR = Math.max(.6, Math.min(DPR, Math.sqrt(2700000 / Math.max(1, W * H)))); /* pixel budget: a wide screen never draws more than about 2.7M pixels per frame (full resolution at 1080p, so the trees stay sharp); the quality tiers step down if frames run slow */ cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-        WIDE = W >= 900 && W / H > 1.15; o.classList.toggle('narrow', !WIDE);
+        WIDE = W >= 900 && (!!AMB || W / H > 1.15);   // ambient: side by side whenever the sign-in page shows its left panel o.classList.toggle('narrow', !WIDE);
         RT = 58;
-        RT = WIDE ? 196 : 170; LR = 0;   // the heading card sits above the tree: the canopy starts below it
+        const hc = AMB && WIDE ? doc.querySelector(".auth .av-copy") : null;   // ambient: the tree starts below the sign-in headline, measured, so the two never overlap at any window size
+        RT = AMB ? (hc ? Math.max(12, hc.getBoundingClientRect().bottom - o.getBoundingClientRect().top + 36) : 12) : WIDE ? 196 : 170; LR = 0;   // the heading card sits above the tree: the canopy starts below it
         if (WIDE) { RB = H - 10; FIT = Math.min(W / 1500, (RB - RT) / 1060); }
         else { RB = H - 40; FIT = Math.min(W / 900, (RB - RT) / 1060); }
         labels.forEach(L => L.state = '');
@@ -248,7 +249,8 @@
       // where the tree sits on screen: centred while it grows, then (reveal 0 -> 1) scaled and slid left of the brand block
       function camAt(t, reveal) {
         const [cy, zm] = cam(t); const RW = W - LR, RH = RB - RT; let sc = FIT * zm, fx = LR + RW / 2, fy = RT + RH * .54;
-        if (WIDE) { const free = BL - LR, k = Math.min(1, free * .8 / (2 * 440 * sc)); sc *= lerp(1, k * .9, reveal); fx = lerp(fx, LR + free / 2, reveal); }
+        if (WIDE) { const free = BL - LR, k = Math.min(1, free * .8 / (2 * 440 * sc)); sc *= lerp(1, k * .9, reveal); fx = lerp(fx, LR + free / 2, reveal); if (AMB) sc *= .86; }
+        else if (AMB) { sc *= .8; fy = RT + RH * .62; }   // ambient box: the whole canopy and the ground in view, roots cropped below
         else { sc *= 1 - .2 * reveal; fy -= RH * .17 * reveal; }
         return { ox: fx - EXX, oy: fy - cy * sc, sc };
       }
@@ -492,7 +494,7 @@
 
         // ---- world (with a gentle sway once the tree is mature)
         const S0 = DPR * sc, EX = DPR * ox, EY = DPR * oy;
-        const sw = sm((t - 26) / 6), SK = sw * (.011 * Math.sin(ta * .62) + .005 * Math.sin(ta * 1.27 + 2)) * (rm ? 0 : 1);
+        const sw = sm((t - 26) / 6), SK = sw * (.011 * Math.sin(ta * .62) + .005 * Math.sin(ta * 1.27 + 2)) * (rm ? 0 : AMB ? 2.2 : 1);   // ambient (sign-in page): a livelier sway, the grown tree moving in the air (user, 1 Dec 2026)
         const setW = () => g.setTransform(S0, 0, S0 * SK, S0, EX, EY);
         g.setTransform(S0, 0, 0, S0, EX, EY);
         const ug = g.createLinearGradient(0, 0, 0, 420); ug.addColorStop(0, 'rgba(10,10,46,.84)'); ug.addColorStop(1, 'rgba(6,5,26,1)');
@@ -644,7 +646,7 @@
           for (let i = 1; i < nodes.length; i++) { const a = nodes[i - 1], b = nodes[i]; if (t < b.t + 1.4) continue; const u = (ta * .16 + i * .21) % 1, p = qb(a, b, lineCtl(a, b, .18 * (i % 2 ? 1 : -1)), u); g.beginPath(); g.arc(p[0], p[1], 3, 0, TAU); g.fill(); }
         }
         // milestone nodes: upcoming = not drawn on the tree yet (see the banner), active = white + halo, completed = solid blue with a tick
-        for (const n of nodes) {
+        if (!AMB) for (const n of nodes) {
           const u = (t - n.t) / 1.1; if (u <= 0) continue; const k = backOut(u); const act = n.i === cs, rad = 11.5 * k;
           const hr = rad * (act ? 3.2 : 2.2), hg = g.createRadialGradient(n.x, n.y, 0, n.x, n.y, hr); hg.addColorStop(0, `rgba(141,184,255,${act ? .6 + .15 * Math.sin(ta * 4) : .3})`); hg.addColorStop(1, 'rgba(141,184,255,0)');
           g.fillStyle = hg; g.beginPath(); g.arc(n.x, n.y, hr, 0, TAU); g.fill();
@@ -662,9 +664,9 @@
         }
         const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .8); vg.addColorStop(0, 'rgba(5,4,24,0)'); vg.addColorStop(1, `rgba(5,4,24,${.62 - .22 * mature})`);
         g.fillStyle = vg; g.fillRect(0, 0, W, H);
-        if (reveal > 0 && !WIDE) { g.fillStyle = `rgba(8,7,38,${.32 * reveal})`; g.fillRect(0, 0, W, H); }
+        if (reveal > 0 && !WIDE && !AMB) { g.fillStyle = `rgba(8,7,38,${.32 * reveal})`; g.fillRect(0, 0, W, H); }
         if (LO >= 0) leafHoles(ox, oy, sc, SK, ta);
-        layoutLabels(t, cs, ox, oy, sc, SK, reveal);
+        if (!AMB) layoutLabels(t, cs, ox, oy, sc, SK, reveal);
       }
       /* The leaves open the page: every leaf swells (rim in its own colour) and erases the night scene inside itself, so the sign-in page shows through the leaves
          and the merged leaves become the whole screen. Subset of leaves + a final widening ring guarantee full coverage. */
@@ -853,14 +855,15 @@
       let last = 0, closed = false, raf = 0, focused = false, fno = 0, LIQ = false;
       const goBtn = $('go');
       function frame(ts) {
-        if (closed) return; raf = root.requestAnimationFrame(frame);
+        if (closed) return; if (AMB && !o.isConnected) { cleanup(); return; }   // the sign-in page was redrawn: this tree is gone
+        raf = root.requestAnimationFrame(frame);
         if (doc.hidden) { last = 0; return; }
         if (rm || HOLD || LIQ) return;
         if (!last) last = ts; const dt = Math.min(.1, (ts - last) / 1000); last = ts;   // a long frame (GC, tab switch) slows the clock for that frame instead of jumping the tree forward
         if (LO >= 0) { LO += dt; IDLE += dt; }
         else if (CLK < WPTS[WPTS.length - 1][0]) { CLK += dt; T = warp(CLK); if (AUTO && CLK >= TR) startLeaf(); }
         else { IDLE += dt; if (fno++ & 1) return; }   // after the intro: 30fps is plenty for the sway
-        const c0 = performance.now(); draw(T); ui(T); const cost = performance.now() - c0;
+        const c0 = performance.now(); draw(T); if (!AMB) ui(T); const cost = performance.now() - c0;
         /* Smoothness guard for the whole growth, not just the first second: the canopy gains leaves with every stage, so a device that is fast
            at stage 1 can drop frames at stage 7 (the stutter as stages appear). Both the drawing cost and the real frame interval are tracked as
            running averages; when either stays over budget the next quality tier is used (fewer leaf sprites drawn, slightly larger, then a lower
@@ -912,13 +915,14 @@
       }
       const key = e => { if (e.key === 'Escape') finish('skip'); };
       o.addEventListener('click', e => { if (LIQ) return; const bt = e.target.closest('[data-r]'); if (bt) finish(bt.getAttribute('data-r')); });
-      root.addEventListener('keydown', key);
+      if (!AMB) root.addEventListener('keydown', key);
       if (rm) { T = END; if (AUTO) setTimeout(() => finish('go'), 1600); }
-      root.__ti = { seek, nodes, S, END, REVEAL, warp, unwarp, TR, wpts: () => WPTS, get liq() { return LIQ; }, boxes: () => lastBoxes, nodeBoxes: () => lastNodes, scrub: (c, lo) => { HOLD = true; CLK = c; T = warp(c); if (lo >= 0) { prepLeaf(); LO = lo; o.classList.add('leafout'); o.style.background = 'transparent'; } else LO = -1; lastPhase = -2; lastStage = -3; draw(T); ui(T); }, get LO() { return LO; }, get T() { return T; }, get tier() { return QTIER; }, holes: () => HOLES.length, nl: () => leaves.length };
-      doc.body.appendChild(o); doc.body.classList.add('cn-on');
-      resize(); ui(T); if (!logoImg.complete) logoImg.addEventListener('load', () => draw(T));
+      if (AMB) { T = END; CLK = WPTS[WPTS.length - 1][0]; }   // fully grown from the first frame; the clock is past the growth, so only the sway runs
+      if (!AMB) root.__ti = { seek, nodes, S, END, REVEAL, warp, unwarp, TR, wpts: () => WPTS, get liq() { return LIQ; }, boxes: () => lastBoxes, nodeBoxes: () => lastNodes, scrub: (c, lo) => { HOLD = true; CLK = c; T = warp(c); if (lo >= 0) { prepLeaf(); LO = lo; o.classList.add('leafout'); o.style.background = 'transparent'; } else LO = -1; lastPhase = -2; lastStage = -3; draw(T); ui(T); }, get LO() { return LO; }, get T() { return T; }, get tier() { return QTIER; }, holes: () => HOLES.length, nl: () => leaves.length };
+      if (AMB) AMB.appendChild(o); else { doc.body.appendChild(o); doc.body.classList.add('cn-on'); }
+      resize(); if (!AMB) ui(T); if (!logoImg.complete) logoImg.addEventListener('load', () => draw(T));
       raf = root.requestAnimationFrame(frame);
-      try { skip.focus({ preventScroll: true }); } catch (e) { }
+      if (!AMB) try { skip.focus({ preventScroll: true }); } catch (e) { }
 
     });
   };

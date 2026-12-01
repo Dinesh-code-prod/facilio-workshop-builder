@@ -13,14 +13,14 @@
 
   /* ---------------- the customer's journey: the challenge at each stage, and how Facilio helps ---------------- */
   // Each stage names a real Delivery Studio capability (see the in-app menu); Facilio is the platform the customer runs on afterwards.
-  const STEPS = [
-    { h: 'Project introduction', c: 'The contract, kick-off notes and files are spread across emails and folders, and nobody is sure who does what next.', f: 'The contract is read into one project, the kick-off and plan are set, and tasks create themselves from what is recorded, each with an owner.' },
-    { h: 'Requirement sessions', c: 'What was agreed in a workshop is lost before it reaches the document.', f: 'Workshops are planned, transcripts are captured and requirements are confirmed one by one, with checks on what was said.' },
-    { h: 'Solution design & BRD', c: 'Modules, forms and state flows are hard to picture until they are built.', f: 'Modules, state flows, roles and the KPIs & SLA matrix are laid out, mockups show the screens, and the BRD is written from all of it.' },
-    { h: 'UAT & FTR', c: 'It is unclear what passed, what is blocked and whether the go-live is safe.', f: 'UAT cases and issues, the FTR report and KPI workbooks each have a status and an owner, and go-live readiness is checked in one list.' },
-    { h: 'Training', c: 'Writing user guides takes days and goes out of date.', f: 'Claude drafts user and UAT guides from what is recorded in your project. Every draft cites its sources and is reviewed before anyone uses it.' },
-    { h: 'Go-live & hypercare', c: 'Launch day and the first weeks after it are when small problems pile up.', f: 'Go-live readiness is confirmed in one list, then hypercare issues are tracked with a status and an owner until the exit is recorded.' },
-    { h: 'Project handover', c: 'Handover and closure feel uncertain.', f: 'The handover pack and the Solution Document are ready, so your team runs day to day in Facilio with confidence.' }
+  const STEPS = [   // the seven numbered stages of the menu (src/shell.js NAV, 1 Dec 2026)
+    { h: 'Contract & plan', c: 'The contract, kick-off notes and files are spread across emails and folders, and nobody is sure what was agreed.', f: 'The contract is read into one project, the kick-off deck, plan and session schedule are set, and a pre-session guide goes to your team by e-mail.' },
+    { h: 'Requirement sessions', c: 'What was agreed in a workshop is lost before it reaches the document.', f: 'Workshops run with a live question card, transcripts are captured and requirements are confirmed one by one, with checks on what was said.' },
+    { h: 'Solution design', c: 'Modules, forms and state flows are hard to picture until they are built.', f: 'The process whiteboard, state flows, forms, roles, notifications and the KPIs & SLA matrix are laid out, and mockups show the screens.' },
+    { h: 'BRD & sign-off', c: 'The requirements document takes weeks and nobody is sure it matches the workshops.', f: 'The BRD is written from the confirmed requirements and the design, every line traced to its source, and signed off with the decisions recorded.' },
+    { h: 'UAT & FTR', c: 'It is unclear what passed, what is blocked and whether the go-live is safe.', f: 'UAT cases and issues, the FTR report and KPI workbooks each have a status and an owner, and the UAT guide is ready for your testers.' },
+    { h: 'Training guides', c: 'Writing user guides takes days and goes out of date.', f: 'Claude drafts user, UAT and training guides from what is recorded in your project; a person reviews every draft before anyone uses it.' },
+    { h: 'Go-live & handover', c: 'Launch day and the first weeks after it are when small problems pile up.', f: 'Readiness is confirmed in one list, hypercare is tracked to the exit, and the handover pack and Solution Document close the project. Otto keeps everyone on the plan and their Jira work.' }
   ];
   const N = STEPS.length;
   const NUM = [1, 2, 3, 4, 5, 7, 8];   // the app's stage numbers (stage 6, go-live, has no page of its own: its checklist is inside UAT & FTR)
@@ -105,11 +105,11 @@
         <div class="ri-end"><img src="${logo}" alt="Facilio" width="220" height="61"><div class="ri-ds">Delivery Studio</div><h2>One clear road from kick-off to go-live</h2><p class="ri-rel">Delivery Studio organises the implementation work. Facilio is the platform your teams use every day for work orders, service requests, assets and more.</p></div>
         <div class="ri-route" aria-hidden="true" style="--n:${N}"><i></i>${STEPS.map(() => '<span></span>').join('')}</div>
         <div class="ri-still" hidden><ol>${STEPS.map((s, i) => `<li><b><i>${NUM[i]}</i>${s.h}</b><p>${s.c} ${s.f}</p></li>`).join('')}</ol><button class="ri-btn solid" type="button" data-r="end">Continue</button></div>
-        <div class="ri-note">Illustrative</div><div class="ri-sr" aria-live="polite"></div>`;
+        <div class="ri-sr" aria-live="polite"></div>`;
       const $ = s => o.querySelector(s);
       const cv = $('canvas'), g = cv.getContext('2d');
       const CAPS = [...o.querySelectorAll('.ri-cap')], CHIPS = [...o.querySelectorAll('.ri-chip')];
-      const barEl = $('.ri-bar'), openEl = $('.ri-open'), endEl = $('.ri-end'), routeEl = $('.ri-route'), noteEl = $('.ri-note');
+      const barEl = $('.ri-bar'), openEl = $('.ri-open'), endEl = $('.ri-end'), routeEl = $('.ri-route');
       const dots = [...o.querySelectorAll('.ri-route span')], fillEl = $('.ri-route i'), sr = $('.ri-sr'), skipBtn = $('[data-r="skip"]');
       let W = 0, H = 0, DPR = 1, F = 1, HOR = 0, NARROW = false, PORT = false, T = 0, cam = { x: 0, z: 0, h: 30 };
       let LASTMS = 0;
@@ -123,7 +123,7 @@
       let LT = -1;   // seconds into the lift-off, -1 before it starts
 
       function resize() {
-        W = o.clientWidth; H = o.clientHeight; DPR = Math.min(2, root.devicePixelRatio || 1, Math.sqrt(3.2e6 / Math.max(1, W * H))) * QSCALE; DPR = Math.max(.75, DPR);   // at most ~3.2 MP of canvas
+        W = o.clientWidth; H = o.clientHeight; DPR = Math.min(2, root.devicePixelRatio || 1, Math.sqrt(2.4e6 / Math.max(1, W * H))) * QSCALE; DPR = Math.max(.75, DPR);   // at most ~2.4 MP of canvas (smoother on laptops)
         SKYC = null; VIGC = null;
         cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
         NARROW = W < 760; PORT = H > W;
@@ -528,7 +528,7 @@
         });
         // branding and controls are lifted too, each on its own beat
         const tf = (el, d, base) => { const y = lift(d); setT(el, y ? `${base || ''} translate3d(0,${(-y).toFixed(1)}px,0)` : (base || '')); };
-        tf(barEl, .02); tf(endEl, .12); tf(routeEl, .42, 'translateX(-50%)'); tf(noteEl, .44);
+        tf(barEl, .02); tf(endEl, .12); tf(routeEl, .42, 'translateX(-50%)');
       }
 
       let lastA = -2;
@@ -581,14 +581,14 @@
       }
 
       /* playback, then the lift-off that uncovers the page underneath */
-      let raf = 0, start = 0, playing = false, leaving = false, held = 0, LASTF = 0;
+      let raf = 0, start = 0, playing = false, leaving = false, held = 0, LASTF = 0, LASTPREV = 0;
       function loop(now) {
         if (!playing) return; if (!start) start = now - T * 1000;
         /* Smoothness guard for the whole journey (the later scenes cost more than the first): the median frame time of each 60-frame window is checked,
            and the canvas scale steps down when it stays over budget. It only ever goes down, so the picture never flips back and forth. */
         if (LASTF) { const dtf = now - LASTF; if (dtf < 250) qframes.push(dtf); if (qframes.length >= 60) { const q = qframes.slice(qframes.length > 60 ? 0 : 6).sort((x, y) => x - y), med = q[Math.floor(q.length / 2)] || 16; qframes = [];
           if (med > 20 && DPR > .8) { QSCALE *= med > 34 ? .6 : .8; resize(); } } } LASTF = now;
-        T = Math.min(END, (now - start) / 1000); draw(T);
+        T = Math.min(END, T + (LASTPREV ? Math.min(.05, (now - LASTPREV) / 1000) : 1 / 60)); LASTPREV = now; draw(T);   // smooth (user, 1 Dec 2026): never jumps ahead after a slow frame
         if (T >= END) { if (leaving) { raf = root.requestAnimationFrame(loop); return; } playing = false; if (opts.auto !== false) leave('end'); return; }
         raf = root.requestAnimationFrame(loop);
       }
@@ -599,13 +599,13 @@
         if (reduce) { playing = false; root.cancelAnimationFrame(raf); o.addEventListener('transitionend', e => { if (e.target === o) finish(how); }); setTimeout(() => finish(how), 600); root.requestAnimationFrame(() => o.classList.add('fade')); return; }
         // the same exit as the tree intro's "Get started": Facilio liquids rise, the wordmark fills, then they drain away to uncover the sign-in page
         if (!V.liquidReveal) { o.classList.add('fade'); setTimeout(() => finish(how), 400); return; }
-        if (!playing && T < END) { playing = true; start = 0; raf = root.requestAnimationFrame(loop); }   // the journey keeps moving under the rising liquid
+        if (!playing && T < END) { playing = true; start = 0; LASTPREV = 0; raf = root.requestAnimationFrame(loop); }   // the journey keeps moving under the rising liquid
         V.liquidReveal({ host: o, logo, dpr: DPR,
           onCovered: () => { playing = false; root.cancelAnimationFrame(raf); cv.style.visibility = 'hidden'; o.classList.add('liq'); o.style.background = 'transparent'; },
           onEntered: () => { if (V.replayAuthEntrance) V.replayAuthEntrance(); } }).then(() => finish(how));
       }
       const key = e => { if (e.key === 'Escape' && !leaving) leave('skip'); };
-      const vis = () => { if (doc.hidden) { if (playing) { playing = false; root.cancelAnimationFrame(raf); held = 1; } } else if (held && !leaving) { held = 0; playing = true; start = 0; raf = root.requestAnimationFrame(loop); } };
+      const vis = () => { if (doc.hidden) { if (playing) { playing = false; root.cancelAnimationFrame(raf); held = 1; } } else if (held && !leaving) { held = 0; playing = true; start = 0; LASTPREV = 0; raf = root.requestAnimationFrame(loop); } };
       o.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) leave(b.getAttribute('data-r')); });
       o.addEventListener('wheel', e => e.preventDefault(), { passive: false }); o.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
       doc.addEventListener('keydown', key); root.addEventListener('resize', resize); doc.addEventListener('visibilitychange', vis);

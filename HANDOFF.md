@@ -4,7 +4,7 @@
 - **Switched off in `src/features.js`, nothing deleted** (list and reasons in `archive/hidden-tabs/README.md`, "Switched off on 1 Dec 2026"):
   - the customer side and Preview as customer
   - the showcase pages
-  - the opening tree intro and sign-in animations (the sign-in page shows the grown tree as a still, `public/brand/tree-grown.webp` from `tools/tree-still.mjs`)
+  - every older tree animation and the sign-in animations (the whole sign-in page now has the grown tree as its background, moving in the air with no step markers: the ambient mode of `src/animation/treeintro.js`, mounted by `src/animation/loginflow.js`; the sign-in parts sit on it with no separate card; the picture `public/brand/tree-grown.webp` shows until it draws)
   - Tasks, Tickets, Support Desk and Customer mail
   - Tabs & Layouts
   - the admin Dashboard
@@ -19,6 +19,12 @@
   - The card "Pre-session guide: the part for this contract" asks the person's Claude (job `prep_guide`, AI task `prepguide`, read with `get_task_pack`, saved with `save_draft`).
   - A project owner approves it, and only then does the guide include it.
 - **Otto nudges for Jira:** Jira pushes issue events to the webhook `jira` (`work/work.json`; HMAC with the plain secret `jira-webhook`). `work/server/_jira.mjs` stores them as read-only `jira` records, Otto tells a new assignee once, and the daily sweep lists Jira issues due within 3 days or overdue. Settings: Project Settings > People & access > Jira. One-time setup: `docs/operations/JIRA-WEBHOOK.md`.
+- **Sign-in and intros (later the same day):**
+  - The sign-in page has one background: the grown tree, moving in the air (ambient mode, livelier sway), with no step markers and no separate card. The tree starts below the measured headline at any window size.
+  - "See how Delivery Studio helps" (the road journey, about 1 min) is back; "Discover more" stays hidden.
+  - The road journey is the newcomers' intro: the first visit plays it once per person (`src/animation/intro.js`). Its seven signs follow the new stages, and the "Illustrative" note is gone.
+  - The road and liquid reveal (`src/liquid.js`) clocks advance by capped frame steps (no jumps), and their pixel budget is about 2.4 MP.
+  - The account menu is tidied (`masterds.css`, `#userPop`), and "Product introduction" is hidden with the old intro.
 - **Not merged on purpose:** three older commits on `feat/facilio-reference-ds` stay off main until the user decides: the guides one-Ask-Claude flow (055283c), the connector tool merge 40 to 32 (08ed971; everyone would have to re-add the connector) and Facilio Run (8c15828).
 - **Not checked:**
   - a real Jira delivery (needs the secret and a Jira admin)

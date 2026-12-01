@@ -11,7 +11,7 @@
     orgPackage: ['cfginputs', 'pkgan', 'orgpkg'],
     customerSide: ['custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'custpreview'],
     showcase: ['seefacilio', 'dashboards', 'explore', 'demokit', 'adm_discover'],
-    intros: ['openingintro', 'roadmap', 'welcome', 'discoverlogin', 'loginflow'],
+    intros: ['openingintro', 'roadmap', 'discoverlogin', 'loginflow'],   // 'welcome' (See how Delivery Studio helps, the road journey) is back on the sign-in page (user, 1 Dec 2026)
     taskTools: ['tasks', 'taskpage', 'mailtab', 'supportdesk', 'tickets'],
     layouts: ['workspace'],
     adminPortfolio: ['adm_dashboard']

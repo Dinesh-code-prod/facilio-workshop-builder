@@ -152,7 +152,5 @@
     });
   }
   V.loginFlow = { timeline: () => TL, chapters: CH, end: END };   // read by tests/ui/login-flow-check.mjs
-  // the sign-in animations are switched off (src/features.js, intros): the fully grown tree of the opening intro, as one still picture (tools/tree-still.mjs makes it)
-  const still = () => '<figure class="lsx lsx-tree"><img src="brand/tree-grown.webp" alt="The Facilio delivery tree, fully grown: every stage from contract and kick-off to handover" width="2078" height="1299" decoding="async"></figure>';
-  V.isoLogin = a => { if (a === 'customer' && old) return old(a); if (V.featureHidden && V.featureHidden('loginflow')) return still(); root.setTimeout(init, 0); return html(); };
+  V.isoLogin = a => { if (a === 'customer' && old) return old(a); if (V.featureHidden && V.featureHidden('loginflow')) { root.setTimeout(() => { const a = doc.querySelector('.auth'); if (!a || a.querySelector(':scope > .auth-bg')) return; const h = doc.createElement('div'); h.className = 'auth-bg'; h.setAttribute('aria-hidden', 'true'); a.prepend(h); if (V.treeIntro) V.treeIntro({ ambient: h }); }, 0); return ''; }   /* the grown tree is the whole sign-in page's background, alive (src/animation/treeintro.js ambient mode; its picture shows until it draws) */ root.setTimeout(init, 0); return html(); };
 })(typeof window !== 'undefined' ? window : globalThis);

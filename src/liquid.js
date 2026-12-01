@@ -14,13 +14,13 @@
   const easeIO = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const lerp = (a, b, t) => a + (b - a) * t;
   V.liquidReveal = function (o) {
-    const host = o.host, DPR = Math.max(o.dpr || 0, Math.min(2, root.devicePixelRatio || 1), 1.5);   // always crisp: this canvas only draws the logo, the wave and the text, so it can afford full density, whatever the tree stage used
+    const host = o.host; let DPR = 1.5;   // crisp but bounded: set in fit() from the screen, at most 1.5x and about 2.4 MP a frame (smooth, user 1 Dec 2026)
     let logoImg = o.logoImg; if (!logoImg) { logoImg = new Image(); logoImg.src = o.logo || 'brand/logo-white.png'; }
     return new Promise(resolve => {
       const c = doc.createElement('canvas'); c.className = 'ti-liq'; c.setAttribute('aria-hidden', 'true'); host.appendChild(c);
       const x = c.getContext('2d'), lg = doc.createElement('canvas'), lx = lg.getContext('2d');
       let cw = 0, ch = 0;
-      const fit = () => { cw = host.clientWidth; ch = host.clientHeight; c.width = Math.round(cw * DPR); c.height = Math.round(ch * DPR); };
+      const fit = () => { cw = host.clientWidth; ch = host.clientHeight; DPR = Math.max(1, Math.min(1.5, Math.max(o.dpr || 0, root.devicePixelRatio || 1), Math.sqrt(2.4e6 / Math.max(1, cw * ch)))); c.width = Math.round(cw * DPR); c.height = Math.round(ch * DPR); };
       fit(); root.addEventListener('resize', fit);
       const LAY = [   // drawn back to front; the teal leads the rise and trails the drain, blue is the main body
         { c0: '#64D5E0', c1: '#168F9B', up: 0, dn: .34, amp: 15, k: .0105, sp: 3.0 },
@@ -29,7 +29,7 @@
       ];
       const RISE = 1.0, FULL = LAY[2].up + RISE + .02, D0 = 2.55, DRAIN = 1.1, TEND = D0 + LAY[0].dn + DRAIN + .1;
       const bub = Array.from({ length: 26 }, () => ({ x: Math.random(), s: 1.5 + Math.random() * 3.5, v: .25 + Math.random() * .5, p: Math.random() }));
-      const t0 = performance.now(); let covered = false, entered = false, done = false;
+      let covered = false, entered = false, done = false, EE = 0, LP = 0;   // EE: the reveal's own clock, moved by each frame's time (capped), so a slow frame never makes it jump
       const edge = (e, L) => e < D0 ? lerp(ch + 70, -90, easeIO((e - L.up) / RISE)) : lerp(-90, ch + 110, easeIO((e - D0 - L.dn) / DRAIN));
       const surf = (e, L, xx, amp) => amp * Math.sin(xx * L.k + e * L.sp) + amp * .45 * Math.sin(xx * L.k * 2.3 - e * L.sp * 1.4 + 1.3);
       function waveFill(ctx, e, L, y0, amp, w, fill) {
@@ -39,7 +39,7 @@
       }
       function step(now) {
         if (done) return;
-        const e = (now - t0) / 1000;
+        EE += LP ? Math.min(.05, (now - LP) / 1000) : 1 / 60; LP = now; const e = EE;
         x.setTransform(DPR, 0, 0, DPR, 0, 0); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, cw, ch);
         for (const L of LAY) {
           const y0 = edge(e, L); if (y0 > ch + 60) continue;
