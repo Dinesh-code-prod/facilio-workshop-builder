@@ -1,5 +1,7 @@
 # Handoff
 
+**OPEN IN CLAUDE: INSTANT ANSWERS (2 Dec 2026, branch `feat/facilio-reference-ds`, commit dc0dad7, pushed, NOT deployed).** `submit_handoff_result` sends a content-free live signal (`{ type: 'handoff', for: <person hash> }`) over the app WebSocket; `src/notifyclient.js` passes it on as the `fwb-handoff` event and `src/claudehand.js` checks for the answer at once (the 4-second check stays as the fallback). Test: `tests/work_adapter.mjs`. Not checked: a real Claude answer on facilio.work (needs a deploy). Known: `tests/ui/claude-handoff-check.mjs` stops at its first line, because it waits for a `[data-act]` that the 1 Dec switch-off hides. Next ideas talked through with the user: everyone adds the connector; a Claude Code channel so the Studio can start Claude by itself; a scheduled Claude that works the job queue.
+
 **PRE-SESSION GUIDE AND THE OTTO-JIRA PLAN (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, pushed 2 Dec 2026, NOT deployed).**
 - **Pre-session guide (built):** Kick-off, plan and schedule > Requirement schedule > **Pre-session guide** downloads one HTML file to e-mail the customer. It holds the sessions, what to bring, the modules in scope (from the standard module guides: who should join, what to bring, the questions we will ask) and "From your contract".
   - Code: `src/prepguidehtml.js` (it also holds the Learn & Prepare text that `src/prepare.js` now reads) and `V.prepGuideData` / `ACT.wpPrepGuide` in `src/wsplan.js`. Test: `tests/prep_guide_html.mjs`.
