@@ -1,5 +1,7 @@
 # Otto nudges for Jira work: plan (1 Dec 2026)
 
+> **PARKED (user, 2 Dec 2026): not needed.** Otto helps only with what Delivery Studio itself does. The team's Jira issues are mostly unassigned, without due dates, and run on Kanban boards, so these nudges would rarely fire; Jira's own e-mails and Teams app cover Jira. Do not ask the Jira admin for the webhook. The code (`work/server/_jira.mjs`, the `jira` webhook in `work/work.json`) stays in place but does nothing without the `jira-webhook` secret and a Jira project key. Bring it back only if the user asks.
+
 **Ask (user):** Tasks are switched off in Delivery Studio because the team works in Jira. Otto should still push Jira work to the right people, so the Studio stays the place the team hears from.
 
 **Constraint:** calling the Jira API from the Studio needs a Jira API token or a paid service account, which the user does not want. So the Studio must **not pull from Jira**. Jira **pushes** to the Studio instead.
