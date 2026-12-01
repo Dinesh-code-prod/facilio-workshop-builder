@@ -7,8 +7,8 @@
   const DUR = 86, FILES = ['plan', 'grid', 'why', 'log', 'export'];
   const { load, walk } = K.screens('plan-replan', FILES);
   // where the film points, in screen pixels [x, y, w, h] (tools/film-shots/plan-replan.pos.json, checked on the screens)
-  const POS = { kpis: [328, 88, 660, 30], chart: [328, 472, 924, 248], end: [924, 484, 132, 30], chain: [328, 584, 924, 110], bar: [328, 160, 924, 104],
-    reason: [700, 171, 291, 40], save: [341, 219, 138, 34], undo: [328, 61, 81, 34], log: [328, 330, 924, 390], exportBtn: [1034, 301, 98, 34], menu: [893, 342, 238, 82] };
+  const POS = { kpis: [328, 88, 660, 30], chart: [328, 432, 924, 288], end: [917, 542, 132, 30], chain: [328, 584, 924, 110], bar: [328, 160, 924, 94],
+    reason: [718, 171, 273, 40], save: [341, 219, 109, 24], undo: [328, 66, 61, 24], log: [328, 336, 924, 381], exportBtn: [1079, 298, 77, 24], menu: [916, 328, 240, 62] };
   const F = [260, 180, 760];
   const SCENES = [{ name: 'The plan, live', t0: 0, t1: 12 }, { name: 'Edit dates in the grid', t0: 12, t1: 28 }, { name: 'Say why', t0: 28, t1: 42 },
     { name: 'Undo', t0: 42, t1: 50 }, { name: 'The reason log', t0: 50, t1: 64 }, { name: 'Export', t0: 64, t1: 76 }, { name: 'Done when', t0: 76, t1: DUR }];

@@ -54,3 +54,19 @@ These pages are hidden by a switch in `src/features.js`, not taken out of the me
 | `taskTools` | Tasks (with My private tasks and Stage tasks), Tickets, Support Desk tab, Customer mail | Team | Jira and Support Desk do this work | Task records stay: UAT issues and hypercare issues are task records. The server pauses task reminders, the task digest, stage tasks and the hourly mail search (`TASKS_PAUSED` in `work/server/_missed.mjs`, `MAIL_OFF` in `work/server/_jobsapi.mjs`); set both back with the switch. |
 | `layouts` | Tabs & Layouts and its custom pages | Team | One standard menu for everyone | Saved layouts are kept and apply again when the switch is on |
 | `adminPortfolio` | Admin > Dashboard (Command center and its tabs) | Admin | One real project so far; portfolio views come back with more projects | Admin Assistant and Otto's nudges (plan timeline only) |
+
+## Team Guide film clips of switched-off pages (2 Dec 2026)
+
+The Team Guide film (`public/films/team-guide.js`) was retaken on 2 Dec 2026 for the 1 Dec 2026 sidebar. Clips of pages that a switch in `src/features.js` hides were taken out of the film, so no clip shows a hidden page. The old film code and those screens are kept here; the screens of every other page were retaken from the current app.
+
+| Clip | Page | Switch | Copy here |
+|---|---|---|---|
+| tg-tasks | Tasks (with its New task drawer) | `taskTools` | `films/team-guide/tasks.webp`, `films/team-guide/tasks+.webp` |
+| tg-mailtab | Customer mail | `taskTools` | `films/team-guide/mailtab.webp` |
+| tg-supportdesk | Support Desk | `taskTools` | `films/team-guide/supportdesk.webp` |
+| tg-seefacilio | Product Tour | `showcase` | `films/team-guide/seefacilio.webp` |
+| tg-customer | Preview as customer | `customerSide` | `films/team-guide/customer.webp` |
+| (no clip) | Module guides screen | `customerSide` | `films/team-guide/learnlib.webp` |
+| tg-workspace | Tabs & Layouts | `layouts` | `films/team-guide/workspace.webp` |
+
+The whole film as it was (beats, wording, Otto's task scenes) is `films/team-guide-2026-11-26.js`. To bring a clip back: switch its page on, retake its screen with `tools/film-capture.mjs team-guide` (add the page to `PAGES` in `tools/film-shots/team-guide.mjs`) and add the page to its group in `GROUPS` in `public/films/team-guide.js`.

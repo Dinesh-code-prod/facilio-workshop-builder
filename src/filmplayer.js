@@ -15,7 +15,7 @@
   // every film there is: [id, title, one line on what it shows, seconds, gradient tone]; the Team Guide and the posters read it. Each tab of the menu also
   // has a clip of the Team Guide film (tg-<page id>, and the Claude setup film's parts cs-*): they live in their film's file (FILE_OF) and say their own title
   V.FILMS = [
-    ['team-guide', 'The Team Guide film', 'Create a project, every tab of the menu in order, the Assistant and Otto in Teams', 358, 'blue'],
+    ['team-guide', 'The Team Guide film', 'Create a project, every tab of the menu in order, the Assistant and Otto in Teams', 376, 'blue'],
     ['claude-setup', 'Set up Claude for Delivery Studio', 'The four steps on your computer, once, with the mouse showing where to click', 142, 'violet'],
     ['contract-intake', 'Contract intake, step by step', 'From the signed contract to the kick-off: add, analyse, settle what disagrees', 80, 'teal'],
     ['plan-replan', 'Plan timeline: re-planning', 'Edit dates in the grid, say why, undo, the reason log and export', 86, 'pink']];

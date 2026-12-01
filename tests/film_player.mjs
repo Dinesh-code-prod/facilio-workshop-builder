@@ -15,7 +15,10 @@ t('every film in V.FILMS loads on the shared kit, its chapters cover the whole f
       for (let tt = 0; tt <= f.DUR; tt += 0.5) f.draw(g, tt); for (const c of f.CLIPS) { const x = ctx.FWBFilms[c]; assert.ok(x && x.DUR > 0 && x.from >= 0 && x.from + x.DUR <= f.DUR + 0.01 && x.title, c); } } }
   // the Team Guide film has a clip for every tab it shows, Otto and creating a project (the Team Guide page lays them out in menu order)
   const ctx = {}; vm.runInNewContext(src('public/films/kit.js') + '\n' + src('public/films/team-guide.js'), ctx);
-  for (const c of ['tg-create', 'tg-projdash', 'tg-msaintake', 'tg-brd', 'tg-tasks', 'tg-transfers', 'tg-claudesetup', 'tg-otto', 'tg-customer', 'tg-assistant']) assert.ok(ctx.FWBFilms[c], c);
+  for (const c of ['tg-create', 'tg-projdash', 'tg-pmo', 'tg-msaintake', 'tg-prepguide', 'tg-brd', 'tg-transfers', 'tg-claudesetup', 'tg-jira', 'tg-otto', 'tg-assistant']) assert.ok(ctx.FWBFilms[c], c);
+  // no clip shows a page switched off in src/features.js (user, 1 Dec 2026: internal team only)
+  const fctx = {}; vm.runInNewContext(src('src/features.js'), fctx); for (const id of Object.values(fctx.FWBViews.FEATURE_VIEWS).flat()) assert.ok(!ctx.FWBFilms['tg-' + id], 'no clip for the hidden page ' + id);
+  assert.doesNotMatch(src('public/films/team-guide.js'), /Project introduction|Process & checks|Tasks & mail|Customer mail|Support Desk|Tabs & Layouts|Preview as customer/, 'no old menu names');
   assert.ok(ctx.FWBFilms['team-guide'].CLIPS.length >= 40, 'a clip per tab'); });
 t('a poster loads nothing until it is pressed; a page redraw fills in only the open film again', () => { assert.match(fp, /ACT\.filmOpen = async a =>/); assert.ok(fp.includes('.fp-inline[data-film="${P.id}"]:not([data-on])'), 'a redraw refills only the open film'); assert.ok(!fp.includes(".fp-inline:not([data-on])').forEach(mount)"), 'no film loads before it is pressed'); });
 console.log(n + ' film player checks passed');

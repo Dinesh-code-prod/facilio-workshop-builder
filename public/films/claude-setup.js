@@ -1,12 +1,12 @@
 /* Claude setup film (user, 26 Nov 2026: "how this Claude setup has to be created as a guide, which exactly resembles our Delivery Studio UI"; plan
-   docs/plans/GUIDE-FILMS-CLAUDE-AND-TEAM-PLAN-2026-11-26.md). Made like a screen recording on the shared kit (public/films/kit.js): the real Help > Claude setup
+   docs/plans/GUIDE-FILMS-CLAUDE-AND-TEAM-PLAN-2026-11-26.md). Made like a screen recording on the shared kit (public/films/kit.js): the real Claude & tools > Claude setup
    page of the demo project (public/films/claude-setup/, WebP, tools/film-shots/claude-setup.mjs; the checklist after a setup report with two pieces missing)
    with the mouse clicking where people click; the Claude app side (the Code tab, the pasted message, Claude's checks and questions) is drawn plainly. What it
    says follows the page as it is today: src/claudesetup.js (10 pieces, the watcher every 15 minutes, the job queue every 30) and src/claudewatch.js. */
 (function (root) {
   'use strict';
   const K = root.FWBFilmKit, { C, fin, rr, tx, tick, cursor, fade, pulse, label, track } = K;
-  const TAB = { connect: [430, 262, 150, 36], jobs: [590, 262, 120, 36], skills: [722, 262, 116, 36], how: [851, 262, 124, 36] };
+  const TAB = { connect: [685, 179, 144, 40], jobs: [834, 179, 121, 40], skills: [959, 179, 120, 40], how: [1083, 179, 126, 40] };
 
   // ---- the Claude app, drawn plainly: the Code tab, a new chat, the pasted setup message, Claude checking piece by piece ----
   const CHECKS = [['Windows', 'which computer this is'], ['Python, Node.js, Git', 'the programs the skills need'], ['Facilio Delivery Studio connector', 'https://mcp.facilio.work/facilio-delivery-studio'],
@@ -50,31 +50,31 @@
 
   const TG = k => 'team-guide/' + k + '.webp';   // screens the Team Guide film already ships
   const beats = [{ card: ['Claude setup', 'Set up Claude for Delivery Studio', 'Once, on your own computer. The mouse shows where to click.'], d: 3.2 },
-    { scr: TG('brd'), d: 8, clip: 'cs-why', clipTitle: 'Why Claude', clicks: [{ at: [895, 498, 154, 34], t: 1, look: true, say: ['Claude drafts the heavy parts', 'The BRD, from requirements and transcripts'], cam: [800, 420, 1080] },
-      { at: [353, 111, 300, 24], t: 4.2, look: true, say: ['You review and approve', 'Claude cannot approve anything'], cam: [760, 230, 1080] }] },
-    { scr: TG('claudesetup'), d: 6.4, clip: 'cs-where', clipTitle: 'Where to find it', clicks: [{ at: [10, 596, 269, 34], t: 1, say: ['Help > Claude setup', 'Start with Start here'] }, { at: [340, 262, 70, 36], t: 3.6, look: true, say: ['Start here', 'Four steps, top to bottom'] }] },
+    { scr: TG('brd'), d: 8, clip: 'cs-why', clipTitle: 'Why Claude', clicks: [{ at: [881, 473, 120, 24], t: 1, look: true, say: ['Claude drafts the heavy parts', 'The BRD, from requirements and transcripts'], cam: [800, 420, 1080] },
+      { at: [353, 85, 200, 24], t: 4.2, look: true, say: ['You review and approve', 'Claude cannot approve anything'], cam: [760, 200, 1080] }] },
+    { scr: TG('claudesetup'), d: 6.4, clip: 'cs-where', clipTitle: 'Where to find it', clicks: [{ at: [8, 513, 273, 36], t: 1, say: ['Claude & tools > Claude setup', 'Start with Start here'] }, { at: [596, 179, 80, 40], t: 3.6, look: true, say: ['Start here', 'Four steps, top to bottom'] }] },
     { card: ['Step 1 and 2', 'Install, then ask for access', 'Windows or Mac'], d: 2.2 },
-    { scr: 'install', d: 16, clip: 'cs-install', clipTitle: 'Install these first', clicks: [{ at: [362, 155, 407, 75], t: 1, look: true, say: ['Claude app', 'Sign in with your Facilio account'], cam: [640, 300, 1100] },
-      { at: [362, 245, 407, 105], t: 3.8, look: true, say: ['Python 3', 'In the installer, tick Add python.exe to PATH'] }, { at: [362, 368, 407, 72], t: 6.6, look: true, say: ['Node.js (LTS)', 'Instant answers run on it'] },
-      { at: [362, 458, 407, 72], t: 9.2, look: true, say: ['Git', 'Copies the Facilio skills'] }, { at: [362, 545, 132, 18], t: 11.6, say: ['On a Mac', 'xcode-select --install brings Python and Git'] },
-      { at: [797, 72, 435, 136], t: 14, look: true, say: ['Ask your lead', 'Added to the project; Bitbucket read access'], cam: [900, 200, 1100] }] },
+    { scr: 'install', d: 16, clip: 'cs-install', clipTitle: 'Install these first', clicks: [{ at: [616, 156, 284, 74], t: 1, look: true, say: ['Claude app', 'Sign in with your Facilio account'], cam: [760, 300, 1000] },
+      { at: [616, 244, 284, 146], t: 3.8, look: true, say: ['Python 3', 'In the installer, tick Add python.exe to PATH'] }, { at: [616, 406, 284, 94], t: 6.6, look: true, say: ['Node.js (LTS)', 'Instant answers run on it'] },
+      { at: [616, 512, 284, 92], t: 9.2, look: true, say: ['Git', 'Copies the Facilio skills'] }, { at: [622, 620, 130, 20], t: 11.6, say: ['On a Mac', 'xcode-select --install brings Python and Git'] },
+      { at: [928, 80, 300, 140], t: 14, look: true, say: ['Ask your lead', 'Added to the project; Bitbucket read access'], cam: [960, 200, 1000] }] },
     { card: ['Step 3', 'Paste the setup message in Claude', 'One message sets up everything'], d: 2.2 },
-    { scr: 'checklist', d: 4.2, clip: 'cs-message', clipTitle: 'The setup message', clicks: [{ at: [999, 114, 215, 40], t: 1.2, say: ['Copy the setup message', 'Then open the Claude app'], cam: [900, 220, 1040] }] },
+    { scr: 'checklist', d: 4.2, clip: 'cs-message', clipTitle: 'The setup message', clicks: [{ at: [1025, 128, 189, 32], t: 1.2, say: ['Copy the setup message', 'Then open the Claude app'], cam: [900, 220, 1040] }] },
     { draw: app, d: 17.5 }, { draw: connector, d: 11.5 },
     { card: ['Step 4', 'Check your list', 'Ten pieces, filled in from what Claude found'], d: 2.2 },
-    { scr: 'checklist', d: 4.6, clip: 'cs-checklist', clipTitle: 'Your checklist', clicks: [{ at: [366, 100, 300, 24], t: 1, look: true, say: ['2 pieces missing', 'Claude reported what it found'], cam: [760, 200, 1040] }] },
-    { scr: 'checklist2', d: 9.2, clicks: [{ at: [360, 563, 100, 20], t: 1, look: true, say: ['Missing: instant answers', 'The last column says what to do'], cam: [800, 520, 1100] },
-      { at: [490, 646, 250, 20], t: 4.6, look: true, say: ['Job queue, every 30 minutes', 'Work the Studio starts by itself'], cam: [800, 520, 1100] }] },
-    { scr: 'checklist', d: 5, clicks: [{ at: [999, 114, 215, 40], t: 1.2, say: ['Fixed it? Paste the message again', 'Until all 10 pieces are ready'], cam: [900, 220, 1040] }] },
+    { scr: 'checklist', d: 4.6, clip: 'cs-checklist', clipTitle: 'Your checklist', clicks: [{ at: [630, 99, 379, 22], t: 1, look: true, say: ['2 pieces missing', 'Claude reported what it found'], cam: [820, 200, 1040] }] },
+    { scr: 'checklist2', d: 9.2, clicks: [{ at: [624, 205, 70, 20], t: 1, look: true, say: ['Missing: instant answers', 'The last column says what to do'], cam: [900, 260, 1000] },
+      { at: [754, 287, 200, 40], t: 4.6, look: true, say: ['Job queue, every 30 minutes', 'Work the Studio starts by itself'], cam: [900, 300, 1000] }] },
+    { scr: 'checklist', d: 5, clicks: [{ at: [1025, 128, 189, 32], t: 1.2, say: ['Fixed it? Paste the message again', 'Until all 10 pieces are ready'], cam: [900, 220, 1040] }] },
     { card: ['The tabs', 'Connect, waiting jobs, skills', 'What each tab is for'], d: 2.2 },
-    { scr: 'connect', d: 6.4, clip: 'cs-tabs', clipTitle: 'The setup tabs', clicks: [{ at: [347, 636, 812, 36], t: 1, look: true, say: ['1. Connect Claude', 'The connector address, with Copy'], cam: [800, 560, 1100] }] },
-    { scr: 'connect', d: 7.4, clicks: [{ at: TAB.jobs, t: 1, then: 'jobs', say: ['2. Waiting jobs', 'Buttons only write a job; your Claude does it'] }, { at: [353, 578, 370, 22], t: 4, look: true, say: ['First aid', 'Say: Do the waiting Delivery Studio jobs'], cam: [800, 520, 1100] }] },
+    { scr: 'connect', d: 6.4, clip: 'cs-tabs', clipTitle: 'The setup tabs', clicks: [{ at: [614, 588, 620, 50], t: 1, look: true, say: ['1. Connect Claude', 'The connector address, with Copy'], cam: [920, 540, 1000] }] },
+    { scr: 'connect', d: 7.4, clicks: [{ at: TAB.jobs, t: 1, then: 'jobs', say: ['2. Waiting jobs', 'Buttons only write a job; your Claude does it'] }, { at: [614, 546, 380, 22], t: 4, look: true, say: ['Do the waiting jobs', 'Say: Do the waiting Delivery Studio jobs'], cam: [900, 520, 1000] }] },
     { scr: 'jobs', d: 5, clicks: [{ at: TAB.skills, t: 1, then: 'skills', say: ['3. Facilio skills', 'FTR, UAT guide and configuration'] }] },
     { scr: 'skills', d: 5, clicks: [{ at: TAB.how, t: 1, then: 'how', say: ['4. How it works', 'What runs where; the safety rules'] }] },
-    { scr: 'stuck', d: 8, clip: 'cs-stuck', clipTitle: 'If something does not work', clicks: [{ at: [353, 407, 250, 25], t: 1, look: true, say: ['Stuck?', 'Each problem, with its fix'], cam: [760, 420, 1100] },
-      { at: [832, 500, 140, 18], t: 4.4, look: true, say: ['A job stays waiting', 'Say: Do the waiting Delivery Studio jobs'], cam: [900, 520, 1100] }] },
-    { scr: TG('assistant'), d: 5.6, clip: 'cs-daily', clipTitle: 'Every day', clicks: [{ at: [588, 509, 646, 52], t: 1, look: true, say: ['Every day: the Assistant', 'Ask, or hand work to Claude'], cam: [900, 380, 1040] }] },
-    { scr: TG('transfers'), d: 5.4, clicks: [{ at: [10, 374, 269, 34], t: 1, say: ['Transfers', 'Approve what Claude read before it counts'] }] },
+    { scr: 'stuck', d: 8, clip: 'cs-stuck', clipTitle: 'If something does not work', clicks: [{ at: [617, 310, 610, 20], t: 1, look: true, say: ['Stuck?', 'Each problem, with its fix'], cam: [900, 340, 1000] },
+      { at: [688, 420, 200, 20], t: 4.4, look: true, say: ['A job stays waiting', 'Say: Do the waiting Delivery Studio jobs'], cam: [900, 440, 1000] }] },
+    { scr: TG('assistant'), d: 5.6, clip: 'cs-daily', clipTitle: 'Every day', clicks: [{ at: [581, 521, 654, 44], t: 1, look: true, say: ['Every day: the Assistant', 'Ask, or hand work to Claude'], cam: [900, 380, 1040] }] },
+    { scr: TG('transfers'), d: 5.4, clicks: [{ at: [8, 550, 273, 36], t: 1, say: ['Transfers', 'Approve what Claude read before it counts'] }] },
     { draw: done, d: 5 }];
   const FILES = [...new Set(beats.flatMap(b => [b.scr, ...(b.clicks || []).map(c => c.then)]).filter(Boolean))];
   K.recording({ id: 'claude-setup', title: 'Set up Claude for Delivery Studio', sc: K.screens('claude-setup', FILES, 'webp'), FILES, beats });

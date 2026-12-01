@@ -7,15 +7,15 @@
   const DUR = 80, FILES = ['empty', 'docs', 'analysed', 'disagree', 'asked'];
   const { load, walk } = K.screens('contract-intake', FILES);
   // where the film points, in screen pixels [x, y, w, h] (tools/film-shots/contract-intake.pos.json, checked on the screens)
-  const POS = { upload: [1101, 164, 151, 40], emptySteps: [347, 415, 886, 70], table: [347, 338, 886, 170], verified: [786, 398, 130, 24], mark: [941, 458, 118, 34],
-    analyse: [1086, 164, 166, 40], notYet: [347, 639, 886, 71], steps: [347, 540, 886, 66], done: [347, 639, 886, 71], conflict: [347, 160, 886, 155], gaps: [347, 410, 886, 110],
-    list: [334, 203, 307, 120], upNext: [683, 170, 560, 130] };
+  const POS = { upload: [1103, 136, 132, 32], emptySteps: [347, 415, 886, 70], table: [347, 338, 886, 170], verified: [860, 398, 120, 24], mark: [1008, 461, 92, 28],
+    analyse: [1091, 136, 144, 32], notYet: [347, 639, 886, 60], steps: [347, 540, 886, 66], done: [347, 636, 886, 52], conflict: [347, 140, 886, 170], gaps: [347, 388, 886, 110],
+    list: [334, 232, 307, 104], upNext: [683, 178, 560, 130] };
   const F = [260, 180, 760];
   const SCENES = [{ name: 'Why the contract comes first', t0: 0, t1: 10 }, { name: 'Add every document', t0: 10, t1: 24 }, { name: 'Analyse contracts', t0: 24, t1: 38 },
     { name: 'Where the documents disagree', t0: 38, t1: 54 }, { name: 'Questions for the sessions', t0: 54, t1: 68 }, { name: 'Done when', t0: 68, t1: DUR }];
   const CAPTIONS = [
     [0.4, 5, 'Every Facilio implementation starts from the signed contract: it fixes the scope, the dates and what the customer owns.'],
-    [5, 9.8, 'Open Contract intake, the first page of Project introduction, and press Upload the MSA. PDF, Word or text all work.'],
+    [5, 9.8, 'Open Contract intake, the first page of 1. Contract & plan, and press Upload the MSA. PDF, Word or text all work.'],
     [10.3, 15, 'Add the master agreement first, then every amendment and order form. They are read together, as one contract.'],
     [15, 19.5, 'Mark each one verified once you have checked it against the signed copy.'],
     [19.5, 23.8, 'Nothing is analysed yet: the Studio waits until every document is in.'],
@@ -31,21 +31,21 @@
     [73.5, 79.6, 'A new contract after the kick-off is approved opens a change request: nothing approved is overwritten.']];
 
   function why(g, lt) {
-    title(g, 'Contract intake', 'Stage 1 · Project introduction');
-    const w = walk(g, lt, 'empty', 'Project introduction · Contract intake', F, [[1, 4.6, POS.emptySteps, 1], [4.6, 10, POS.upload, 0.8, C.blue]]);
+    title(g, 'Contract intake', 'Stage 1 · Contract & plan');
+    const w = walk(g, lt, 'empty', 'Contract & plan · Contract intake', F, [[1, 4.6, POS.emptySteps, 1], [4.6, 10, POS.upload, 0.8, C.blue]]);
     if (w.at && w.step[2] === POS.emptySteps) callout(g, w.at[0] - 160, w.at[1] - 40, 'Four steps, one page', fin(lt, 1.8, 0.5));
     if (w.at && w.step[2] === POS.upload) cursor(g, lerp(900, w.at[0], fin(lt, 5.4, 1)), lerp(560, w.at[1], fin(lt, 5.4, 1)), lt > 6.8 ? fin(lt, 6.8, 0.6) : 0);
   }
   function add(g, lt) {
     title(g, 'Add every document', 'The master agreement, then amendments and order forms');
-    const w = walk(g, lt, 'docs', 'Project introduction · Contract intake', F, [[0.6, 5, POS.table, 1], [5, 9.5, POS.mark, 0.8, C.blue], [9.5, 14, POS.notYet, 1]]);
+    const w = walk(g, lt, 'docs', 'Contract & plan · Contract intake', F, [[0.6, 5, POS.table, 1], [5, 9.5, POS.mark, 0.8, C.blue], [9.5, 14, POS.notYet, 1]]);
     if (w.at && w.step[2] === POS.table) callout(g, w.at[0] - 140, w.at[1] - 70, '2 documents, 3 pages', fin(lt, 1.8, 0.5));
     if (w.at && w.step[2] === POS.mark) callout(g, w.at[0] - 210, w.at[1] - 26, 'Checked against the signed copy?', fin(lt, 6, 0.5));
   }
   function analyse(g, lt) {
     title(g, 'Analyse contracts', 'Claude drafts; you review');
-    if (lt < 5) { const w = walk(g, lt, 'docs', 'Project introduction · Contract intake', F, [[0.4, 5.4, POS.analyse, 0.8, C.blue]]); if (w.at) cursor(g, lerp(820, w.at[0], fin(lt, 0.8, 1)), lerp(560, w.at[1], fin(lt, 0.8, 1)), lt > 2.4 ? fin(lt, 2.4, 0.6) : 0); }
-    else { const w = walk(g, lt, 'analysed', 'Project introduction · Contract intake', F, [[5, 9.5, POS.steps, 1, C.ok], [9.5, 14, POS.done, 1, C.ok]]);
+    if (lt < 5) { const w = walk(g, lt, 'docs', 'Contract & plan · Contract intake', F, [[0.4, 5.4, POS.analyse, 0.8, C.blue]]); if (w.at) cursor(g, lerp(820, w.at[0], fin(lt, 0.8, 1)), lerp(560, w.at[1], fin(lt, 0.8, 1)), lt > 2.4 ? fin(lt, 2.4, 0.6) : 0); }
+    else { const w = walk(g, lt, 'analysed', 'Contract & plan · Contract intake', F, [[5, 9.5, POS.steps, 1, C.ok], [9.5, 14, POS.done, 1, C.ok]]);
       if (w.at && w.step[2] === POS.steps) callout(g, w.at[0] - 180, w.at[1] - 40, 'Kick-off draft and 3 questions ready', fin(lt, 6, 0.5)); }
     // what Claude drafts, beside the screen
     [['Kick-off deck', 5.5], ['Project plan', 6.3], ['Questions for the sessions', 7.1]].forEach(([s, t0], i) => fade(g, fin(lt, t0, 0.5), () => {

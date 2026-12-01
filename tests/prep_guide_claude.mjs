@@ -26,6 +26,7 @@ await t('Claude gets the contract sources and an instruction that keeps commerci
 });
 await t('save_draft keeps Claude\'s text as an unapproved draft; an editor cannot approve it, the owner can', async () => {
   const s = await tool(KIM, 'save_draft', { project: pid, task: 'prepguide', content: TEXT }); assert.equal(s.status, 200, JSON.stringify(s.data)); assert.equal(s.data.status, 'draft'); const id = s.data.draftId;
+  assert.match(s.data.url, /\/#\/p\/[^/]+\/rsplan$/,'the reply links to Requirement schedule, not the hidden Deliverables page'); assert.match(s.data.message, /Requirement schedule page .* project owner to approve/);
   assert.notEqual((await as(KIM, 'POST', `/api/projects/${pid}/ai/${id}/decision`, { decision: 'approve' })).status, 200, 'an editor cannot approve');
   const a = await as(SAM, 'POST', `/api/projects/${pid}/ai/${id}/decision`, { decision: 'approve' }); assert.equal(a.status, 200, JSON.stringify(a.data)); assert.equal(a.data.item.data.status, 'approved');
 });
