@@ -5,6 +5,9 @@
    (a customer, or nobody) goes to the project owners, who chase it. */
 import { dueWords, taskButtons } from './_msgfmt.mjs';
 export const REMIND = 2;
+/** Tasks and Tickets are switched off for now (user, 1 Dec 2026; src/features.js taskTools): their missed steps, the task-due notices, the task digest and the stage task run pause; plan milestones, actions, risks and change requests are still told */
+export const TASKS_PAUSED = !(globalThis.process && process.env && process.env.FWB_TASKS_ON === '1');   // FWB_TASKS_ON=1 turns them back on (the tests of those features set it)
+const PAUSED = TASKS_PAUSED ? new Set(['task', 'tkt']) : new Set();
 /** a plan row the team must hear about: a milestone, or a deliverable (a sign-off, the BRD, UAT, go-live, handover, a guide or training) */
 export const DELIVERABLE = /sign-?off|\bbrd\b|\buat\b|\bftr\b|go-?live|hand-?over|deliver|guide|training|acceptance/i;
 const planRow = d => !d.isPhase && (d.ms === true || DELIVERABLE.test(String(d.title || '')));
@@ -34,7 +37,7 @@ export function isMissed(kind, data, today) {
 export function missedSteps(byKind, project, today) {
   const team = ((project && project.members) || []).filter(m => m.role !== 'customer' && m.email);
   const owners = team.filter(m => m.role === 'owner').map(m => String(m.email).toLowerCase()); const out = [];
-  for (const [kind, K] of Object.entries(MISSED_KINDS)) for (const r of (byKind && byKind[kind]) || []) {
+  for (const [kind, K] of Object.entries(MISSED_KINDS)) for (const r of (PAUSED.has(kind) ? [] : (byKind && byKind[kind]) || [])) {
     const d = (r && r.data) || {}; if (!r || !r.id || !isMissed(kind, d, today)) continue;
     const due = String(K.due(d)).slice(0, 10); const ownerText = one(K.owner(d)); const m = ownerOf(ownerText, team);
     const to = [...new Set((m ? [String(m.email).toLowerCase()] : []).concat(!m || K.owners ? owners : []))]; if (!to.length) continue; const g = K.go(r.id);

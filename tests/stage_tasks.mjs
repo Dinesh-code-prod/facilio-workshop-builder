@@ -58,7 +58,7 @@ t('due dates follow the stage dates of the project plan, within the stage and ne
   const life = fs.readFileSync(new URL('../src/lifelogic.js', import.meta.url), 'utf8'); Object.values(SH.LIFE_RE).forEach(re => assert.ok(life.includes('re: ' + String(re)), 'the plan words match src/lifelogic.js: ' + re));
   assert.match(api, /T\.planWindow\(\(\(pl && pl\.data\) \|\| \{\}\)\.rows, stage\)/);
 });
-t('the task engine starts whenever a team member opens a project', () => { assert.match(fs.readFileSync(new URL('../src/shell.js', import.meta.url), 'utf8'), /if \(V\.taskEngine\) setTimeout\(\(\) => V\.taskEngine\.run\(\), 4000\)/); });
+t('the task engine starts whenever a team member opens a project, unless Tasks are switched off (src/features.js)', () => { assert.match(fs.readFileSync(new URL('../src/shell.js', import.meta.url), 'utf8'), /if \(V\.taskEngine && !\(V\.featureHidden && V\.featureHidden\('tasks'\)\)\) setTimeout\(\(\) => V\.taskEngine\.run\(\), 4000\)/); });
 t('the server runs the engine rules it can read exactly, and leaves the page-only rules to the browser', () => {
   const R = globalThis.FWBTaskRules; assert.ok(R && R.desired && R.reconcile); assert.equal(E.desired, R.desired, 'the browser engine uses the shared rules');
   const tasks = [{ id: 'a', status: 'To Do', auto: { key: 'brd:intro', rule: 'brd' } }, { id: 'b', status: 'To Do', auto: { key: 'kpi:k1', rule: 'kpi' } }];

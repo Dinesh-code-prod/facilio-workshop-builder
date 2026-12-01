@@ -20,14 +20,14 @@ const next = [
   row('x4', 'Implementation & Testing', '2026-11-21', '2027-01-08'), row('x5', 'Data clean-up dry run', '2026-12-01', '2026-12-10', { owner: 'Customer' }), row('x6', 'UAT & Feedback', '2027-01-11', '2027-01-25', { owner: 'Customer' }), row('x7', 'Go-Live', '2027-02-01', '2027-02-01', { owner: 'Both' })
 ];
 const stageOf = rows => { const p = planInfo({ rows }, {}, today); return p.cur >= 0 ? 'Stage ' + STAGE_OF_STEP[p.cur] + ' · ' + ROADMAP[STAGE_OF_STEP[p.cur]] : ''; };
-t('before: the project is in Solution design & BRD because implementation has started', () => assert.equal(stageOf(old), 'Stage 3 · Solution design & BRD'));
+t('before: the project is in UAT & FTR because implementation and testing have started (stages of 1 Dec 2026)', () => assert.equal(stageOf(old), 'Stage 5 · UAT & FTR'));
 const m = PM.merge(old, next, { sheetHasProgress: false });
 t('tasks still in the plan keep their id, so the slip against the baseline keeps working', () => { assert.deepEqual(m.rows.filter(r => !r.isPhase).map(r => r.id), ['r1', 'r2', 'r3', 'r4', 'x5', 'r5', 'r7']); });
 t('progress the team recorded is kept when the sheet has no progress columns, and so is the owner', () => { const b = m.rows.find(r => r.id === 'r3'); assert.equal(b.status, 'In progress'); assert.equal(b.pct, 60); assert.equal(b.start, '2026-11-20'); assert.equal(m.rows.find(r => r.id === 'r2').status, 'Done'); assert.equal(m.rows.find(r => r.id === 'r5').owner, 'Customer'); });
 t('the summary counts what happened', () => assert.deepEqual(m.summary, { kept: 6, added: 1, removed: 1, moved: 4, progressKept: 4 }));
 t('after: the dates decide the stage, so the project moves back to Requirement sessions, and the message says so', () => {
   assert.equal(stageOf(m.rows), 'Stage 2 · Requirement sessions'); const s = PM.sentence(m.summary, stageOf(old), stageOf(m.rows));
-  assert.match(s, /6 kept with their progress, 4 moved, 1 new, 1 no longer in the plan/); assert.match(s, /current stage is now Stage 2 · Requirement sessions \(was Stage 3 · Solution design & BRD\)/);
+  assert.match(s, /6 kept with their progress, 4 moved, 1 new, 1 no longer in the plan/); assert.match(s, /current stage is now Stage 2 · Requirement sessions \(was Stage 5 · UAT & FTR\)/);
 });
 t('a phase set by hand keeps the stage where it was, whatever the new dates say (the message tells the person)', () => { const p = planInfo({ rows: m.rows }, { phase: { step: 5 } }, today); assert.equal(p.cur, 4); assert.equal(p.forced, true); });
 t('when the sheet does state progress, the sheet wins, except a finished task is not reopened silently', () => {

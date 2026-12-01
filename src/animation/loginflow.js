@@ -152,5 +152,7 @@
     });
   }
   V.loginFlow = { timeline: () => TL, chapters: CH, end: END };   // read by tests/ui/login-flow-check.mjs
-  V.isoLogin = a => { if (a === 'customer' && old) return old(a); root.setTimeout(init, 0); return html(); };
+  // the sign-in animations are switched off (src/features.js, intros): the fully grown tree of the opening intro, as one still picture (tools/tree-still.mjs makes it)
+  const still = () => '<figure class="lsx lsx-tree"><img src="brand/tree-grown.webp" alt="The Facilio delivery tree, fully grown: every stage from contract and kick-off to handover" width="2078" height="1299" decoding="async"></figure>';
+  V.isoLogin = a => { if (a === 'customer' && old) return old(a); if (V.featureHidden && V.featureHidden('loginflow')) return still(); root.setTimeout(init, 0); return html(); };
 })(typeof window !== 'undefined' ? window : globalThis);

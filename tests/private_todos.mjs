@@ -8,7 +8,7 @@ const T = privateTodoTools({ HttpError, hashOf: v => createHash('sha256').update
   dbGet: async (c, k) => (db.has(c + '/' + k) ? { value: db.get(c + '/' + k) } : null), dbPut: async (c, k, v) => { db.set(c + '/' + k, v); }, withLock: (k, f) => f() });
 const kim = { email: 'kim@facilio.com' }, ravi = { email: 'ravi@facilio.com' }; let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('  ok  ' + name); };
 await t('a person adds to-dos, sees them overdue first, and ticks one off by its words', async () => {
-  await T.todo_add(kim, { project: 'p1', title: 'Prepare notes for the workshop', due: '2026-11-30' }); await T.todo_add(kim, { project: 'p1', title: 'Call Sara', due: '2020-01-02' });
+  await T.todo_add(kim, { project: 'p1', title: 'Prepare notes for the workshop', due: '2099-11-30' }); await T.todo_add(kim, { project: 'p1', title: 'Call Sara', due: '2020-01-02' });
   let l = await T.todo_list(kim, {}); assert.equal(l.counts.open, 2); assert.equal(l.todos[0].title, 'Call Sara'); assert.equal(l.counts.overdue, 1);
   const d = await T.todo_done(kim, { project: 'p1', title: 'call sara' }); assert.ok(/Call Sara/.test(d.message)); l = await T.todo_list(kim, {}); assert.equal(l.counts.open, 1);
 });

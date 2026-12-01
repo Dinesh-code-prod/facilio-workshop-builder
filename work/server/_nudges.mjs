@@ -4,9 +4,11 @@
    not sent every morning, and a new or changed set is sent at once (notify() tells a key once per person). */
 import { HEALTH_LABEL } from './_portfolio.mjs';
 const RANK = { critical: 0, high: 1 };
+// Otto nudges come from the project plan timeline only (user, 1 Dec 2026): late plan steps, the planned end passed, go-live close with steps open, BRD sign-off past its planned date
+export const TIMELINE = new Set(['milestone_late', 'end_passed', 'golive_soon', 'brd_late']);
 
 export function lifecycleMessage(project, health, today) {
-  const sigs = ((health && health.signals) || []).filter(g => g && g.code && RANK[g.sev] !== undefined).sort((a, b) => RANK[a.sev] - RANK[b.sev] || String(a.code).localeCompare(String(b.code))); if (!sigs.length) return null;
+  const sigs = ((health && health.signals) || []).filter(g => g && g.code && TIMELINE.has(g.code) && RANK[g.sev] !== undefined).sort((a, b) => RANK[a.sev] - RANK[b.sev] || String(a.code).localeCompare(String(b.code))); if (!sigs.length) return null;
   const day = Math.floor(Date.parse(today + 'T00:00:00Z') / 864e5); const n = sigs.length; const top = sigs.slice(0, 5); const crit = sigs.filter(g => g.sev === 'critical').length;
   return {
     key: 'nud|' + project.id + '|' + sigs.map(g => g.code).sort().join(',') + '|' + Math.floor(day / 3),

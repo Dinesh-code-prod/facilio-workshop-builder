@@ -11,7 +11,7 @@
   const isCustomerLink = () => /#\/c\/[A-Za-z0-9_-]+/.test(root.location.hash);
   const setHash = h => { try { root.history.replaceState(null, '', root.location.pathname + root.location.search + h); } catch (e) { } };
   function play() {
-    if (playing || !V.roadIntro || doc.querySelector('.ri')) return; playing = true;
+    if (playing || !V.roadIntro || doc.querySelector('.ri') || (V.featureHidden && V.featureHidden('welcome'))) return; playing = true;   // switched off for now (src/features.js)
     const back = isCustomerLink() ? '' : '#/';   // a customer link keeps its address; the team sign-in returns to #/
     if (back && !/#\/welcome\b/.test(root.location.hash)) setHash('#/welcome');
     const done = () => { playing = false; if (back && /#\/welcome\b/.test(root.location.hash)) setHash(back); const b = doc.querySelector('[data-act="openWelcome"]'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } };

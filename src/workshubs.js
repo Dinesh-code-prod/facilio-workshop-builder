@@ -18,7 +18,7 @@
   const base = {}; HUBS.forEach(h => h.tabs.forEach(([k]) => { base[k] = V[k]; }));
   const hubOf = view => HUBS.find(h => h.tabs.some(t => t[0] === view));
   const prev = V.hubRoute;
-  V.hubRoute = view => { const r0 = prev ? prev(view) : view; const r = r0 === 'reports' ? 'statusrep' : r0 === 'msaflow' && S.user && S.user.kind !== 'customer' ? 'msaintake' : r0; if (V.featureHidden && V.featureHidden(r)) return 'solution'; /* a link to a hidden page lands on Solution */ const h = S.user && S.user.kind !== 'customer' && hubOf(r); if (!h || !base[r] || r === 'onboarding' || r === 'statusrep' || r === 'trace') return r; S.ui[h.key] = r; return h.view; };   // Data onboarding has its own menu entry, so it is not a tab of the hub
+  V.hubRoute = view => { const r0 = prev ? prev(view) : view; const r = r0 === 'reports' ? 'statusrep' : r0 === 'msaflow' && S.user && S.user.kind !== 'customer' ? 'msaintake' : r0; if (V.featureHidden && V.featureHidden(r)) return ['cfginputs', 'pkgan', 'orgpkg'].includes(r) ? 'solution' : 'projdash'; /* a link to a hidden page lands on Solution (the configuration pages) or the Dashboard */ const h = S.user && S.user.kind !== 'customer' && hubOf(r); if (!h || !base[r] || r === 'onboarding' || r === 'statusrep' || r === 'trace') return r; S.ui[h.key] = r; return h.view; };   // Data onboarding has its own menu entry, so it is not a tab of the hub
   const badge = k => { const n = k !== 'checks' && V.navCounts && V.navCounts()[k]; return n && n.n ? `<span class="cnt">${n.n}</span>` : ''; };
   HUBS.forEach(h => {
     const cur = () => (base[S.ui[h.key]] && h.tabs.some(t => t[0] === S.ui[h.key]) ? S.ui[h.key] : h.view);

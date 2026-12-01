@@ -814,3 +814,7 @@ html body .gf-lib:not(#DS) { margin-top: 18px; }
 html body .gf-make .gf-pkg:not(#DS) { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; margin: 0 0 12px; border: 1px solid #EAE9E9; border-radius: 8px; background: #FAFAFA; }
 html body .gf-make .gf-pkg .gf-pkg-t:not(#DS) { flex: 1 1 320px; min-width: 0; }
 html body .gf-make .gf-pkg .tr-chk:not(#DS) { margin: 0; }
+
+/* Sign-in page (1 Dec 2026): the fully grown delivery tree as one still picture where the animated product window was (src/animation/loginflow.js, switch intros) */
+html body .auth-art .lsx.lsx-tree:not(#DS) { margin: 22px 0 0; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14); background: #14185a; aspect-ratio: 16 / 11; max-height: 520px; }
+html body .auth-art .lsx.lsx-tree img:not(#DS) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 70%; }

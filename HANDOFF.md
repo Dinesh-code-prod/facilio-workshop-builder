@@ -1,5 +1,28 @@
 # Handoff
 
+**INTERNAL TEAM ONLY: PAGES SWITCHED OFF, NEW SIDEBAR (1 Dec 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Rules in `CLAUDE.md` ("Internal team only, one menu"); list and reasons in `archive/hidden-tabs/README.md` ("Switched off on 1 Dec 2026").
+- **Switched off in `src/features.js`, nothing deleted:**
+  - the customer side and Preview as customer
+  - the showcase pages
+  - the opening tree intro and the sign-in animations (the sign-in page now shows the grown tree as a still, `public/brand/tree-grown.webp` from `tools/tree-still.mjs`)
+  - Tasks, Tickets, Support Desk and Customer mail
+  - Tabs & Layouts
+  - the admin Dashboard
+- **How the switch works:** links and bookmarks to a hidden page land on the Dashboard, buttons to them are hidden (`OFF_ACTS` and `hideOff` in `src/shell.js`), and saved layouts do not apply while Tabs & Layouts is off.
+- **Server:** task reminders, the task digest, stage tasks, task and ticket missed steps and the hourly mail search are paused (`TASKS_PAUSED` in `_missed.mjs`, `MAIL_OFF` in `_jobsapi.mjs`; tests set `FWB_TASKS_ON=1` through `tests/_tasks_on.mjs`). Otto's lifecycle nudges use plan-timeline signals only (`TIMELINE` in `_nudges.mjs`).
+- **Sidebar:** 13 groups and 39 pages, down from 19 and 55. The stages are renumbered 1 to 7 (`NAV` in `src/shell.js`, `ROADMAP` and `STAGE_OF_STEP` in `_portfolio.mjs` and `src/timeline.js`, admin `STAGES`, `src/coach.js`).
+- **Checked:**
+  - every `npm test` file run on its own
+  - `tests/feature_switches.mjs` (new)
+  - `tests/ui/master-ds-check.mjs` for staff and admin
+  - the menu, redirects, admin sections and sign-in page in the browser
+- **Not done:**
+  - The Team Guide films still show the old menu.
+  - The connector tools for tasks (`my_tasks`, `list_overdue`, `send_task_digest`) stay but now return no tasks.
+  - Sub-tab merges inside pages (Contract intake 6 tabs, Dashboard 7, Governance 7) were not done.
+  - HTML-by-e-mail for the pre-session guide (Learn & Prepare, Module guides) is the next idea.
+- **This commit carries only this change.** Another session's uncommitted QA changes in `api.mjs`, `package.json` and others were left as they were.
+
 **GUIDES, UAT GUIDE AND FTR: ONE ASK-CLAUDE FLOW (27 Nov 2026, branch `feat/facilio-reference-ds`, committed, NOT pushed, NOT deployed).** Plan and status: `docs/plans/GUIDES-UAT-FTR-FLOW-2026-11-27.md`.
 - Training, UAT guide and FTR pages show the FTR > UAT guide > Training path, Claude's status line and one Ask-Claude form; Claude's drafts are filed as guides; the live org package travels with guide and FTR requests. The guide document scrolls inside its box.
 - Not checked: a real Claude run end to end; `tests/ui/guide-draft-check.mjs` stops at a reload where the "Text you had not saved" box covers the page (not confirmed whether it predates this change).
