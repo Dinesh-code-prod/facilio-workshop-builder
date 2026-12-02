@@ -1,6 +1,6 @@
 # Handoff
 
-**TOP BAR, KICK-OFF, PLAN AND SCHEDULE TIDIED (2 Dec 2026, commits 78930b2 and aab56c9 on main and feat/simpler-studio, NOT deployed; the deploy the user asked for earlier stopped at npm install and waits until they ask again):**
+**TOP BAR, KICK-OFF, PLAN AND SCHEDULE TIDIED (2 Dec 2026, commits 78930b2 and aab56c9 on main and feat/simpler-studio, deploy 561):**
 - **Top bar:** one search field (the panel opens over the bar, `src/gsearch.js`), "Guide me" labelled, brand, tabs, project chip and bell tidied in `src/masterds.css`. Signed-out page: the "See you soon" heading no longer overlaps. Sign-in tiles show the current four stages.
 - **Requirement schedule is one page:** its mini tabs (they repeated the plan) and Publish to the customer show only with `customerSide` on (`src/requirements.js`); **Edit Excel** on the bar opens the spreadsheet editor of the old Export tab on the same page. The kick-off page's share-with-customer buttons follow the same switch.
 - **Kick-off page:** two columns (deck and change requests left, review and approve right, `.ko-split`); the session plan table wraps.
