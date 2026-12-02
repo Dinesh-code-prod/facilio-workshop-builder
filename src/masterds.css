@@ -1169,3 +1169,10 @@ html body header.navbar .gs-btn:not(#DS)::after { content: none !important; disp
 /* in the Icons layout the top bar also carries the section's page tabs: the search bar gives them room (a short bar, the glass alone below 1440 px) */
 html body.nav-top header.navbar .gs-btn:not(#DS) { flex: 0 1 200px !important; width: 200px !important; max-width: 200px !important; min-width: 36px !important; }
 @media (max-width: 1439px) { html body.nav-top header.navbar .gs-btn:not(#DS) { flex: 0 0 36px !important; width: 36px !important; max-width: 36px !important; padding: 0 !important; justify-content: center !important; } html body.nav-top header.navbar .gs-btn .gs-t:not(#DS) { display: none !important; } }
+
+/* ---------- A00 tab rows on one line (user, 2 Dec 2026): the tabs that do not fit sit under "More" at the end of the row (fitRow in src/shell.js) ---------- */
+html body .main :is(.tabs, .brd-bar) > .row-more:not(#DS) { position: relative !important; flex: none !important; align-self: center !important; margin: 0 !important; }
+html body .main :is(.tabs, .brd-bar) > .row-more > summary:not(#DS) { list-style: none !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; min-height: 32px !important; padding: 0 12px !important; border-radius: var(--ds-r-btn) !important; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-text2) !important; white-space: nowrap !important; }
+html body .main :is(.tabs, .brd-bar) > .row-more > summary:hover:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
+html body .main :is(.tabs, .brd-bar) > .row-more > summary:not(#DS)::after { content: "\25BE" !important; font-size: 12px !important; border: 0 !important; transform: none !important; width: auto !important; height: auto !important; margin: 0 !important; position: static !important; background: none !important; }
+html body .main :is(.tabs, .brd-bar) > .row-more > summary::-webkit-details-marker { display: none; }
