@@ -1288,3 +1288,43 @@ html body .projects-page .pj-list .pj-r:hover:not(#DS) { background: var(--ds-ca
 html body .projects-page .hm-hero.night .hm-btn.primary:not(#DS):not(#DS2) { color: var(--ds-on-blue) !important; }
 html body .projects-page .hm-hero.night .hm-btn.ghost:not(#DS) { background: transparent !important; color: var(--ds-on-blue) !important; box-shadow: inset 0 0 0 1px var(--ds-canvas) !important; }
 html body .projects-page .hm-hero.night .hm-btn.ghost:hover:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
+
+/* Top bar tidy-up (user, 2 Dec 2026: "the delivery studio and other things are not looking UI wise nicely"; "we have two search bar coming up"; the
+   Guide me icon "no one knows what it does"). One white Facilio bar with a hairline; logo, the product name in ink, Projects / Admin as plain module
+   tabs (the open one on a grey square, as the in-project module tabs), the project as a quiet chip; on the right a labelled Guide me button, the save
+   state, Updates and the account. The search panel opens over the search bar, so only one search field shows. */
+html body header.navbar:not(#DS):not(#DS2) { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-bottom: 1px solid var(--ds-border) !important; }
+/* the bar is one flat row ordered with order (logo 1, name 2, Projects / Admin 3, project 4, ...): a divider after the logo, the second one hidden, and a divider after Projects / Admin when a project chip follows */
+html body header.navbar .left > .divider:not(#DS):not(#DS2) { order: 1 !important; position: static !important; display: block !important; flex: none !important; width: 1px !important; height: 20px !important; margin: 0 !important; background: var(--ds-border-strong) !important; }
+html body header.navbar .left > .divider ~ .divider:not(#DS):not(#DS2) { display: none !important; }
+html body header.navbar .ws-switch:not(#DS):not(#DS2) { margin-left: 12px !important; }
+html body.in-proj header.navbar .ws-switch:not(#DS):not(#DS2)::after { content: ""; flex: none; width: 1px; height: 20px; margin-left: 12px; background: var(--ds-border-strong); }
+html body header.navbar .left > .title:not(#DS):not(#DS2) { color: var(--ds-ink) !important; font: 500 16px/24px var(--ds-head) !important; letter-spacing: 0 !important; white-space: nowrap !important; }
+html body header.navbar .ws-switch:not(#DS):not(#DS2) { display: flex !important; align-items: center !important; gap: 4px !important; height: auto !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; border: 0 !important; }
+html body header.navbar .ws-switch a:not(#DS):not(#DS2) { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 12px !important; border-radius: var(--ds-r-btn) !important; background: transparent !important; box-shadow: none !important; color: var(--ds-text2) !important; font: 500 14px/20px var(--ds-head) !important; text-decoration: none !important; }
+html body header.navbar .ws-switch a:hover:not(#DS):not(#DS2) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
+html body header.navbar .ws-switch a[aria-current="page"]:not(#DS):not(#DS2) { background: var(--ds-muted-fill) !important; color: var(--ds-ink) !important; box-shadow: none !important; }
+html body header.navbar button.nb-proj:not(#DS):not(#DS2) { height: 32px !important; padding: 0 8px 0 4px !important; gap: 8px !important; background: transparent !important; box-shadow: none !important; }
+html body header.navbar button.nb-proj:hover:not(#DS):not(#DS2) { background: var(--ds-subtle) !important; }
+html body header.navbar button.nb-proj .nb-av:not(#DS):not(#DS2) { display: grid !important; place-items: center !important; width: 24px !important; height: 24px !important; border-radius: 6px !important; background: var(--ds-nav-sel) !important; color: #fff !important; font: 500 11px/1 var(--ds-head) !important; font-style: normal !important; }
+html body header.navbar button.nb-proj .nb-pt > b:not(#DS):not(#DS2) { color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; }
+/* Guide me: a labelled blue-tint button, so it reads as a guide and not as a stray icon; icon only on phones */
+html body header.navbar .co-pill:not(#DS):not(#DS2) { flex: none !important; width: auto !important; max-width: none !important; min-width: 0 !important; height: 32px !important; padding: 0 12px 0 10px !important; gap: 6px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; overflow: visible !important; background: var(--ds-selected) !important; box-shadow: inset 0 0 0 1px var(--ds-info-bd) !important; color: var(--ds-blue) !important; font: 500 14px/20px var(--ds-head) !important; white-space: nowrap !important; }
+html body header.navbar .co-pill:hover:not(#DS):not(#DS2) { background: var(--ds-info-bd) !important; }
+html body header.navbar .co-pill svg:not(#DS):not(#DS2) { width: 16px !important; height: 16px !important; color: var(--ds-blue) !important; }
+@media (max-width: 600px) { html body header.navbar .co-pill:not(#DS):not(#DS2) { width: 32px !important; padding: 0 !important; font-size: 0 !important; gap: 0 !important; } }
+html body header.navbar .save-state:not(#DS):not(#DS2) { height: 32px !important; padding: 0 4px !important; color: var(--ds-muted) !important; font: 400 13px/20px var(--ds-body) !important; white-space: nowrap !important; }
+/* Updates: the red count says there is something new; the pulsing box around the button is gone (it read as a stuck focus ring), the bell still swings */
+html body header.navbar .bell:not(#DS):not(#DS2) { height: 32px !important; }
+html body .navbar .bell.bell-alert:not(#DS):not(#DS2)::after { content: none !important; display: none !important; }
+html body header.navbar .avatar:not(#DS):not(#DS2) { width: 32px !important; height: 32px !important; }
+/* the open search: the bar steps aside and the panel's field sits where it was, a white field with a blue border, results under it */
+html body.gs-open header.navbar .gs-btn:not(#DS):not(#DS2) { visibility: hidden !important; }
+html body #gsPal.gs-anchored .gs-f:not(#DS):not(#DS2) { height: 36px !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-blue), 0 0 0 3px var(--ds-info-bd) !important; }
+html body #gsPal.gs-anchored .gs-f input:not(#DS):not(#DS2) { height: 34px !important; }
+/* search results: a page row's title is one line of text with the match marked (a flex column split it at each mark) */
+html body #gsPal .gs-r .gs-t1:not(#DS):not(#DS2) { display: block !important; font: 500 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body #gsPal .gs-r .gs-t1 > :is(b, .gs-k, .gs-x):not(#DS):not(#DS2) { display: block !important; }
+/* sign-in and signed-out page (user, 2 Dec 2026: "fix this see you soon little bit up"): the big hello had a 20 px line height, so its letters ran down
+   over "Delivery Studio"; a line height that fits the size and a small gap under it */
+html body .auth-form .auth-hello:not(#DS):not(#DS2) { line-height: 1.15 !important; margin: 0 0 10px !important; }

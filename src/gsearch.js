@@ -31,12 +31,16 @@
   const rows = () => [...document.querySelectorAll('#gs_out .gs-r')];
   const mark = () => { const r = rows(); G.i = Math.max(0, Math.min(G.i, r.length - 1)); r.forEach((x, k) => { x.classList.toggle('on', k === G.i); x.setAttribute('aria-selected', String(k === G.i)); }); if (r[G.i]) r[G.i].scrollIntoView({ block: 'nearest' }); };
   const paint = () => { const el = document.getElementById('gs_out'); if (el) { el.innerHTML = body(); G.i = 0; mark(); } };
-  ACT.gsClose = () => { const p = document.getElementById('gsPal'); if (p) p.remove(); };
+  ACT.gsClose = () => { const p = document.getElementById('gsPal'); if (p) p.remove(); document.body.classList.remove('gs-open'); };
+  // one search bar (user, 2 Dec 2026: two search bars showed): with the wide top-bar bar on screen the panel opens on top of it, so its field takes the
+  // bar's place and the results drop down under it; with only the icon (narrow screens) it stays a panel near the top
+  const anchor = p => { const b = [...document.querySelectorAll('header.navbar .gs-btn')].find(x => x.offsetWidth > 100); if (!b) return; const r = b.getBoundingClientRect(), w = Math.min(560, innerWidth - 32);
+    Object.assign(p.style, { top: Math.max(4, r.top - 8) + 'px', left: Math.max(16, Math.min(innerWidth - w - 16, r.left + r.width / 2 - w / 2)) + 'px', width: w + 'px', transform: 'none' }); p.classList.add('gs-anchored'); document.body.classList.add('gs-open'); };
   ACT.gsOpen = () => { if (!can()) return; ACT.gsClose(); G.res = null; G.q = ''; G.err = ''; G.i = 0;
     const p = document.createElement('div'); p.id = 'gsPal'; p.className = 'gs-panel'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Search this project');
-    p.innerHTML = `<label class="gs-f">${svg(GLASS)}<input type="search" id="gs_q" class="gs-in" placeholder="Search anything in this project" autocomplete="off" aria-label="Search the project" aria-controls="gs_out"></label><div id="gs_out" class="gs-out" role="listbox" aria-label="Results"></div>
+    p.innerHTML = `<label class="gs-f">${svg(GLASS)}<input type="search" id="gs_q" class="gs-in" placeholder="Search this project" autocomplete="off" aria-label="Search the project" aria-controls="gs_out"></label><div id="gs_out" class="gs-out" role="listbox" aria-label="Results"></div>
       <div class="gs-foot"><span><kbd>↑↓</kbd> to navigate</span><span><kbd>enter</kbd> to select</span><span><kbd>esc</kbd> to close</span></div>`;
-    document.body.appendChild(p); paint(); const i = document.getElementById('gs_q'); i.focus(); i.addEventListener('input', () => ACT.gsType(i));
+    document.body.appendChild(p); anchor(p); paint(); const i = document.getElementById('gs_q'); i.focus(); i.addEventListener('input', () => ACT.gsType(i));
     i.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); G.i += e.key === 'ArrowDown' ? 1 : -1; mark(); } else if (e.key === 'Enter') { e.preventDefault(); const r = rows()[G.i]; if (r) r.click(); } }); };
   ACT.gsType = el => { const q = String(el.value || '').trim(); G.q = q; clearTimeout(T); if (q.length < 3) { G.res = null; G.err = ''; G.busy = false; paint(); return; } const my = ++SEQ; G.busy = true; paint();
     T = setTimeout(async () => { try { const r = await API.get('/api/projects/' + S.project.id + '/search?q=' + encodeURIComponent(q)); if (my !== SEQ) return; G.res = r.results || []; G.err = ''; } catch (e) { if (my !== SEQ) return; G.err = e.message || 'The search could not run'; G.res = null; } G.busy = false; paint(); }, 350); };
