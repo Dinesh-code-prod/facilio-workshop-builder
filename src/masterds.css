@@ -1159,3 +1159,13 @@ html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-pag
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.blk-tools button, .fmtbar button, .md-stb):not(#DS) { min-width: 32px !important; min-height: 32px !important; height: auto !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.ph-more, .btn.link, .dr-bar, .rv-n):not(#DS) { min-height: 32px !important; }
 html body :is(.main, .drawer) .rv-box:not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; }
+
+/* ---------- the project search is a search bar in the top bar (user, 2 Dec 2026: remove the "Ctrl" control, put a search bar there); Ctrl+K still opens it ---------- */
+html body header.navbar .gs-btn:not(#DS) { flex: 0 1 320px !important; width: 320px !important; max-width: 320px !important; min-width: 160px !important; height: 36px !important; padding: 0 12px !important; justify-content: flex-start !important; gap: 8px !important; font: 400 14px/20px var(--ds-head) !important; color: var(--ds-text2) !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; overflow: hidden !important; }
+html body header.navbar .gs-btn:hover:not(#DS) { box-shadow: inset 0 0 0 1px var(--ds-blue) !important; background: #fff !important; }
+html body header.navbar .gs-btn .gs-t:not(#DS) { display: inline !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html body header.navbar .gs-btn svg:not(#DS) { display: inline-block !important; width: 16px !important; height: 16px !important; flex: none !important; }
+html body header.navbar .gs-btn:not(#DS)::after { content: none !important; display: none !important; }
+/* in the Icons layout the top bar also carries the section's page tabs: the search bar gives them room (a short bar, the glass alone below 1440 px) */
+html body.nav-top header.navbar .gs-btn:not(#DS) { flex: 0 1 200px !important; width: 200px !important; max-width: 200px !important; min-width: 36px !important; }
+@media (max-width: 1439px) { html body.nav-top header.navbar .gs-btn:not(#DS) { flex: 0 0 36px !important; width: 36px !important; max-width: 36px !important; padding: 0 !important; justify-content: center !important; } html body.nav-top header.navbar .gs-btn .gs-t:not(#DS) { display: none !important; } }

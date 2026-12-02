@@ -34,6 +34,13 @@ Today a person has to open Claude and ask. With a Claude Code channel (research 
 - [ ] Check with one or two team members first. Limits: works only while Claude Code is open; Team or Enterprise org owners must switch channels on.
 - [ ] Update the Claude side as `CLAUDE.md` asks (connector tools, skills text, Claude setup page and films).
 
+### A04. One shareable customer HTML pack (user, 2 Dec 2026)
+One place in the Studio that makes ONE HTML file the team e-mails to the customer. Opened from the e-mail, it gives the customer a clear picture of Facilio for their contract: the Facilio screens (pictures), links to the video demos of those screens, the Facilio pages that matter to them, and what they must prepare for the requirement sessions. Everything in the Facilio UI look (Roboto, Facilio blue #0024D6, the Facilio palette).
+- [ ] Combine what exists, filtered to the contract's modules: the pre-session guide (`src/prepguidehtml.js`, tests/prep_guide_html.mjs), the Facilio screens library (`src/demokitview.js`), the module learning library with its screens and video links (`src/guidelib.js`), the Product Tour chapters (`src/tourplayer.js`) and the Comet video links (`src/guideslist.js`).
+- [ ] One "Customer pack" area (one page, one solid button "Make the customer pack"), with a preview and Download HTML / E-mail; the team ticks which sections go in.
+- [ ] Self-contained HTML (pictures inside the file, links open in the browser), readable on a phone and in Outlook's preview, team-only data left out.
+- [ ] Claude side as `CLAUDE.md` asks (a connector read and an Open in Claude button to write the intro); tests for the HTML (sections, Facilio palette, no team-only data).
+
 ### A03. Buttons and tabs respond at once inside projects (user, 2 Dec 2026)
 Inside a project, clicking a button or a tab feels slow, or nothing seems to happen for a moment.
 - [ ] Measure: open each sidebar tab and page tab inside a project and press the main buttons; note how long each takes until the screen changes (browser performance trace on the local copy with the 100-project load data, `npm run test:load`).
