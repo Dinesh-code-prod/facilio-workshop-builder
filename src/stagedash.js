@@ -194,10 +194,64 @@
   function stageData(id) { COL = []; const c = X(); const r = B[id](c); return { c, r, tables: COL.slice(), s: STG.find(x => x.id === id) }; }
   function stagePage(id) { try { const d = stageData(id); return `<div class="sd-stage mdb" style="--c:${d.s.c}"><div class="sd-kpis">${kp(d.r.kpis, d.s.c)}</div>${grid(d.r.body)}</div>`; } catch (e) { console.error(e); return `<div class="sd-stage">${none('This stage could not be drawn.')}</div>`; } }
 
+  // ---------- the team Dashboard: one page, no tabs (user, 2 Dec 2026: "one tab where we can see all related") ----------
+  // The stage map on top (the stage we are in carries a "Now" tag), four project tiles, then one panel for the stage picked on the map: its plan
+  // dates against today, the figures of that stage, its plan steps and its open items. Every figure comes from saved records; nothing is invented.
+  const SEVEN = ['kickoff', 'req', 'design', 'brd', 'build', 'train', 'golive'];   // the builder of each menu stage, in the order of src/journey.js
+  B.design = c => { const uc = list('usecase'), conf = c.R.filter(r => r.status === 'Confirmed').length, tc = c.trace && c.trace.total ? pct(c.trace.traced, c.trace.total) : null;
+    return { kpis: [['Modules in scope', c.mods.length, c.reviewed + ' reviewed', pct(c.reviewed, c.mods.length)], ['Requirements confirmed', conf + ' of ' + c.R.length, 'what the design is built from', pct(conf, c.R.length)], ['Use cases', uc.length, 'written for the modules'], ['Traced end to end', tc == null ? '—' : tc + '%', c.trace ? c.trace.gaps + ' gaps' : 'needs requirements first', tc]] }; };
+  B.train = () => { const ug = list('ugd'), ok = ug.filter(g => g.status === 'approved').length, vd = list('vid');
+    return { kpis: [['User guides', ug.length, ok + ' approved', pct(ok, ug.length)], ['Waiting for review', ug.length - ok, 'guides not approved yet'], ['Videos', vd.length, 'walkthroughs']] }; };
+  B.golive = c => { const a = B.live(c).kpis, h = B.handover(c).kpis; return { kpis: [a[0], a[1], a[2], h[3]] }; };
+  const ST_RV = r => (r.status === 'Done' ? ['ok', 'Done'] : (r.end || r.start) < V.today() ? ['bad', 'Overdue'] : r.status === 'Blocked' ? ['bad', 'Blocked'] : r.status === 'In progress' ? ['info', 'In progress'] : ['', r.status || 'Not started']);
+  function stagePanel(i, c) {
+    const s = (V._isoStages ? V._isoStages('team') : [])[i]; if (!s) return '';
+    let k = []; try { k = B[SEVEN[i]](c).kpis; } catch (e) { console.error(e); }
+    const w = s.when, today = c.today; let bar = '<p class="sd-none">No plan dates for this stage yet. Add them in the plan timeline.</p>';
+    if (w) {
+      const tot = Math.max(1, V.daysBetween(w.start, w.end)), gone = V.daysBetween(w.start, today), p = Math.max(0, Math.min(100, Math.round(gone / tot * 100))), pl = (n, u) => n + ' ' + u + (n === 1 ? '' : 's');
+      const words = today < w.start ? 'Starts in ' + pl(V.daysBetween(today, w.start), 'day') : today > w.end ? 'Ended ' + pl(V.daysBetween(w.end, today), 'day') + ' ago' : 'Day ' + (gone + 1) + ' of ' + (tot + 1) + ' · ' + pl(V.daysBetween(today, w.end), 'day') + ' left';
+      bar = `<div class="dsh-date"><div class="dsh-dl"><span>${esc(fd(w.start))}</span><b>${esc(words)}</b><span>${esc(fd(w.end))}</span></div><div class="dsh-track" role="img" aria-label="${esc(fd(w.start) + ' to ' + fd(w.end) + ': ' + words)}"><i style="width:${p}%"></i>${today >= w.start && today <= w.end ? `<em style="left:${p}%"><span>Today</span></em>` : ''}</div></div>`;
+    }
+    const rows = ((V._isoRows ? V._isoRows()[i] : []) || []).slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
+    const steps = rows.length ? `<h3 class="dsh-h">Plan steps <small>${rows.filter(r => r.status === 'Done').length} of ${rows.length} done</small></h3><div class="rv-wrap"><table class="rv-table"><thead><tr><th>Step</th><th>Start</th><th>End</th><th>Status</th></tr></thead><tbody>${rows.map(r => { const t = ST_RV(r); return `<tr><td>${esc(r.title || 'Plan step')}</td><td>${esc(fd(r.start))}</td><td>${esc(fd(r.end || r.start))}</td><td>${V.rvSt(t[0], t[1])}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+    const L7 = V.lifeStages ? V.lifeStages() : null, x = L7 && L7.list[i];
+    const open = x ? x.blockers.map(b => [b.t, b.d, 'bad', 'Blocker']).concat(x.pending.map(a => [a.t, a.d, a.late ? 'bad' : '', a.late ? 'Overdue' : 'Open'])) : [];
+    const items = open.length ? `<h3 class="dsh-h">Open items <small>${open.length}</small></h3><div class="rv-wrap"><table class="rv-table"><thead><tr><th>Item</th><th>Detail</th><th>Status</th></tr></thead><tbody>${open.map(o => `<tr><td>${esc(o[0] || 'Item')}</td><td>${esc(o[1] || '')}</td><td>${V.rvSt(o[2], o[3])}</td></tr>`).join('')}</tbody></table></div>` : '';
+    return `<section class="dsh-stage" style="--c:${s.color}" aria-label="Stage ${s.n}: ${esc(s.name)}"><header><div><p class="dsh-eye">Stage ${s.n} of 7${s.now ? ' · the stage we are in' : ''}${s.status ? ' · ' + esc(s.status.detail) : ''}</p><h2>${esc(s.name)}</h2></div><button type="button" class="btn sm" data-act="nav" data-view="${esc(s.view)}">Open ${esc(s.name)}</button></header>${bar}${k.length ? `<div class="sd-kpis">${kp(k, s.color)}</div>` : ''}${steps}${items}${!rows.length && !open.length ? '<p class="sd-none">No plan steps or open items in this stage.</p>' : ''}</section>`;
+  }
+  function teamDash() {
+    const c = X(), p = S.project || {}; const st7 = V._isoStages ? V._isoStages('team') : []; const nowI = st7.findIndex(s => s.now);
+    if (S.ui.dashStageP !== p.id) { S.ui.dashStageP = p.id; S.ui.dashStage = null; }
+    const sel = S.ui.dashStage != null ? S.ui.dashStage : nowI >= 0 ? nowI : 0;
+    const wait = c.actsOpen.filter(a => a.side === 'customer'), waitLate = wait.filter(a => a.due && a.due < c.today).length, signs = c.so.filter(x => x.status === 'requested').length;
+    const slip = V.planSlip ? V.planSlip() : null;
+    const tiles = [['Go-live', c.goDays == null ? '—' : c.goDays >= 0 ? c.goDays + ' days' : 'Passed', c.st.goLive ? 'on ' + esc(fd(c.st.goLive)) : 'no go-live date in the plan'],
+      ['Plan done', c.st.n ? c.st.actual + '%' : '—', c.st.n ? c.st.planned + '% planned by today' : 'no dated plan yet', c.st.n ? c.st.actual : null],
+      ['Waiting on the customer', wait.length + signs, (waitLate ? waitLate + ' overdue · ' : '') + wait.length + ' actions, ' + signs + ' sign-offs'],
+      ['Slip against the baseline', slip == null ? '—' : slip === 0 ? 'On plan' : (slip > 0 ? '+' : '−') + Math.abs(slip) + ' days', slip == null ? 'no baseline set' : slip > 0 ? 'the plan ends later than agreed' : slip < 0 ? 'the plan ends earlier than agreed' : 'the end date has not moved']];
+    const head = `<div class="page-header"><div class="t"><h1>Project dashboard</h1><p>${esc([p.customer, p.name].filter(Boolean).join(' · '))}</p></div></div>`;
+    // motion plays on arriving at the page and when the stage picked or the loaded records change; an ordinary re-render (a save, a poll) keeps the page still
+    const key = p.id + '|' + sel + '|' + !!(V.lifeStages && V.lifeStages()), anim = S.ui.dshKey !== key || !(root.document && root.document.querySelector('.page-body.dsh')); S.ui.dshKey = key; if (anim) setTimeout(dshCount, 40);
+    return head + `<div class="page-body dsh${anim ? ' dsh-anim' : ''}"><section class="card jr-static" aria-label="Delivery journey"><div class="card-b">${V.isoJourney({ mode: 'team', select: true, sel })}</div></section><div class="sd-kpis dsh-kpis">${kp(tiles, '#0024D6')}</div>${stagePanel(sel, c)}</div>`;
+  }
+  // the figures count up from 0 (700 ms, easing out); the real figure is always written last, also when frames never ran (a hidden tab)
+  function dshCount() {
+    if (!root.document || (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    root.document.querySelectorAll('.dsh-anim .sd-kv').forEach(el => {
+      const fin = el.textContent, m = /^([+−]?)(\d+)([\s\S]*)$/.exec(fin.trim()); if (!m || !+m[2] || el.children.length) return;
+      const to = +m[2], t0 = root.performance.now(), D = 700;
+      const step = t => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / D); el.textContent = k < 1 ? m[1] + Math.round(to * (1 - Math.pow(1 - k, 3))) + m[3] : fin; if (k < 1) root.requestAnimationFrame(step); };
+      root.requestAnimationFrame(step); setTimeout(() => { if (el.isConnected) el.textContent = fin; }, D + 300);
+    });
+  }
+  ACT.dashStage = a => { const v = a.getAttribute('data-pick') || a.getAttribute('data-i'); S.ui.dashStage = Math.max(0, Math.min(6, +v || 0)); V.render(); };
+
   // ---------- wire into the project dashboard ----------
   const base = V.projdash.html;
   V.projdash.html = function () {
-    I().load(KINDS); const items = cust() ? STG.filter(s => CUST_STG.includes(s.id)) : STG; const all = [['overview', 'Overview']].concat(items.map(s => [s.id, s.label, s.c]), [['reports', 'Reports']]);
+    I().load(KINDS); if (!cust()) { try { return teamDash(); } catch (e) { console.error(e); } }   // the team sees the one-page Dashboard; the older tabbed page stays for the customer and as the fallback
+    const items = cust() ? STG.filter(s => CUST_STG.includes(s.id)) : STG; const all = [['overview', 'Overview']].concat(items.map(s => [s.id, s.label, s.c]), [['reports', 'Reports']]);
     let cur = S.ui.sdTab || 'overview'; if (!all.some(x => x[0] === cur)) cur = 'overview';
     const html = base.call(this); const mark = '<div class="cs-page">';
     // team view: readiness, the lifecycle and the widgets wait behind one fold (calm top, user 23 Nov 2026); a native <details> keeps them in the page for print and checks

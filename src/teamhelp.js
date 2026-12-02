@@ -80,7 +80,7 @@
 
   // the Project group of the menu: [page, label, what it is for, sub-heading]
   const RUN = [
-    ['projdash', 'Dashboard', 'How the project stands today, in numbers.', 'Where are we?'],
+    ['projdash', 'Dashboard', 'One page: the seven stages on a map with the one we are in marked Now, four project figures, and below them the stage you pick on the map with its dates against today, its figures, plan steps and open items.', 'Where are we?'],
     ['tasks', 'Tasks', 'One register for everything to do, as a list or a board (drag a card to change its status). Some tasks make themselves from what the project holds (marked Auto) and close themselves when the reason is gone; a task a person made or closed is never touched. The Mail inbox on this page turns customer mail into proposed tasks.', 'Run the project'],
     ['transfers', 'Transfers', 'What your Claude read from or sent to other systems, and what waits for you to approve. Claude cannot approve. Pushed and Synchronized are what Claude reported, not something this app can see.', 'Run the project'],
     ['governance', 'Governance & RAID', 'Sign-offs, risks, decisions, actions and minutes, shared with the customer.', 'Run the project'],

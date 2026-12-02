@@ -882,3 +882,60 @@ html body .adm-main :is(.ax-none, .ax-more, .ax-foot):not(#DS) { font: 400 14px/
 html body .adm-main .ax-foot:not(#DS) { font-size: 13px; margin-top: 8px; }
 /* the older Admin pages inside the new layout: no 12px grey captions */
 html body .adm-main :is(.xs, .muted.xs, .small.muted, .rv-note):not(#DS) { font-size: 13px !important; color: var(--ds-text2) !important; }
+/* Team Dashboard, one page (2 Dec 2026, src/stagedash.js teamDash): the stage map with the stage we are in tagged "Now", four project tiles, one stage panel */
+html body .iso-nowsum:not(#DS) { margin-left: 10px; padding: 2px 8px; border-radius: var(--ds-r-badge); background: var(--ds-blue); color: #fff; font: 500 12px/18px var(--ds-head); }
+html body .iso-nowtag rect:not(#DS) { fill: var(--ds-blue); }
+html body .iso-nowtag text:not(#DS) { fill: #fff; font: 600 11px var(--ds-head); letter-spacing: .3px; }
+html body .iso-base:not(#DS) { fill: none; stroke: var(--ds-blue); stroke-width: 2; stroke-dasharray: 4 4; opacity: .55; }
+html body .iso-base.now:not(#DS) { fill: var(--ds-blue); fill-opacity: .10; stroke-dasharray: none; opacity: 1; }
+html body .iso-base.sel:not(#DS) { stroke-width: 2.5; stroke-dasharray: none; opacity: 1; }
+html body .iso-m.now .iso-t:not(#DS), html body .iso-m.sel .iso-t:not(#DS) { fill: var(--ds-blue); }
+html body .iso-list .pp-tile.on:not(#DS) { border-color: var(--ds-blue) !important; box-shadow: inset 0 0 0 1px var(--ds-blue) !important; }
+html body .dsh .dsh-kpis:not(#DS) { margin: 16px 0; }
+html body .dsh-stage:not(#DS) { border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); background: var(--ds-page); padding: 16px 20px 20px; box-shadow: none; }
+html body .dsh-stage > header:not(#DS) { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 0 0 14px; }
+html body .dsh-stage h2:not(#DS) { margin: 2px 0 0; font: 500 16px/24px var(--ds-head); color: var(--ds-ink); }
+html body .dsh-eye:not(#DS) { margin: 0; font: 400 12px/18px var(--ds-body); color: var(--ds-muted); }
+html body .dsh-date:not(#DS) { margin: 0 0 16px; }
+html body .dsh-dl:not(#DS) { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 400 12px/18px var(--ds-body); color: var(--ds-muted); margin: 0 0 6px; }
+html body .dsh-dl b:not(#DS) { font: 500 14px/20px var(--ds-head); color: var(--ds-ink); }
+html body .dsh-track:not(#DS) { position: relative; height: 8px; border-radius: 4px; background: var(--ds-muted-fill); }
+html body .dsh-track > i:not(#DS) { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c, var(--ds-blue)); }
+html body .dsh-track > em:not(#DS) { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--ds-ink); }
+html body .dsh-track > em span:not(#DS) { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font: 500 11.5px/14px var(--ds-head); font-style: normal; color: var(--ds-ink); white-space: nowrap; }
+html body .dsh-h:not(#DS) { margin: 20px 0 8px; font: 500 14px/20px var(--ds-head); color: var(--ds-ink); }
+html body .dsh-h small:not(#DS) { margin-left: 6px; font: 400 12px/18px var(--ds-body); color: var(--ds-muted); }
+
+/* Dashboard motion (user, 2 Dec 2026: "energetic and live"): one easing family. Entrances rise 10px on cubic-bezier(.05,.7,.1,1) in 320ms, tiles 50ms apart;
+   bars and the date track fill in 700ms; the Today marker drops in after the fill; table rows cascade 30ms apart. Ambient: the Now tag breathes and a halo
+   spreads under the stage we are in. It plays on arrival and when the stage picked changes (src/stagedash.js .dsh-anim); none of it with reduced motion. */
+@keyframes dshUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes dshFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dshDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes dshFade { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes dshBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes dshHalo { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  html body .dsh-anim .dsh-kpis .sd-kpi:not(#DS) { animation: dshUp 320ms cubic-bezier(.05, .7, .1, 1) both; }
+  html body .dsh-anim .dsh-kpis .sd-kpi:nth-child(2):not(#DS) { animation-delay: 50ms; }
+  html body .dsh-anim .dsh-kpis .sd-kpi:nth-child(3):not(#DS) { animation-delay: 100ms; }
+  html body .dsh-anim .dsh-kpis .sd-kpi:nth-child(4):not(#DS) { animation-delay: 150ms; }
+  html body .dsh-anim .dsh-stage:not(#DS) { animation: dshUp 360ms cubic-bezier(.05, .7, .1, 1) 120ms both; }
+  html body .dsh-anim .dsh-stage .sd-kpi:not(#DS) { animation: dshUp 320ms cubic-bezier(.05, .7, .1, 1) 220ms both; }
+  html body .dsh-anim .dsh-stage .sd-kpi:nth-child(2):not(#DS) { animation-delay: 270ms; }
+  html body .dsh-anim .dsh-stage .sd-kpi:nth-child(3):not(#DS) { animation-delay: 320ms; }
+  html body .dsh-anim .dsh-stage .sd-kpi:nth-child(4):not(#DS) { animation-delay: 370ms; }
+  html body .dsh-anim .sd-kb u:not(#DS) { transform-origin: left center; animation: dshFill 700ms cubic-bezier(.2, 0, 0, 1) 300ms both; }
+  html body .dsh-anim .dsh-track > i:not(#DS) { transform-origin: left center; animation: dshFill 800ms cubic-bezier(.2, 0, 0, 1) 300ms both; }
+  html body .dsh-anim .dsh-track > em:not(#DS) { animation: dshDrop 280ms cubic-bezier(.05, .7, .1, 1) 1000ms both; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:not(#DS) { animation: dshFade 260ms cubic-bezier(.2, 0, 0, 1) 450ms both; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:nth-child(2):not(#DS) { animation-delay: 480ms; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:nth-child(3):not(#DS) { animation-delay: 510ms; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:nth-child(4):not(#DS) { animation-delay: 540ms; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:nth-child(5):not(#DS) { animation-delay: 570ms; }
+  html body .dsh-anim .dsh-stage .rv-table tbody tr:nth-child(n+6):not(#DS) { animation-delay: 600ms; }
+  html body .iso-nowin:not(#DS) { transform-box: fill-box; transform-origin: center; animation: dshBreath 2.4s ease-in-out infinite; }
+  html body .iso-halo:not(#DS) { fill: none; stroke: var(--ds-blue); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: dshHalo 2.4s cubic-bezier(.2, 0, 0, 1) infinite; }
+  html body .iso-m.sel .iso-lift:not(#DS) { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) { html body .iso-halo:not(#DS) { display: none; } }
