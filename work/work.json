@@ -727,7 +727,7 @@
    },
    {
     "name": "portfolio_status",
-    "description": "One row per project you can open: customer, type, dates, open tasks, overdue tasks, open risks and issues, failed UAT cases. Use it for 'where are we on all my projects'. Counts only.",
+    "description": "One row per project you can open: customer, type, dates, open tasks, overdue tasks, open risks and issues, failed UAT cases. For an admin each row also has health and why, stage, go-live, next milestone, slip against the baseline in days (and its reasons over 90 days) and sign-offs waiting. Use it for 'where are we on all my projects' and for a portfolio briefing.",
     "function": "api",
     "input_schema": {
      "type": "object",

@@ -69,6 +69,7 @@ await t('a hand-off that is still being worked on stays alive, and the reply tel
 });
 await t('portfolio_status, list_overdue and project_changes answer the where-are-we questions', async () => {
   const ps = (await tool('portfolio_status', {})).data; const row = ps.projects.find(x => x.id === pid); assert.ok(row); assert.equal(row.overdueTasks, 1); assert.equal(row.failedUatCases, 1); assert.equal(row.openRisksAndIssues, 1);
+  assert.ok(!('health' in row) && !('slipDays' in row), 'a team member gets the counts only; the portfolio figures are for admins');
   const od = (await tool('list_overdue', { project: pid })).data; assert.deepEqual(od.overdue.map(x => x.id), ['t1']); assert.equal(od.overdue[0].kind, 'task'); assert.equal(od.overdue[0].due, '2020-01-01');
   assert.equal((await tool('list_overdue', { project: pid, owner: 'nobody' })).data.total, 0);
   const ch = (await tool('project_changes', { project: pid })).data; assert.ok(ch.byKind.task.changed >= 4); assert.equal(ch.byKind.task.latest[0].id, 't4', 'newest first');

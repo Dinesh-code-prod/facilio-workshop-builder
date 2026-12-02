@@ -1,7 +1,7 @@
 // Health rules of the Admin Command Center (work/server/_portfolio.mjs) on projects in known states: each project's health,
 // the signal behind it, its evidence and the portfolio metrics. Pure functions, no storage.
 import assert from 'node:assert/strict';
-import { assess, docsOf, workload, planInfo, RULES, MANUAL } from '../work/server/_portfolio.mjs';
+import { assess, docsOf, workload, planInfo, scheduleOf, signoffsOf, RULES, MANUAL } from '../work/server/_portfolio.mjs';
 const today = '2026-10-28'; const ago = n => new Date(Date.parse(today + 'T12:00:00Z') - n * 864e5).toISOString(); const day = n => ago(-n).slice(0, 10);
 let n = 0; const t = (name, fn) => { fn(); n++; console.log('  ok  ' + name); };
 const task = (id, d, created = 3, updated = 1) => ({ kind: 'task', id, data: Object.assign({ n: Number(id.replace(/\D/g, '')) || 1, title: 'Task ' + id, status: 'To Do', type: 'Implementation Task' }, d), createdAt: ago(created), updatedAt: ago(updated) });
@@ -96,4 +96,14 @@ t('plan steps map like the Plan Timeline page, and a forced phase wins', () => {
   const pj = planInfo(plan([{ title: 'UAT sign-off', start: day(-3) }, { title: 'Training', start: day(4) }]), {}, today); assert.equal(pj.curTitle, 'UAT Sign-Off'); assert.equal(pj.next.title, 'Training The Wider Team');
 });
 t('Churned, Not workable and Discontinued are set by a person, shown as set, and are not active', () => { for (const st of ['churned', 'not_workable', 'discontinued']) { const b = base(); b.p.deliveryStatus = st; b.p.deliveryStatusBy = 'Admin'; const h = assess(b, today); assert.equal(h.health, st); assert.equal(h.manual, st); assert.match(h.why[0], /Set by Admin/); } assert.ok(MANUAL.includes('churned') && MANUAL.includes('not_workable') && MANUAL.includes('discontinued')); });
+t('slip is the plan end against the baseline end, and each later end in 90 days counts toward its reason', () => {
+  const s = scheduleOf({ rows: [{ start: day(-30), end: day(50) }, { isPhase: true, end: day(300) }], baseline: { rows: [{ start: day(-30), end: day(35) }] } }, { items: [{ at: ago(5), from: [day(-30), day(35)], to: [day(-30), day(45)], why: 'Customer delay' }, { at: ago(4), from: ['', day(45)], to: ['', day(50)], why: 'Facilio delay' }, { at: ago(3), from: ['', day(50)], to: ['', day(40)] }, { at: ago(200), from: ['', day(1)], to: ['', day(9)], why: 'Scope change' }] }, today);
+  assert.equal(s.slip, 15); assert.deepEqual(s.moved, { 'Customer delay': 10, 'Facilio delay': 5 });
+  assert.equal(scheduleOf({ rows: [{ start: day(1) }] }, null, today).slip, null, 'no baseline, no slip');
+  assert.equal(scheduleOf({ rows: [{ start: day(1), end: day(20) }], versions: [{ rows: [{ start: day(1), end: day(10) }] }] }, null, today).slip, 10, 'the first saved plan stands in for the baseline');
+});
+t('sign-offs waiting are the requested ones and those with a concern, with days waited', () => {
+  const w = signoffsOf([{ kind: 'signoff', id: 's1', data: { status: 'requested', title: 'BRD', requestedAt: ago(10) } }, { kind: 'signoff', id: 's2', data: { status: 'signed' } }, { kind: 'signoff', id: 's3', data: { status: 'concern', title: 'UAT' }, createdAt: ago(2) }], today);
+  assert.deepEqual(w.map(x => [x.title, x.days]), [['BRD', 10], ['UAT', 2]]);
+});
 console.log(`\n${n} portfolio health checks passed`);

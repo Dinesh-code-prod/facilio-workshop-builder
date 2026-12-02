@@ -818,3 +818,67 @@ html body .gf-make .gf-pkg .tr-chk:not(#DS) { margin: 0; }
 /* Sign-in page (1 Dec 2026): the fully grown delivery tree as one still picture where the animated product window was (src/animation/loginflow.js, switch intros) */
 html body .auth-art .lsx.lsx-tree:not(#DS) { margin: 22px 0 0; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .14); background: #14185a; aspect-ratio: 16 / 11; max-height: 520px; }
 html body .auth-art .lsx.lsx-tree img:not(#DS) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 22% 70%; }
+
+/* ---------- Admin console, leadership layout (user, 2 Dec 2026; docs/plans/ADMIN-LEADERSHIP-VIEW-PLAN-2026-12-02.md) ----------
+   The project page pattern in Admin: crumb, page header with its actions, tabs, page body. The side menu shows each icon with its name.
+   Text is readable: 14px body, 13px captions in the darker caption ink (--ds-text2), nothing grey under 13px. Classes ax-* are drawn by src/admportfolio.js and src/admin.js. */
+html body .adm-main:not(#DS) { background: var(--ds-page) !important; font: 400 14px/1.5 var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body .adm-main .ax-page:not(#DS) { max-width: 1440px; margin: 0 auto !important; padding: 16px 28px 40px !important; }
+html body .adm-main .crumb:not(#DS) { display: flex; align-items: center; gap: 8px; margin: 0 0 10px !important; padding: 0 !important; background: none !important; font: 400 13px/18px var(--ds-body) !important; color: var(--ds-text2) !important; }
+html body .adm-main .crumb i:not(#DS) { font-style: normal; color: var(--ds-border-strong) !important; }
+html body .adm-main .crumb b:not(#DS) { color: var(--ds-ink) !important; font-weight: 500 !important; }
+html body .adm-main .page-header:not(#DS) { display: flex !important; flex-wrap: wrap !important; align-items: flex-end !important; justify-content: space-between !important; gap: 12px 16px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 0 16px !important; margin: 0 0 4px !important; }
+html body .adm-main .page-header > .t:not(#DS) { flex: 1 1 420px !important; min-width: 0 !important; }
+html body .adm-main .page-header > .t > h1:not(#DS) { font: 500 20px/28px var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 !important; letter-spacing: 0 !important; }
+html body .adm-main .page-header > .t > p:not(#DS) { font: 400 14px/1.5 var(--ds-body) !important; color: var(--ds-text2) !important; margin: 4px 0 0 !important; max-width: 820px; }
+html body .adm-main .page-header > .row:not(#DS) { display: flex; align-items: center; gap: 8px; flex: none; }
+html body .adm-main .page > .tabs:not(#DS) { display: flex; gap: 4px; border-bottom: 1px solid var(--ds-border) !important; margin: 0 0 20px !important; }
+html body .adm-main .page > .tabs > .tab:not(#DS) { padding: 10px 14px !important; font-size: 14px !important; }
+html body .adm-main .page-body:not(#DS) { padding: 0 !important; }
+/* the side menu: icon and name, the open group on a soft violet square */
+html body .ax-wrap .adm-nav:not(#DS) { width: 232px !important; min-width: 232px !important; padding: 16px 12px !important; display: flex !important; flex-direction: column !important; gap: 2px !important; }
+html body .ax-wrap .adm-nav .ax-navh:not(#DS) { font: 500 12px/16px var(--ds-head); color: var(--ds-text2); padding: 4px 12px 10px; letter-spacing: .02em; }
+html body .ax-wrap .adm-nav .adm-ni:not(#DS) { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; min-height: 40px !important; padding: 8px 12px !important; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; background: transparent !important; border-radius: var(--ds-r-btn) !important; text-align: left !important; }
+html body .ax-wrap .adm-nav .adm-ni span:not(#DS) { display: inline !important; color: inherit !important; }
+html body .ax-wrap .adm-nav .adm-ni svg:not(#DS) { width: 20px !important; height: 20px !important; padding: 0 !important; color: var(--ds-icon) !important; background: none !important; flex: none; }
+html body .ax-wrap .adm-nav .adm-ni:hover:not(.on):not(#DS) { background: var(--ds-subtle) !important; }
+html body .ax-wrap .adm-nav .adm-ni.on:not(#DS) { background: #EFEBFB !important; color: var(--ds-nav-sel) !important; }
+html body .ax-wrap .adm-nav .adm-ni.on svg:not(#DS) { color: var(--ds-nav-sel) !important; }
+html body .ax-wrap .adm-nav .adm-ni.on:not(#DS)::before { display: none !important; }
+html body .ax-wrap .adm-nav .adm-nav-foot:not(#DS) { margin-top: auto !important; padding-top: 12px !important; border-top: 1px solid var(--ds-border) !important; display: flex; flex-direction: column; gap: 4px; }
+html body .ax-wrap .ax-me:not(#DS) { display: flex; flex-direction: column; padding: 4px 12px 8px; }
+html body .ax-wrap .ax-me b:not(#DS) { font: 500 14px/20px var(--ds-head); color: var(--ds-ink); }
+html body .ax-wrap .ax-me span:not(#DS) { font: 400 13px/18px var(--ds-body); color: var(--ds-text2); }
+/* figures, panels, bars */
+html body .adm-main .rv-strip:not(#DS) { font-size: 14px !important; margin: 0 0 16px !important; }
+html body .adm-main .ax-kpis:not(#DS) { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 20px; }
+html body .adm-main .ax-kpi:not(#DS) { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--ds-page); border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); }
+html body .adm-main .ax-kpi .ax-kl:not(#DS) { font: 500 13px/18px var(--ds-head); color: var(--ds-text2); }
+html body .adm-main .ax-kpi b:not(#DS) { font: 500 28px/34px var(--ds-head); color: var(--ds-ink); }
+html body .adm-main .ax-kpi b.warn:not(#DS) { color: #A15C00; }
+html body .adm-main .ax-kpi b.bad:not(#DS) { color: var(--ds-bad); }
+html body .adm-main .ax-kpi .ax-ks:not(#DS) { font: 400 13px/18px var(--ds-body); color: var(--ds-text2); }
+html body .adm-main .ax-grid:not(#DS) { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin: 0 0 16px; align-items: start; }
+@media (max-width: 1200px) { html body .adm-main .ax-grid:not(#DS) { grid-template-columns: minmax(0, 1fr); } }
+html body .adm-main .ax-panel:not(#DS) { background: var(--ds-page); border: 1px solid var(--ds-border); border-radius: var(--ds-r-card); padding: 16px 18px; min-width: 0; }
+html body .adm-main .ax-panel > header:not(#DS) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+html body .adm-main .ax-panel > header h2:not(#DS) { font: 500 16px/24px var(--ds-head) !important; color: var(--ds-ink) !important; margin: 0 !important; }
+html body .adm-main .ax-panel > header span:not(#DS) { font: 400 13px/18px var(--ds-body); color: var(--ds-text2); }
+html body .adm-main .ax-panel .tbl-wrap:not(#DS) { border: 0 !important; margin: 0 -18px !important; border-radius: 0 !important; }
+html body .adm-main .ax-panel table.rv-table :is(th, td):first-child:not(#DS) { padding-left: 18px !important; }
+html body .adm-main table.rv-table td:not(#DS) { font-size: 14px !important; vertical-align: top; }
+html body .adm-main .ax-sub:not(#DS) { font: 400 13px/18px var(--ds-body); color: var(--ds-text2); margin-top: 2px; }
+html body .adm-main .ax-late:not(#DS) { color: var(--ds-bad) !important; font-weight: 500; }
+html body .adm-main .ax-nw:not(#DS) { white-space: nowrap; }
+html body .adm-main .ax-link:not(#DS) { background: none !important; border: 0 !important; padding: 0 !important; color: var(--ds-ink) !important; font: inherit !important; text-align: left; cursor: pointer; }
+html body .adm-main .ax-link:hover:not(#DS) { color: var(--ds-blue) !important; text-decoration: underline; }
+html body .adm-main .ax-bars:not(#DS) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+html body .adm-main .ax-bars li > :is(button, div):not(#DS) { display: grid; grid-template-columns: 150px minmax(0, 1fr) 44px; align-items: center; gap: 12px; width: 100%; padding: 7px 8px; background: none; border: 0; border-radius: var(--ds-r-ctl); font: 400 14px/20px var(--ds-body); color: var(--ds-ink); text-align: left; }
+html body .adm-main .ax-bars li > button:hover:not(#DS) { background: var(--ds-subtle); cursor: pointer; }
+html body .adm-main .ax-bars i:not(#DS) { display: block; height: 8px; border-radius: 4px; background: var(--ds-subtle); overflow: hidden; }
+html body .adm-main .ax-bars u:not(#DS) { display: block; height: 100%; border-radius: 4px; background: var(--ds-blue); }
+html body .adm-main .ax-bars b:not(#DS) { font: 500 14px/20px var(--ds-head); text-align: right; }
+html body .adm-main :is(.ax-none, .ax-more, .ax-foot):not(#DS) { font: 400 14px/1.5 var(--ds-body); color: var(--ds-text2); margin: 4px 0 0; }
+html body .adm-main .ax-foot:not(#DS) { font-size: 13px; margin-top: 8px; }
+/* the older Admin pages inside the new layout: no 12px grey captions */
+html body .adm-main :is(.xs, .muted.xs, .small.muted, .rv-note):not(#DS) { font-size: 13px !important; color: var(--ds-text2) !important; }

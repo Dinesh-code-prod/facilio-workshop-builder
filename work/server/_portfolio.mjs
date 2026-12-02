@@ -153,6 +153,25 @@ export function assess(r, today, opts) {
   return { health, why, manual, signals: sig, metrics: m };
 }
 
+/* schedule against the baseline (Admin > Portfolio): the plan's last end date now and in the baseline (set on purpose, else the first saved plan,
+   as src/timeline.js does), the slip in days (null without a baseline), and the days each plan change moved an end later in the last 90 days, by its reason */
+export function scheduleOf(plan, changes, today) {
+  const lastEnd = rows => (Array.isArray(rows) ? rows : []).filter(r => r && !r.isPhase).map(r => D(r.end) || D(r.start)).filter(Boolean).sort().pop() || '';
+  const base = plan && (plan.baseline || (Array.isArray(plan.versions) ? plan.versions[0] : null));
+  const end = lastEnd(plan && plan.rows), baseEnd = lastEnd(base && base.rows);
+  const moved = {}; (changes && Array.isArray(changes.items) ? changes.items : []).forEach(c => {
+    if (!c || !Array.isArray(c.from) || !Array.isArray(c.to) || days(dayOf(c.at) || today, today) > 90) return;
+    const a = D(c.from[1]) || D(c.from[0]), b = D(c.to[1]) || D(c.to[0]); if (!a || !b || b <= a) return;
+    const k = c.why || 'No reason given'; moved[k] = (moved[k] || 0) + days(a, b); });
+  return { end, baseEnd, slip: end && baseEnd ? days(baseEnd, end) : null, moved };
+}
+
+/* sign-offs asked of the customer and not given yet (requested, or answered with a concern), with the days they have waited */
+export function signoffsOf(items, today) {
+  return (items || []).filter(i => i.kind === 'signoff' && i.data && ['requested', 'concern'].includes(i.data.status))
+    .map(i => ({ title: i.data.title || i.data.kind || i.id, status: i.data.status, days: Math.max(0, days(dayOf(i.data.requestedAt || i.updatedAt || i.createdAt) || today, today)) }));
+}
+
 /* documentation readiness from the real document lifecycle (no hard-coded counts) */
 export function docsOf(r, today) {
   const items = r.items || []; const of = k => items.filter(i => i.kind === k && i.data);

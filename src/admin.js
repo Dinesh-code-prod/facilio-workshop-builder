@@ -5,7 +5,7 @@
   'use strict';
   const F = root.FWB; const { S, esc } = F; const V = root.FWBViews; const API = root.FWBApi; const ACT = V.ACT;
   const { drawer, closeDrawer, toast, confirmDialog } = V;
-  const A = { sec: 'dashboard', dash: 'command', ins: null, q: '', filter: 'all', stage: 'all', data: null, users: null, audit: null, access: null, detail: null };
+  const A = { sec: 'overview', dash: 'command', ins: null, q: '', filter: 'all', stage: 'all', data: null, users: null, audit: null, access: null, detail: null };
   const STAGES = ['Not started', '1 Contract & plan', '2 Requirement sessions', '2 Requirements confirmed', '4 BRD & sign-off', '5 UAT & FTR', '7 Go-live ready'];   // the stages of the menu; the number is the stage, the words say how far into it
   // one health vocabulary for the whole console (work/server/_portfolio.mjs decides it; see the Command center's "How health is worked out")
   const HEALTH = { blocked: ['Blocked', 'h-bad'], overdue: ['Overdue', 'h-bad'], at_risk: ['At risk', 'h-attention'], on_track: ['On track', 'h-healthy'], insufficient: ['Insufficient data', 'h-stale'], on_hold: ['On hold', 'h-stale'], completed: ['Completed', 'h-live'], cancelled: ['Cancelled', 'h-stale'], churned: ['Churned', 'h-stale'], not_workable: ['Not workable', 'h-stale'], discontinued: ['Discontinued', 'h-stale'], archived: ['Archived', 'h-stale'] };
@@ -194,29 +194,8 @@
     </div>`;
   }
   ACT.admTab = async a => { A.dash = a.getAttribute('data-t'); show(); await lazy(); };
-  ACT.admCust = a => { A.q = a.getAttribute('data-name') || ''; A.sec = 'projects'; A.filter = 'all'; A.stage = 'all'; show(); };
+  ACT.admCust = a => { V.admPortfolio.filter('q', a.getAttribute('data-name') || ''); A.sec = 'projects'; show(); lazy(); };
 
-  // ---------- projects ----------
-  function filtered() {
-    const q = A.q.toLowerCase(); return A.data.projects.filter(p => {
-      if (q && !(p.name + ' ' + p.customer + ' ' + p.owners).toLowerCase().includes(q)) return false;
-      if (A.stage !== 'all' && (p.archived || p.stage !== Number(A.stage))) return false;
-      if (A.filter === 'archived') return p.archived; if (p.archived) return false;
-      if (A.filter === 'all') return true; if (A.filter === 'attention') return p.health === 'attention' || p.reasons.length > 0; return p.health === A.filter;
-    });
-  }
-  function projects() {
-    const rows = filtered(); const d = A.data; const cnt = f => d.projects.filter(p => f === 'archived' ? p.archived : !p.archived && (f === 'all' || (f === 'attention' ? p.reasons.length : p.health === f))).length;
-    const chips = [['all', 'All'], ['attention', 'Needs attention'], ['blocked', 'Blocked'], ['overdue', 'Overdue'], ['at_risk', 'At risk'], ['on_track', 'On track'], ['insufficient', 'Insufficient data'], ['on_hold', 'On hold'], ['completed', 'Completed'], ['churned', 'Churned'], ['not_workable', 'Not workable'], ['discontinued', 'Discontinued'], ['cancelled', 'Cancelled'], ['archived', 'Archived']].map(([k, l]) => `<button class="fchip${A.filter === k ? ' on' : ''}" data-act="admFilter" data-f="${k}">${l}<b>${cnt(k)}</b></button>`).join('');
-    return `<div class="adm-tools"><input type="search" id="admQ" placeholder="Search project, customer or owner" value="${esc(A.q)}" aria-label="Search projects"><select id="admStage" data-change="admStageSel" aria-label="Stage"><option value="all">Any stage</option>${STAGES.map((s, i) => `<option value="${i}"${String(A.stage) === String(i) ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select><span class="spacer"></span><button class="btn" data-act="admExport">Export CSV</button></div>
-      <div class="fchips">${chips}</div>
-      ${rows.length ? `<div class="tbl-wrap adm-tbl"><table class="tbl"><thead><tr><th>Project</th><th>Stage</th><th>Health</th><th>Sessions</th><th>Requirements</th><th>Actions</th><th>Questions</th><th>Last activity</th><th>Owner</th></tr></thead><tbody>${rows.map(p => `<tr class="click${p.archived ? ' arch' : ''}" data-act="admDetail" data-id="${esc(p.id)}" tabindex="0"><td><div class="pcell"><div class="pav" style="background:${tone(p.name)}">${esc(initials(p.customer || p.name))}</div><div><b>${esc(p.name)}</b><div class="xs muted">${esc(p.customer)}</div></div></div></td><td>${stageDots(p.stage)}<div class="xs muted">${esc(STAGES[p.stage])}</div></td><td>${hchip(p.health)}</td><td>${p.sessions.done}/${p.sessions.total}</td><td>${p.requirements}</td><td>${p.openActions}${p.overdue ? ` <b class="bad xs">${p.overdue} late</b>` : ''}</td><td>${p.openFeedback}</td><td class="xs">${ago(p.lastActivity)}</td><td class="xs">${esc(ownerName(p.owners))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="adm-card adm-empty">No project matches these filters.</div>'}`;
-  }
-  function csv() {
-    const head = ['Project', 'Customer', 'Stage', 'Health', 'Sessions done', 'Sessions total', 'Requirements', 'Open actions', 'Overdue', 'Open questions', 'Files', 'Storage bytes', 'Owners', 'Created', 'Last activity', 'Archived'];
-    const q = v => '"' + String(v === undefined || v === null ? '' : root.FWB.csvText(v)).replace(/"/g, '""') + '"';
-    return [head.map(q).join(',')].concat(filtered().map(p => [p.name, p.customer, STAGES[p.stage], p.archived ? 'archived' : p.health, p.sessions.done, p.sessions.total, p.requirements, p.openActions, p.overdue, p.openFeedback, p.files, p.bytes, p.owners, fmt(p.createdAt), fmt(p.lastActivity), p.archived ? 'yes' : 'no'].map(q).join(','))).join('\r\n');
-  }
 
   // ---------- users, access, activity ----------
   function users() {
@@ -254,22 +233,38 @@
   ACT.admLogCsv = async () => { let r; try { r = await API.get('/api/admin/audit?limit=2000' + (logQuery() ? '&' + logQuery() : ''), { noAuthRedirect: true }); } catch (e) { toast(e.message, 4000, true); return; } const q = v => '"' + String(v === undefined || v === null ? '' : root.FWB.csvText(v)).replace(/"/g, '""') + '"';
     V.download('facilio-logs-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + [['When', 'Who', 'Project', 'Action', 'Detail'].map(q).join(',')].concat(r.entries.map(e => [e.at, e.actor, e.project, actWords(e.action), e.detail].map(q).join(','))).join('\r\n'), 'text/csv'); };
 
-  // menu groups (2 Dec 2026): People & access holds Users and Access, Settings holds AI provider and Integrations; each part keeps its own section key, shown as a tab
-  const GRP = { users: 'people', access: 'people', ai: 'settings', integrations: 'settings' }; const grp = s => GRP[s] || s;
-  const SUBTABS = { people: [['users', 'People'], ['access', 'Access', 'super']], settings: [['ai', 'AI provider', 'admin'], ['integrations', 'Integrations', 'admin']] };
+  // the menu (2 Dec 2026, docs/plans/ADMIN-LEADERSHIP-VIEW-PLAN-2026-12-02.md): Portfolio (Overview, Projects), Team (People, Access), Ask, Logs and
+  // Settings (AI provider, Integrations); each page keeps its own section key and shows as a tab of its group. Dashboard and Discover more stay switched off.
+  const GRP = { overview: 'portfolio', projects: 'portfolio', users: 'team', access: 'team', ai: 'settings', integrations: 'settings' }; const grp = s => GRP[s] || s;
+  const SUBTABS = { portfolio: [['overview', 'Overview'], ['projects', 'Projects']], team: [['users', 'People'], ['access', 'Access', 'super']], settings: [['ai', 'AI provider', 'admin'], ['integrations', 'Integrations', 'admin']] };
+  const NAV = [['overview', 'Portfolio', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'], ['users', 'Team', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0z'], ['assistant', 'Ask', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['activity', 'Logs', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'], ['dashboard', 'Dashboard', 'M4 19V9M10 19V5M16 19v-7M22 19H2'], ['discover', 'Discover more', 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', 'admin'], ['ai', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', 'admin']];
+  const PAGE = {
+    overview: ['Portfolio overview', 'Health, schedule against the baseline, sign-offs and go-lives across every active project.'],
+    projects: ['Projects', 'Every project with its stage, health, dates and what it waits on. Filter, open one, or export.'],
+    users: ['People', 'Accounts on this platform: who they are, their projects and when they were last active.'],
+    access: ['Access', 'Who can use this admin console, and with which role.'],
+    assistant: ['Ask', 'Ask about every project you oversee, see what needs attention now, and remind owners through Otto.'],
+    activity: ['Logs', 'Who did what, in which project. Filter by project, person, action and date.'],
+    ai: ['AI provider', 'The AI provider for drafting, its models and routing, the optional Claude key, and usage.'],
+    integrations: ['Integrations', 'Every connection this app uses: what it is for, who needs it, and whether it works.'],
+    dashboard: ['Dashboard', 'Portfolio health, what needs attention and why, across every project.'],
+    discover: ['Discover more', 'Product highlights shown to customers on their Explore Facilio page.'] };
+  const GNAME = { portfolio: 'Portfolio', team: 'Team', settings: 'Settings' };
+  const pctx = () => ({ A, can, HEALTH, ownerName, ago, go: s => { A.sec = s; show(); lazy(); } });
   V.adminHtml = function () {
-    const d = A.data; if (!d) return '<div class="adm-wrap"><div class="muted" style="padding:40px">Loading…</div></div>';
-    if (V.featureHidden && V.featureHidden('adm_' + A.sec)) A.sec = 'projects';   // the portfolio Dashboard and Discover more are switched off for now (src/features.js)
-    const nav = [['dashboard', 'Dashboard', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'], ['assistant', 'Assistant', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['projects', 'Projects', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'], ['users', 'People & access', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0z'], ['discover', 'Discover more', 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', 'admin'], ['activity', 'Logs', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'], ['ai', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', 'admin']].filter(n => (!n[3] || can(n[3])) && !(V.featureHidden && V.featureHidden('adm_' + n[0])));
-    const title = { assistant: 'Assistant', dashboard: 'Dashboard', projects: 'Projects', people: 'People & access', settings: 'Settings', discover: 'Discover more', activity: 'Logs' }[grp(A.sec)];
-    const sub = { assistant: 'Ask about every project you oversee, see what needs attention now, and remind owners through Otto', dashboard: 'Portfolio health, what needs attention and why, across every project', projects: `${d.kpis.active} active · ${d.kpis.archived} archived. Click a project for its insights.`, discover: 'Product highlights shown to customers on their Explore Facilio page', people: 'Accounts on this platform and who can use this admin console', settings: 'The AI provider and every connection this app uses', activity: 'Who did what, in which project. Filter by project, person, action and date.' }[grp(A.sec)];
-    const body = A.sec === 'assistant' ? (V.adminAssist ? V.adminAssist.html() : '') : A.sec === 'dashboard' ? (V.adminBento ? V.adminBento(dashboard) : dashboard()) : A.sec === 'projects' ? projects() : A.sec === 'users' ? users() : A.sec === 'access' ? access() : A.sec === 'ai' ? aiPanel() : A.sec === 'integrations' ? integrationsPanel() : A.sec === 'discover' ? (V.admDiscover ? V.admDiscover.html() : '') : activity();
+    const d = A.data; if (!d) return '<div class="adm-wrap"><div class="ax-none" style="padding:40px">Loading…</div></div>';
+    if (V.featureHidden && V.featureHidden('adm_' + A.sec)) A.sec = 'overview';   // the old Dashboard and Discover more are switched off (src/features.js)
+    const nav = NAV.filter(n => (!n[3] || can(n[3])) && !(V.featureHidden && V.featureHidden('adm_' + n[0])));
+    const [title, sub] = PAGE[A.sec] || ['Admin', ''];
+    const body = A.sec === 'overview' ? V.admPortfolio.overview(pctx()) : A.sec === 'projects' ? V.admPortfolio.projects(pctx()) : A.sec === 'assistant' ? (V.adminAssist ? V.adminAssist.html() : '') : A.sec === 'dashboard' ? (V.adminBento ? V.adminBento(dashboard) : dashboard()) : A.sec === 'users' ? users() : A.sec === 'access' ? access() : A.sec === 'ai' ? aiPanel() : A.sec === 'integrations' ? integrationsPanel() : A.sec === 'discover' ? (V.admDiscover ? V.admDiscover.html() : '') : activity();
     const subs = (SUBTABS[grp(A.sec)] || []).filter(t => !t[2] || can(t[2]));
-    const tabs = subs.length > 1 ? `<div class="dtabs" role="tablist" aria-label="${esc(title)}">${subs.map(([k, l]) => `<button role="tab" aria-selected="${A.sec === k}" class="dtab${A.sec === k ? ' on' : ''}" data-act="admSec" data-s="${k}">${l}</button>`).join('')}</div>` : '';
-    return `<div class="adm-wrap"><aside class="adm-nav" aria-label="Admin sections"><div class="adm-me"><div class="pav lg" style="background:${tone(d.me.email || 'x')}">${esc(initials(d.me.name || d.me.email))}${V.face(d.me.email, d.me.name)}</div><div><b>${esc(d.me.name || 'Admin')}</b><div class="xs muted">${esc(d.me.email || '')}</div>${rchip(d.me.role)}</div></div>
-      ${nav.map(([k, l, p]) => `<button class="adm-ni${grp(A.sec) === grp(k) ? ' on' : ''}" data-act="admSec" data-s="${k}" title="${l}"${grp(A.sec) === grp(k) ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span>${k === 'projects' ? `<em>${d.kpis.active}</em>` : ''}</button>`).join('')}
-      <div class="adm-nav-foot">${root.FWBRun ? '' : '<button class="sb-out" data-act="admPw">Change my password</button>'}<button class="sb-out" data-act="logout" title="Sign out and return to the sign-in page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></div></aside>
-      <main class="adm-main"><div class="adm-hero"><div class="adm-hero-t"><p class="adm-crumb">Admin console</p><h1>${title}</h1><p class="adm-sub">${esc(sub)}</p><div class="adm-hero-a">${d.me.role === 'sub' ? chip('r-sub', 'Read-only access') : ''}${A.sec === 'dashboard' ? V.range.bar('adm', A.rg, {}) : ''}<button class="hm-btn ghost" type="button" data-act="admRefresh"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Refresh</button></div></div><div class="adm-hero-art" aria-hidden="true"><div class="hm-lt" data-lottie="${{ dashboard: 'scene-dash', projects: 'scene-building', users: 'scene-workshop', access: 'scene-connect', ai: 'scene-dash', activity: 'scene-guide' }[A.sec] || 'scene-dash'}"></div></div></div>${tabs}${body}</main></div>`;
+    const tabs = subs.length > 1 ? `<div class="tabs hub-tabs" role="tablist" aria-label="${esc(GNAME[grp(A.sec)] || title)}">${subs.map(([k, l]) => `<button class="tab${A.sec === k ? ' active' : ''}" role="tab" aria-selected="${A.sec === k}" data-act="admSec" data-s="${k}">${esc(l)}</button>`).join('')}</div>` : '';
+    const acts = (d.me.role === 'sub' ? V.rvSt('info', 'Read-only access') : '') + (grp(A.sec) === 'portfolio' ? '<button class="btn" type="button" data-act="axClaude" title="Copies a short prompt for your Claude with the Delivery Studio connector">Open in Claude</button>' : '') + '<button class="btn ghost" type="button" data-act="admRefresh">Refresh</button>';
+    const crumb = `<nav class="crumb" aria-label="You are here"><span>Admin</span>${GNAME[grp(A.sec)] ? `<i aria-hidden="true">/</i><span>${GNAME[grp(A.sec)]}</span>` : ''}<i aria-hidden="true">/</i><b aria-current="page">${esc(title)}</b></nav>`;
+    return `<div class="adm-wrap ax-wrap"><aside class="adm-nav" aria-label="Admin sections"><div class="ax-navh">Admin console</div>
+      ${nav.map(([k, l, p]) => `<button class="adm-ni${grp(A.sec) === grp(k) ? ' on' : ''}" data-act="admSec" data-s="${k}" title="${l}"${grp(A.sec) === grp(k) ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span></button>`).join('')}
+      <div class="adm-nav-foot"><div class="ax-me"><b>${esc(d.me.name || 'Admin')}</b><span>${esc((ROLE[d.me.role] || [''])[0])}</span></div>${root.FWBRun ? '' : '<button class="sb-out" data-act="admPw">Change my password</button>'}<button class="sb-out" data-act="logout" title="Sign out and return to the sign-in page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></div></aside>
+      <main class="adm-main"><div class="page ax-page">${crumb}<div class="page-header"><div class="t"><h1>${esc(title)}</h1><p>${esc(sub)}</p></div><div class="row">${acts}</div></div>${tabs}<div class="page-body">${body}</div></div></main></div>`;
   };
 
   // ---------- AI providers and Outlook ----------
@@ -377,7 +372,7 @@
   ACT.admSec = async a => { A.sec = a.getAttribute('data-s'); show(); await lazy(); };
   async function lazy() {
     try {
-      if (A.sec === 'dashboard' && A.dash === 'command' && V.cmd && !V.cmd.ready()) { await V.cmd.load(); show(); }
+      if ((A.sec === 'overview' || A.sec === 'projects' || (A.sec === 'dashboard' && A.dash === 'command')) && V.cmd && !V.cmd.ready()) { await V.cmd.load(); show(); }
       if (A.sec === 'dashboard' && A.dash === 'quality' && !A.ins) { A.ins = await API.get('/api/admin/insights', { noAuthRedirect: true }); show(); }
       if (A.sec === 'discover' && V.admDiscover && !V.admDiscover.ready()) { await V.admDiscover.load(); show(); }
       if (A.sec === 'assistant' && V.adminAssist && !V.adminAssist.ready()) await V.adminAssist.load();
@@ -389,14 +384,18 @@
     } catch (e) { toast(e.message, 4000, true); }
   }
   ACT.admRefresh = async () => { try { pf = 0; await load(); A.users = A.audit = A.access = A.ins = A.ai = A.integ = null; if (V.cmd) V.cmd.reset(); show(); await lazy(); toast('Refreshed'); } catch (e) { toast(e.message, 4000, true); } };
-  ACT.admGo = async a => { const g = a.getAttribute('data-go'); if (g === 'attention') { A.sec = 'projects'; A.filter = 'attention'; A.stage = 'all'; } else if (g === 'projects') { A.sec = 'projects'; A.filter = 'all'; A.stage = 'all'; } else A.sec = g; show(); await lazy(); };
-  ACT.admStage = a => { A.sec = 'projects'; A.stage = a.getAttribute('data-s'); A.filter = 'all'; show(); };
-  ACT.admFilter = a => { A.sec = 'projects'; A.filter = a.getAttribute('data-f'); A.stage = 'all'; show(); };
-  ACT.admStageSel = el => { A.stage = el.value; show(); };
+  // older links into the Projects table (the switched-off dashboard, its widgets): they set the Portfolio > Projects filters
+  const toProjects = (k, v) => { const P = V.admPortfolio; ['health', 'stage', 'owner', 'q'].forEach(x => P.filter(x, x === 'q' ? '' : 'all')); if (k) P.filter(k, v); A.sec = 'projects'; show(); lazy(); };
+  ACT.admGo = async a => { const g = a.getAttribute('data-go'); if (g === 'attention') toProjects('health', 'attention'); else if (g === 'projects') toProjects(); else { A.sec = g; show(); await lazy(); } };
+  ACT.admStage = () => toProjects();
+  ACT.admFilter = a => toProjects('health', a.getAttribute('data-f'));
   // copies Teams (Microsoft 365) photos for people who have none, 25 per call (work/server/_photos.mjs), until none are left
   ACT.admTeamsPhotos = async () => { const t = { added: 0, none: 0, failed: 0 }; try { for (let i = 0; i < 20; i++) { const r = await API.post('/api/admin/photos/teams'); t.added += r.added; t.none += r.none; t.failed += r.failed; if (!r.left || !(r.added + r.none + r.failed)) break; }
     const me = await API.get('/api/auth/me'); S.user.photos = me.user.photos; show(); toast(t.added + ' Teams photo' + (t.added === 1 ? '' : 's') + ' added' + (t.none ? ', ' + t.none + ' people have none in Teams' : '') + (t.failed ? ', ' + t.failed + ' could not be read' : '') + '.', 6000); } catch (e) { toast(e.message, 8000, true); } };
-  ACT.admExport = async () => { if (!A.data) await load(); V.download('facilio-projects-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + csv(), 'text/csv'); };
+  ACT.admExport = async () => { if (!A.data) await load(); if (V.cmd && !V.cmd.ready()) await V.cmd.load(); V.download('facilio-projects-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + V.admPortfolio.csv(pctx()), 'text/csv'); };
+  // Portfolio > Open in Claude: a short prompt for the person's own Claude with the Delivery Studio connector (the portfolio_status tool reads the same figures)
+  ACT.axClaude = async () => { const t = 'Use the Facilio Delivery Studio connector. Call portfolio_status and brief me, as the head of delivery, on every active project: which need my attention this week and why, which have slipped against their baseline and whose delay it was, which sign-offs are waiting and for how long, and what goes live in the next 90 days. End with the three actions I should take.';
+    const okc = V.claudeCopy ? await V.claudeCopy(t) : false; toast(okc ? 'Prompt copied. Paste it in your Claude (with the Delivery Studio connector added) and send.' : 'This browser blocked copying.', 6000); if (okc) root.open('https://claude.ai/new', '_blank', 'noopener'); };
   document.addEventListener('input', e => { if (e.target && e.target.id === 'admQ') { A.q = e.target.value; const pos = e.target.selectionStart; show(); const i = document.getElementById('admQ'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (x) { } } } });
   ACT.admDetail = a => detail(a.getAttribute('data-id'));
   ACT.admOpen = a => { closeDrawer(); V.openProject(a.getAttribute('data-id')); };

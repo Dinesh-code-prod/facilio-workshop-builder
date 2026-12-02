@@ -75,7 +75,8 @@ Where a project stands: the dashboard, the roadmap, status reports and the admin
 |---|---|
 | [admdiscover.js](admdiscover.js) | Admin > Discover more: one library of product highlights for all projects. |
 | [adminassist.js](adminassist.js) | Admin > Assistant: a chat over the whole portfolio (not one project), what needs attention now, and Otto reminders to project owners. |
-| [admin.js](admin.js) | Admin console: dashboard (portfolio KPIs and insights), projects, users, access (who may use the console) and activity. |
+| [admin.js](admin.js) | Admin console: the menu (Portfolio, Team, Ask, Logs, Settings), people, access, logs, AI provider and integrations. |
+| [admportfolio.js](admportfolio.js) | Admin > Portfolio: the leadership overview (health, slip against the baseline, sign-offs, next 90 days, billing) and the Projects table. |
 | [admlayout.js](admlayout.js) | Admin dashboard layout: choose which widgets show, move them and change their width, per dashboard tab. |
 | [admviz.js](admviz.js) | Admin dashboard visuals: sparklines, RAG boards, donuts, pivots, delivery trackers and stacked bars. |
 | [dashboards.js](dashboards.js) | Bento dashboards: one tile grid for each point of view, every number computed from saved project records (nothing invented). |

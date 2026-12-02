@@ -1,6 +1,6 @@
 # Admin for leadership: plan (2 Dec 2026)
 
-Goal: turn Admin into the place a head of delivery or the CEO opens to see every project's health and where it is in its lifecycle, in under a minute. It should use the same screens, shell and controls as a project. Status: **step 1 built on branch feat/admin-step1 (2 Dec 2026); steps 2-6 not started.** It brings back `docs/ROADMAP-REQUIREMENTS.md` Part 15 (Executive admin dashboard, parked on 4 Nov 2026), narrowed to the internal team's document chain.
+Goal: turn Admin into the place a head of delivery or the CEO opens to see every project's health and where it is in its lifecycle, in under a minute. It should use the same screens, shell and controls as a project. Status: **steps 1-3 built on branch feat/admin-step1 (2 Dec 2026); steps 4-6 not started.** It brings back `docs/ROADMAP-REQUIREMENTS.md` Part 15 (Executive admin dashboard, parked on 4 Nov 2026), narrowed to the internal team's document chain.
 
 ## 1. What a senior manager needs from Admin
 
@@ -100,8 +100,8 @@ On local data, 163 of 173 projects show "Insufficient data", because they have n
 ## 7. Build order (one item at a time, each tested and deployed)
 
 1. **Clean-up (small, low risk), done 2 Dec 2026:** the Admin menu is Assistant, Projects, People & access (People, Access tabs), Logs, Settings (AI provider, Integrations tabs); Logs filters by project, person, action and dates on the server (`/api/admin/audit?project=&who=&action=&from=&to=&limit=`) and exports CSV; the Team & usage dashboard tab and the insights people data (heatmap, most active people, sign-ups, daily sign-ins, most common actions) are gone; the support mailbox and Discover more cards left Integrations. The switched-off Dashboard keeps its other views until step 3 rebuilds it.
-2. **Same shell:** draw Admin with the project shell (icon rail, top-bar tabs, page header) and the master design system classes; remove the Admin hero, profile card and coloured tiles.
-3. **Portfolio Overview and Projects:** count line, tiles, Needs attention, stages, next 90 days, why plans moved; the reshaped table opening the project's Overview.
+2. **Same shell (done 2 Dec 2026: the project page pattern in Admin, crumb, page header with its actions, tabs; the side menu shows each icon with its name, as the user asked; no hero, no profile card; 14px text and 13px captions in the darker caption ink; src/admin.js, the Admin block at the end of src/masterds.css):** draw Admin with the project shell (icon rail, top-bar tabs, page header) and the master design system classes; remove the Admin hero, profile card and coloured tiles.
+3. **Portfolio Overview and Projects (done 2 Dec 2026 in src/admportfolio.js; the server adds scheduleOf and signoffsOf in _portfolio.mjs, and portfolio_status gives admins the same figures; Lifecycle, Schedule and Commercial tabs, Team > Workload and the weekly report are still to come):** count line, tiles, Needs attention, stages, next 90 days, why plans moved; the reshaped table opening the project's Overview.
 4. **Lifecycle matrix and Schedule.** The server adds the per-stage state and slip to `/api/admin/command`.
 5. **Commercial and Team > Workload.**
 6. **Claude side and the weekly portfolio report** (HTML for e-mail plus Excel, the same figures as the Overview).

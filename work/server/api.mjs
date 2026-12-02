@@ -4,7 +4,7 @@
 import { createAI, AIFail } from './_ai.mjs';
 import { askTasks } from './_asktopic.mjs';
 import { lifecycleMessage } from './_nudges.mjs';
-import { assess, docsOf, workload, RULES as HRULES, HEALTH_LABEL, MANUAL } from './_portfolio.mjs';
+import { assess, docsOf, workload, scheduleOf, signoffsOf, RULES as HRULES, HEALTH_LABEL, MANUAL } from './_portfolio.mjs';
 import { IMPL_SKILLS } from './_skills.mjs'; import { TOOL_DOCS } from './_tooldocs.mjs'; import { brdText, brdList, PAGE as BRD_PAGE } from './_brdtext.mjs';
 import { installTransfer } from './_transferapi.mjs';
 import { privateTodoTools, installPrivateTasks } from './_privatetasks.mjs';
@@ -1651,7 +1651,9 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
       for (let i = 0; i < ps.length; i += 5) rows.push(...await Promise.all(ps.slice(i, i + 5).map(async p => { const [tk, rd, ut] = await Promise.all(['task', 'raid', 'utc'].map(x => itemsOf(p.id, x).catch(() => [])));
         const live = a => a.filter(r => !(r.data && (r.data.superseded === true || r.data.status === 'superseded'))); const stt = r => String((r.data || {}).status || ''); const t = live(tk);
         return { id: p.id, name: p.name, customer: p.customer || '', type: p.type === 'agents' ? 'AI agents' : 'CMMS', start: p.startDate || '', end: p.endDate || '', openTasks: t.filter(r => !DONE_RE.test(stt(r))).length, overdueTasks: t.filter(r => !DONE_RE.test(stt(r)) && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(String((r.data || {}).due || '')) && String(r.data.due).slice(0, 10) < today).length, openRisksAndIssues: live(rd).filter(r => !DONE_RE.test(stt(r))).length, failedUatCases: live(ut).filter(r => stt(r) === 'Failed').length }; })));
-      return { total: rows.length, projects: rows, note: 'Counts only. Use project_overview for one project in depth.' }; },
+      // for an admin, each row also carries the Admin > Portfolio figures: health and why, slip against the baseline, sign-offs waiting, go-live, next milestone
+      if (await adminRole(s).catch(() => null)) { const c = await command(); const by = Object.fromEntries(c.projects.map(p => [p.id, p])); rows.forEach(r => { const p = by[r.id]; if (!p) return; Object.assign(r, { health: HEALTH_LABEL[p.health] || p.health, why: p.why, stage: p.metrics.roadmapTitle || '', goLive: p.metrics.goLive || '', nextMilestone: p.metrics.nextMilestone, planEnd: p.schedule.end, baselineEnd: p.schedule.baseEnd, slipDays: p.schedule.slip, slipReasonsDays90: p.schedule.moved, signoffsWaiting: p.signoffs }); }); }
+      return { total: rows.length, projects: rows, note: 'Counts per project; admins also get health, slip against the baseline (null when the plan has no baseline), sign-offs waiting and dates. Use project_overview for one project in depth.' }; },
     async list_overdue(s, b) { const p = await pickProject(s, b.project); await projectAccess(s, p.id, 'read'); const today = new Date().toISOString().slice(0, 10); const want = String(b.kinds || '').split(',').map(x => x.trim()).filter(x => KINDS.includes(x)); const ks = want.length ? want : ['task', 'action', 'raid', 'cr', 'hc']; const who = cut(b.owner, 60).toLowerCase(); const items = [];
       for (const kd of ks) for (const r of await itemsOf(p.id, kd).catch(() => [])) { const d = r.data || {}; if (d.superseded === true || DONE_RE.test(String(d.status || '')) || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(String(d.due || '')) || String(d.due).slice(0, 10) >= today) continue; const own = d.owner || d.assignee || ''; if (who && !String(own).toLowerCase().includes(who)) continue; items.push({ kind: kd, id: r.id, title: cut(d.title || d.name || d.subject || d.text, 160), status: d.status || '', owner: cut(own, 60), due: String(d.due).slice(0, 10) }); }
       items.sort((x, y) => x.due.localeCompare(y.due));
@@ -2109,12 +2111,12 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
   // one project's records as assess() reads them (the portfolio, and the project check the Assistant runs)
   async function rowOf(p) {
       const id = p.id; const sg = async f => { try { return await f(); } catch (e) { return null; } };
-      const [planner, workshop, brd, plan, controls, ftr, items, files, fb, au] = await Promise.all([
+      const [planner, workshop, brd, plan, controls, ftr, items, files, fb, au, pchg] = await Promise.all([
         sg(() => docRead(id, 'planner')), sg(() => docRead(id, 'workshop')), sg(() => docRead(id, 'brddoc')), sg(() => docRead(id, 'plan_struct')), sg(() => docRead(id, 'portal_controls')), sg(() => docRead(id, 'ftr_wb')),
-        sg(() => itemsFor(id, ['action', 'raid', 'uat', 'signoff', 'task', 'decision', 'cr', 'hc', 'ai', 'ugd', 'ctrfees', 'ctrcore', 'ctrrates'])), sg(() => dbList('fl.' + id)), sg(() => dbList('fb.' + id)), sg(() => dbList('au.' + id))]);
+        sg(() => itemsFor(id, ['action', 'raid', 'uat', 'signoff', 'task', 'decision', 'cr', 'hc', 'ai', 'ugd', 'ctrfees', 'ctrcore', 'ctrrates'])), sg(() => dbList('fl.' + id)), sg(() => dbList('fb.' + id)), sg(() => dbList('au.' + id)), sg(() => docRead(id, 'plan_changes'))]);
       // AI drafts and user guides are large; the portfolio needs only their status
       const slim = (items || []).map(i => (i.kind === 'ai' || i.kind === 'ugd') ? Object.assign({}, i, { data: { task: i.data && i.data.task, title: i.data && i.data.title, status: i.data && i.data.status, missingParts: i.data && i.data.missingParts } }) : i);
-      return { p, planner: planner && planner.data || {}, workshop: workshop && workshop.data || {}, brd: brd && brd.data || {}, plan: plan && plan.data || {}, controls: controls && controls.data || {}, ftr: ftr && ftr.data || {}, items: slim, files: (files || []).map(r => r.value).filter(f => f && !f.deletedAt), fb: (fb || []).map(r => r.value), au: (au || []).map(r => Object.assign({ id: r.key, projectId: id }, r.value)) };
+      return { p, planner: planner && planner.data || {}, workshop: workshop && workshop.data || {}, brd: brd && brd.data || {}, plan: plan && plan.data || {}, planChanges: pchg && pchg.data || {}, controls: controls && controls.data || {}, ftr: ftr && ftr.data || {}, items: slim, files: (files || []).map(r => r.value).filter(f => f && !f.deletedAt), fb: (fb || []).map(r => r.value), au: (au || []).map(r => Object.assign({ id: r.key, projectId: id }, r.value)) };
   }
   const who = (A, id) => { const u = A.users.find(x => x.id === id); return u ? u.email : (/^[^_]+:[^_]+$/.test(String(id || '')) ? String(id).replace(':', '@') : String(id || '')); };
   async function adminAuditAll(A) {
@@ -2164,7 +2166,7 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
   async function command() {
     const A = await loadAll(); const today = now().slice(0, 10); const live = A.rows.filter(r => !r.p.archived);
     const rows = live.map(r => { const h = assess(r, today); return { r, h, docs: docsOf(r, today) }; });
-    const projects = rows.map(({ r, h, docs }) => ({ id: r.p.id, name: r.p.name, customer: r.p.customer, health: h.health, why: h.why, manual: h.manual, note: r.p.deliveryStatusNote || '', statusHistory: (r.p.deliveryStatusHistory || []).slice(-10), metrics: h.metrics, docs,
+    const projects = rows.map(({ r, h, docs }) => ({ id: r.p.id, name: r.p.name, customer: r.p.customer, health: h.health, why: h.why, manual: h.manual, note: r.p.deliveryStatusNote || '', statusHistory: (r.p.deliveryStatusHistory || []).slice(-10), metrics: h.metrics, docs, schedule: scheduleOf(r.plan, r.planChanges, today), signoffs: signoffsOf(r.items, today),
       counts: { critical: h.signals.filter(g => g.sev === 'critical').length, high: h.signals.filter(g => g.sev === 'high').length, medium: h.signals.filter(g => g.sev === 'medium').length },
       owners: (r.p.members || []).filter(m => m.role === 'owner').map(m => m.name || m.email) }));
     const active = projects.filter(p => p.manual === 'active'); const n = f => active.filter(f).length;

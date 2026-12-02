@@ -248,6 +248,9 @@ await t('admin: only granted people, enforced on the server', async () => {
     f = await call(dinesh, 'GET', '/api/admin/audit?who=' + encodeURIComponent(who) + '&from=' + day + '&to=' + day); assert.ok(f.data.entries.length && f.data.entries.every(e => e.actor === who && e.at.slice(0, 10) === day));
     f = await call(dinesh, 'GET', '/api/admin/audit?from=2999-01-01'); assert.equal(f.data.total, 0);
     f = await call(dinesh, 'GET', '/api/admin/audit?limit=1'); assert.equal(f.data.entries.length, 1); assert.equal(f.data.total, all.total);
+    // the connector's portfolio_status gives an admin the Admin > Portfolio figures for each project
+    const ps = (await call(dinesh, 'POST', '/api/', {}, { 'x-work-mcp': '1', 'x-work-mcp-tool': 'portfolio_status' })).data; assert.ok(ps.projects.length && ps.projects.every(x => x.health && 'slipDays' in x && Array.isArray(x.signoffsWaiting)), 'admin rows carry health, slip and sign-offs');
+    const cm = (await call(dinesh, 'GET', '/api/admin/command')).data; assert.ok(cm.projects.every(p => p.schedule && 'slip' in p.schedule && Array.isArray(p.signoffs)), 'the portfolio carries schedule and sign-offs');
   }
 });
 await t('concurrency: simultaneous saves and submits do not corrupt or duplicate', async () => {

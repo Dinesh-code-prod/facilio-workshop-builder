@@ -241,7 +241,7 @@
     if (mode === 'tickets' && V.featureHidden && V.featureHidden('tickets')) mode = 'projects';   // Tickets is switched off (src/features.js)
     if (mode === 'projects') { app.innerHTML = navbarHtml(false) + (S.ui.homeGuide && V.homeGuideHtml ? V.homeGuideHtml() : projectsHtml()); if (V.motion) V.motion.route('projects'); return; }
     if (mode === 'tickets') { app.innerHTML = navbarHtml(false) + (V.ticketsGlobalHtml ? V.ticketsGlobalHtml() : ''); return; }
-    document.body.classList.toggle('adm-compact', mode === 'admin' && V.navPref('admin') === 'top');   // Admin in compact layout: icons only, names as tooltips
+    document.body.classList.toggle('adm-compact', false);   // Admin's menu always shows each icon with its name (user, 2 Dec 2026)
     if (mode === 'admin') { app.innerHTML = navbarHtml(false) + (V.adminHtml ? V.adminHtml() : ''); if (V.adminPost) V.adminPost(); return; }
     if (mode !== 'workspace') return;
     if ((S.ui.view === 'onboarding' || (S.ui.view === 'transcripts' && S.ui.reqTab === 'onboarding')) && S.ui.onbTab === 'excel' && document.getElementById('onbFrame')) return; // keep the embedded tool alive: re-rendering would reload it
