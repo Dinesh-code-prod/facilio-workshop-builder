@@ -6,7 +6,7 @@
   const CLOSED = ['Done', 'Cancelled'];
   /* the task stages the server accepts (work/server/api.mjs TASK_STAGES), and the lifecycle stage (src/lifelogic.js) each one belongs to */
   const STAGES = ['Project Setup & Kickoff', 'Requirements & Workshops', 'Configuration & Documentation', 'Implementation & Integrations', 'Testing & UAT', 'Go-Live & Handover', 'Closure & Follow-Up'];
-  const LIFE_STAGE = { intro: 'Project Setup & Kickoff', sessions: 'Requirements & Workshops', design: 'Configuration & Documentation', uat: 'Testing & UAT', training: 'Configuration & Documentation', hypercare: 'Go-Live & Handover', handover: 'Closure & Follow-Up' };
+  const LIFE_STAGE = { intro: 'Project Setup & Kickoff', sessions: 'Requirements & Workshops', design: 'Configuration & Documentation', brd: 'Configuration & Documentation', uat: 'Testing & UAT', training: 'Configuration & Documentation', handover: 'Go-Live & Handover' };   // the same as _stagetasks.mjs (the seven stages of src/lifelogic.js)
   const idOf = key => { let h = 5381; for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0; let h2 = 52711; for (let i = key.length - 1; i >= 0; i--) h2 = ((h2 * 31) ^ key.charCodeAt(i)) >>> 0; return 'ta_' + h.toString(36) + h2.toString(36); };
   /** facts: { openFindings: [{ transcriptId, title, count }], reviewMissing: [{ part, label }], coverageMissing: [{ module, label, count }], failedCases: [{ id, tcid, title }], kpisNoSolution: [{ id, name }] }
       returns [{ key, rule, type, title, stage, view, reason }] */

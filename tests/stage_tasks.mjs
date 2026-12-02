@@ -35,7 +35,7 @@ t('a task key is stable per stage and title, so adding the same stage twice is r
 t('Stage tasks is a template type on the server and in the Templates page', () => { assert.ok(list('TPL_KINDS').includes('tasks')); assert.ok(/tasks: 'Stage tasks'/.test(fs.readFileSync(new URL('../src/templates.js', import.meta.url), 'utf8'))); });
 t('the stage a project is in is the first lifecycle stage not closed, mapped like the task engine', () => {
   assert.deepEqual(SH.LIFE_STAGE, E.LIFE_STAGE); assert.equal(SH.stageNow(new Set()), 'Project Setup & Kickoff'); assert.equal(SH.stageNow(new Set(['intro'])), 'Requirements & Workshops');
-  assert.equal(SH.stageNow(new Set(['intro', 'sessions', 'design'])), 'Testing & UAT'); assert.equal(SH.stageNow(new Set(SH.LIFE)), 'Closure & Follow-Up');
+  assert.equal(SH.stageNow(new Set(['intro', 'sessions', 'design', 'brd'])), 'Testing & UAT'); assert.equal(SH.stageNow(new Set(SH.LIFE)), 'Closure & Follow-Up');
 });
 t('the daily run adds only what is missing, with owners by Delivery role and due dates from the run day', () => {
   const team = [{ name: 'Asha', email: 'asha@x.com', drole: 'Project manager' }, { name: 'Ravi', email: 'ravi@x.com', drole: 'UAT lead' }], members = [{ email: 'asha@x.com', role: 'owner' }, { email: 'ravi@x.com', role: 'editor' }];

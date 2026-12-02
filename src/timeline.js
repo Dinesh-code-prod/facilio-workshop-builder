@@ -55,6 +55,8 @@
   // ---------- versions ----------
   function snapshot(label) { const d = TD(); d.versions.push({ at: new Date().toISOString(), label, by: (S.user && S.user.name) || '', rows: d.rows.map(r => ({ id: r.id, title: r.title, start: r.start, end: r.end })) }); if (d.versions.length > 30) { if (!d.baseline) d.baseline = Object.assign({ reason: 'First saved plan' }, d.versions[0]); d.versions.shift(); } }
   const curBase = () => { const d = TD(); return d.baseline || (d.versions || [])[0] || null; };
+  // days the plan's last end date has moved against the baseline (null: no baseline or no dates); the Dashboard's Slip tile (src/stagedash.js)
+  V.planSlip = () => { const b = curBase(); if (!b || !S.project) return null; const last = rs => rs.reduce((m, r) => { const e = D(r.end) || D(r.start); return e > m ? e : m; }, ''); const a = last(TD().rows), z = last(b.rows || []); return a && z ? days(z, a) : null; };
   const moved = () => { const d = TD(); const base = curBase(); if (!base) return []; return d.rows.map(r => { const b = base.rows.find(x => x.id === r.id); if (!b || !D(r.start) || !D(b.start)) return null; const ds = days(b.start, r.start), de = D(r.end) && D(b.end) ? days(b.end, r.end) : ds; return ds || de ? { r, ds, de } : null; }).filter(Boolean); };
   // undo (user, 24 Nov 2026: a bar moved by mistake must be easy to put back): every change of the rows keeps the rows as they were, per project and per
   // browser tab, 30 steps deep; Undo (the button or Ctrl+Z) puts the last ones back and saves that as a new change, so the version history still shows it

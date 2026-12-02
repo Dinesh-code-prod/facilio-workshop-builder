@@ -80,7 +80,7 @@
 
   // the Project group of the menu: [page, label, what it is for, sub-heading]
   const RUN = [
-    ['projdash', 'Dashboard', 'How the project stands today, in numbers.', 'Where are we?'],
+    ['projdash', 'Dashboard', 'One page: the seven stages on a map with the one we are in marked Now, four project figures, and below them the stage you pick on the map with its dates against today, its figures, plan steps and open items.', 'Where are we?'],
     ['pmo', 'PMO overview', 'Where the project stands for the PMO: overall status, the lifecycle, sign-offs, risks and the next milestones, with Share with the PMO.', 'Where are we?'],
     ['tasks', 'Tasks', 'Optional, and not where the team\'s work lives: that is Jira. Use it as a quick list, like a spreadsheet: import from Excel or a Jira CSV (Jira > Export > Export Excel CSV), tick tasks off as a list or a board, and export to Excel again. Good for small internal jobs and for nudging a teammate: create a task, assign it, and Otto tells that person in their Teams DM; Otto also reminds them when it is due soon or overdue. Open in Jira opens the project\'s Jira board, and a task imported from Jira opens its issue there. Nothing is sent back to Jira.', 'Run the project'],
     ['transfers', 'Transfers', 'What your Claude read from or sent to other systems, and what waits for you to approve. Claude cannot approve. Pushed and Synchronized are what Claude reported, not something this app can see.', 'Run the project'],
