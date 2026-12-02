@@ -93,8 +93,8 @@ export function createAI(env) {
       let r; try { r = await timeBox(ctx().llm(body), q.timeoutMs); }
       catch (e) { if (e instanceof AIFail) throw e; const st = Number(e && (e.status || e.statusCode)) || 0; const m = String(e && e.message || e);
         log('deepseek call failed', (st || '') + ' ' + m.slice(0, 160));   // the reason only, never the prompt or the answer
-        if (st === 429 || /\b(rate.?limit\w*|too many requests|throttl\w*|quota)\b/i.test(m)) throw new AIFail('rate_limited', 'You have reached the AI limit for now (about 20 requests a minute for each person, plus a daily allowance). Wait a minute and try again. If it keeps happening, the daily allowance may be used up: it resets tomorrow, or an admin can add the organisation Claude key under Admin › AI provider.');
-        if (st === 400 || st === 404 || /model/i.test(m) && st >= 400 && st < 500) throw new AIFail('bad_request', 'The platform model refused the request' + (body.model ? ' (check the model "' + body.model + '" in Admin › AI provider)' : '') + '.');
+        if (st === 429 || /\b(rate.?limit\w*|too many requests|throttl\w*|quota)\b/i.test(m)) throw new AIFail('rate_limited', 'You have reached the AI limit for now (about 20 requests a minute for each person, plus a daily allowance). Wait a minute and try again. If it keeps happening, the daily allowance may be used up: it resets tomorrow, or an admin can add the organisation Claude key under Admin › Settings › AI provider.');
+        if (st === 400 || st === 404 || /model/i.test(m) && st >= 400 && st < 500) throw new AIFail('bad_request', 'The platform model refused the request' + (body.model ? ' (check the model "' + body.model + '" in Admin › Settings › AI provider)' : '') + '.');
         throw new AIFail('unavailable', 'The AI service could not be reached. Try again.'); }
       const text = r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
       if (!text) throw new AIFail('empty', 'The AI returned no text');
@@ -127,7 +127,7 @@ export function createAI(env) {
           const ra = Number(r.headers && r.headers.get && r.headers.get('retry-after')) || 0;
           if (r.status === 429) throw new AIFail('rate_limited', 'Claude is rate limited right now. Try again shortly.', { retryAfter: ra });
           if (r.status === 401 || r.status === 403) throw new AIFail('auth', 'Claude rejected the configured API key. The app owner needs to check it.');
-          if (r.status === 400 || r.status === 404) throw new AIFail('bad_request', 'Claude refused the request (' + r.status + (/model/i.test(JSON.stringify(j)) ? ', check the model "' + q.model + '" in Admin › AI provider' : '') + ').');
+          if (r.status === 400 || r.status === 404) throw new AIFail('bad_request', 'Claude refused the request (' + r.status + (/model/i.test(JSON.stringify(j)) ? ', check the model "' + q.model + '" in Admin › Settings › AI provider' : '') + ').');
           throw new AIFail('unavailable', 'Claude returned an error (' + r.status + ').');
         }
         const text = (j.content || []).filter(c => c && c.type !== 'thinking').map(c => c.text || '').join('');
@@ -170,13 +170,13 @@ export function createAI(env) {
     const can = async p => (await ADAPTERS[p].configured()) && O.needs.every(n => ADAPTERS[p].caps[n]);
     if (explicit) {
       const a = ADAPTERS[asked];
-      if (!(await a.configured())) throw new AIFail('not_configured', a.name + ' is not configured. ' + (asked === 'claude' ? 'The app owner adds the Claude key in the secrets portal, or an admin saves it under Admin › AI provider.' : ''));
+      if (!(await a.configured())) throw new AIFail('not_configured', a.name + ' is not configured. ' + (asked === 'claude' ? 'The app owner adds the Claude key in the secrets portal, or an admin saves it under Admin › Settings › AI provider.' : ''));
       const miss = O.needs.find(n => !a.caps[n]); if (miss) throw new AIFail('unsupported', a.name + (miss === 'image' ? ' reads text only, so it cannot read images.' : ' cannot do this operation.'));
       return { provider: asked, model: modelFor(cfg, asked), explicit: true, cfg, why: 'chosen' };
     }
     const route = cfg.routes[O.group]; const want = route !== 'default' ? route : cfg.defaultProvider;
     if (await can(want)) return { provider: want, model: modelFor(cfg, want), explicit: false, cfg, why: route !== 'default' ? 'route' : 'default' };
-    // a default without a key quietly means DeepSeek (Admin › AI provider already shows it that way); a default that lacks the capability is named in a notice
+    // a default without a key quietly means DeepSeek (Admin › Settings › AI provider already shows it that way); a default that lacks the capability is named in a notice
     const wantReady = await ADAPTERS[want].configured();
     for (const p of PROVIDERS) if (p !== want && await can(p)) return { provider: p, model: modelFor(cfg, p), explicit: false, cfg, why: 'capable', moved: wantReady ? { from: want } : null };
     const needImage = O.needs.includes('image');
@@ -187,7 +187,7 @@ export function createAI(env) {
   /* generate: one model call with the shared rules.
      q: { op, provider? (explicit), system, messages, maxTokens, temperature?, budget (ms left for the whole call), smaller?() -> { system, messages } for the fallback provider's context size }
      Retries once (after a short pause) when the error is retryable and the time left allows. Falls back from Claude to DeepSeek only when the
-     organisation fallback policy allows it (Admin › AI provider; off by default), never for image reading or a refused request, and the result
+     organisation fallback policy allows it (Admin › Settings › AI provider; off by default), never for image reading or a refused request, and the result
      then carries a notice saying which provider wrote it. */
   async function generate(q) {
     const budget = q.budget || 21000; const t0 = Date.now(); const left = () => budget - (Date.now() - t0);

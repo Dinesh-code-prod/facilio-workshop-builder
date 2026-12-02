@@ -239,7 +239,16 @@ await t('admin: only granted people, enforced on the server', async () => {
   r = await call(lead, 'GET', '/api/admin/users'); const u = r.data.users.find(x => x.email === sam); r = await call(lead, 'PATCH', '/api/admin/users/' + encodeURIComponent(u.id), { disabled: true }); assert.equal(r.status, 200);
   r = await call(sam, 'GET', '/api/projects'); assert.equal(r.status, 403, 'disabled people are locked out');
   r = await call(dinesh, 'POST', '/api/admin/access/revoke', { email: lead }); r = await call(lead, 'GET', '/api/admin/overview'); assert.equal(r.status, 403, 'revoked admin loses access at once');
-  r = await call(dinesh, 'GET', '/api/admin/insights'); assert.equal(r.status, 200); r = await call(dinesh, 'GET', '/api/admin/audit'); assert.ok(r.data.entries.length > 2);
+  r = await call(dinesh, 'GET', '/api/admin/insights'); assert.equal(r.status, 200); assert.ok(!('heat' in r.data) && !('actors' in r.data), 'no charts of people\'s activity'); r = await call(dinesh, 'GET', '/api/admin/audit'); assert.ok(r.data.entries.length > 2);
+  { // Admin > Logs filters: by action, project, person and date; the lists for the filters cover every entry
+    const all = r.data, act = all.entries[0].action, pid = all.entries.find(e => e.projectId).projectId, who = all.entries[0].actor, day = all.entries[0].at.slice(0, 10);
+    assert.equal(all.total, all.entries.length); assert.ok(all.actions.includes(act) && all.people.includes(who));
+    let f = await call(dinesh, 'GET', '/api/admin/audit?action=' + encodeURIComponent(act)); assert.ok(f.data.entries.length && f.data.entries.every(e => e.action === act));
+    f = await call(dinesh, 'GET', '/api/admin/audit?project=' + pid); assert.ok(f.data.entries.length && f.data.entries.every(e => e.projectId === pid));
+    f = await call(dinesh, 'GET', '/api/admin/audit?who=' + encodeURIComponent(who) + '&from=' + day + '&to=' + day); assert.ok(f.data.entries.length && f.data.entries.every(e => e.actor === who && e.at.slice(0, 10) === day));
+    f = await call(dinesh, 'GET', '/api/admin/audit?from=2999-01-01'); assert.equal(f.data.total, 0);
+    f = await call(dinesh, 'GET', '/api/admin/audit?limit=1'); assert.equal(f.data.entries.length, 1); assert.equal(f.data.total, all.total);
+  }
 });
 await t('concurrency: simultaneous saves and submits do not corrupt or duplicate', async () => {
   let r = await call(dinesh, 'GET', `/api/projects/${pid}/docs/reviews`); const base = r.data.version || 0;

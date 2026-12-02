@@ -27,9 +27,9 @@
 
   // the other sections are fetched quietly once the first screen is up, so clicking one opens at once
   let pf = 0; const prefetch = () => { if (pf) return; pf = 1; const g = u => API.get(u, { noAuthRedirect: true }).catch(() => null);
-    g('/api/admin/users').then(r => { if (r && !A.users) A.users = r.users; }); g('/api/admin/audit').then(r => { if (r && !A.audit) A.audit = r.entries; });
+    g('/api/admin/users').then(r => { if (r && !A.users) A.users = r.users; }); g('/api/admin/audit').then(r => { if (r && !A.audit && !logQuery()) A.audit = r; });
     if (can('super')) g('/api/admin/access').then(r => { if (r && !A.access) A.access = r; });
-    Promise.all([g('/api/ai/status'), g('/api/admin/ai/usage'), g('/api/admin/ai-routing')]).then(([st, us, rt]) => { if (st && us && !A.ai) A.ai = { st, us, rt }; }); g('/api/mail/status').then(r => { if (r && !A.integ) A.integ = r; }); g('/api/admin/insights').then(r => { if (r && !A.ins) A.ins = r; }); };
+    Promise.all([g('/api/ai/status'), g('/api/admin/ai/usage'), g('/api/admin/ai-routing')]).then(([st, us, rt]) => { if (st && us && !A.ai) A.ai = { st, us, rt }; }); g('/api/admin/insights').then(r => { if (r && !A.ins) A.ins = r; }); };
   async function load() { A.raw = A.data = await API.get('/api/admin/overview', { noAuthRedirect: true }); setTimeout(prefetch, 400); }
   // timeline filter: projects with activity, or created, inside the period; every figure is recomputed from those projects (no estimates)
   A.rg = { period: 'all' };
@@ -91,24 +91,21 @@
   }
 
 
-  // ---------- dashboard tabs: Overview, Delivery, Customers, Team & usage, Quality & records ----------
-  const DTABS = [['command', 'Command center'], ['overview', 'Activity overview'], ['delivery', 'Delivery'], ['customers', 'Customers'], ['usage', 'Team & usage'], ['quality', 'Quality & records']];
+  // ---------- dashboard tabs: Overview, Delivery, Customers, Quality & records (Team & usage, which charted people's activity, was removed on 2 Dec 2026) ----------
+  const DTABS = [['command', 'Command center'], ['overview', 'Activity overview'], ['delivery', 'Delivery'], ['customers', 'Customers'], ['quality', 'Quality & records']];
   const HC = { blocked: '#D92D20', overdue: '#B61919', at_risk: '#FF6700', on_track: '#29A01E', insufficient: '#7B91B0', on_hold: '#607796', completed: '#0024D6', cancelled: '#7B91B0', churned: '#7B91B0', not_workable: '#7B91B0', discontinued: '#7B91B0', archived: '#A8AAAA' };
   const cap = t => { t = String(t || '').replace(/_/g, ' ').trim(); return t ? t[0].toUpperCase() + t.slice(1) : '—'; };
   const dcard = (t, sub, body, cls) => `<div class="adm-card ${cls || ''}"><div class="adm-h"><h3>${esc(t)}</h3>${sub ? `<span class="muted xs">${sub}</span>` : ''}</div>${body}</div>`;
   const empty = t => `<div class="adm-empty">${esc(t)}</div>`;
   function hbars(rows, unit) { if (!rows.length) return empty('Nothing to show yet.'); const mx = Math.max(1, ...rows.map(r => r.v)); return `<ul class="hb">${rows.map(r => `<li${r.go ? ` class="click" data-act="${r.go[0]}" data-id="${esc(r.go[1])}" role="button" tabindex="0"` : ''}><span class="hb-l" title="${esc(r.l)}">${esc(r.l)}</span><div class="hb-t"><i style="width:${Math.max(r.v ? 3 : 0, Math.round(r.v / mx * 100))}%;background:${r.c || '#0024D6'}"></i></div><em>${r.sub !== undefined ? r.sub : r.v + (unit || '')}</em></li>`).join('')}</ul>`; }
-  function stackBars(rows, keys, cols, names) { const mx = Math.max(1, ...rows.map(r => keys.reduce((a, k) => a + (r[k] || 0), 0))); return `<div class="stk">${rows.map(r => { const t = keys.reduce((a, k) => a + (r[k] || 0), 0); return `<div class="stk-c" title="${esc(r.l + ': ' + keys.map((k, i) => (r[k] || 0) + ' ' + names[i]).join(', '))}"><span class="bval">${t || ''}</span><div class="stk-b" style="height:${Math.round(t / mx * 100)}%">${keys.map((k, i) => r[k] ? `<i style="flex:${r[k]};background:${cols[i]}"></i>` : '').join('')}</div><span class="blab">${esc(r.l)}</span></div>`; }).join('')}</div><div class="lg2 inl">${names.map((n, i) => `<span><i style="background:${cols[i]}"></i>${esc(n)}</span>`).join('')}</div>`; }
   function donutOf(parts, label) { const tot = parts.reduce((a, x) => a + x.v, 0); if (!tot) return empty('Nothing to show yet.'); let acc = 0; const conic = parts.filter(x => x.v).map(x => { const a = acc / tot * 360; acc += x.v; return `${x.c} ${a}deg ${acc / tot * 360}deg`; }).join(', '); return `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${conic})"><div><b>${tot}</b><span>${esc(label)}</span></div></div><ul class="lg2">${parts.map(x => `<li><i style="background:${x.c}"></i>${esc(x.l)}<b>${x.v}</b></li>`).join('')}</ul></div>`; }
-  function heatmap(cells) { const g = {}; let mx = 1; cells.forEach(c => { g[c.d + '_' + c.h] = c.n; mx = Math.max(mx, c.n); }); const order = [1, 2, 3, 4, 5, 6, 0], nm = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    return `<div class="heat"><div></div>${Array.from({ length: 24 }, (_, h) => `<span class="htime">${h % 6 === 0 ? String(h).padStart(2, '0') : ''}</span>`).join('')}${order.map(d => `<span class="hday">${nm[d]}</span>${Array.from({ length: 24 }, (_, h) => { const n = g[d + '_' + h] || 0; return `<i title="${nm[d]} ${String(h).padStart(2, '0')}:00 UTC: ${n} action${n === 1 ? '' : 's'}" style="--o:${(n / mx).toFixed(2)}"></i>`; }).join('')}`).join('')}</div><div class="xs muted" style="margin-top:8px">Recorded actions in the last 60 days, by weekday and hour (UTC). Darker means busier.</div>`; }
   const idleOf = p => Math.max(0, Math.floor((Date.now() - new Date(p.lastActivity || p.updatedAt).getTime()) / 864e5));
   const daysLeft = p => p.endDate ? Math.ceil((new Date(p.endDate).getTime() - Date.now()) / 864e5) : null;
   const projGo = p => ['admDetail', p.id];
 
   function dashBody() {
     const keep = A.data; A.data = applyRange(A.raw || keep);
-    try { if (A.dash === 'command') return V.cmd ? V.cmd.html() : ''; return (A.dash === 'delivery' ? deliveryDash() : A.dash === 'customers' ? customersDash() : A.dash === 'usage' ? usageDash() : A.dash === 'quality' ? qualityDash() : overviewDash()) + (V.admViz ? V.admViz.extra(A.dash, { A, STAGES, ownerName }) : ''); } finally { A.data = keep; }
+    try { if (A.dash === 'command') return V.cmd ? V.cmd.html() : ''; return (A.dash === 'delivery' ? deliveryDash() : A.dash === 'customers' ? customersDash() : A.dash === 'quality' ? qualityDash() : overviewDash()) + (V.admViz ? V.admViz.extra(A.dash, { A, STAGES, ownerName }) : ''); } finally { A.data = keep; }
   }
   function dashboard() {
     const bar = V.range.bar('adm', A.rg, { note: A.rg.period === 'all' ? '' : 'Projects with activity or created in this period' });
@@ -164,31 +161,6 @@
       ${dcard('Requirements per customer', 'Top 8', hbars(rows.slice().sort((a, b) => b.req - a.req).slice(0, 8).map(c => ({ l: c.name, v: c.req, c: '#168f9b' }))))}
       ${dcard('Customer access', 'Active projects', donutOf([{ l: 'Open to customer', v: on, c: '#0024D6' }, { l: 'Team only', v: act.length - on, c: '#b5cbff' }], 'projects'))}
     </div>`;
-  }
-
-  function usageDash() {
-    const i = A.ins; if (!i) return dcard('Team & usage', '', '<div class="adm-empty">Loading…</div>');
-    const k = A.data.kpis; const su = i.signups.reduce((a, w) => a + w.staff + w.guests, 0); const last = i.daily[i.daily.length - 1] || { staff: 0, customers: 0 };
-    const cust14 = i.daily.reduce((a, d) => a + d.customers, 0); const peak = i.daily.reduce((a, d) => d.staff > a.staff ? d : a, { staff: 0, day: '' });
-    const own = {}; A.data.projects.filter(p => !p.archived).forEach(p => { const o = ownerName(p.owners); const x = own[o] = own[o] || { n: 0, act: 0, od: 0, req: 0 }; x.n++; x.act += p.openActions; x.od += p.overdue; x.req += p.requirements; });
-    const ow = Object.keys(own).map(name => ({ name, ...own[name] })).sort((a, b) => b.n - a.n).slice(0, 10);
-    return `<div class="kpi-grid k5">
-      ${kpi('New accounts', su, 'Last 12 weeks', 'k-blue')}
-      ${kpi('Active today', last.staff, 'Staff signed in today', 'k-teal')}
-      ${kpi('Active in 7 days', k.activePeople7d, 'Staff accounts', '')}
-      ${kpi('Customer visits', cust14, 'Last 14 days', 'k-pink')}
-      ${kpi('Busiest day', peak.staff, peak.day ? fmt(peak.day) : 'No data yet', '')}
-    </div>
-    <div class="adm-row two">
-      ${dcard('Sign-ups per week', 'Staff and guests, 12 weeks', stackBars(i.signups.map(w => ({ l: w.week.slice(5), staff: w.staff, guests: w.guests })), ['staff', 'guests'], ['#0024D6', '#ed2780'], ['Staff', 'Guests']))}
-      ${dcard('Daily activity', 'People signed in, 14 days', stackBars(i.daily.map(d => ({ l: d.day.slice(8), staff: d.staff, customers: d.customers })), ['staff', 'customers'], ['#168f9b', '#00125E'], ['Staff', 'Customer visits']))}
-    </div>
-    ${dcard('When the team works', 'Weekday by hour', heatmap(i.heat))}
-    <div class="adm-row two">
-      ${dcard('Most common actions', 'Last 30 days', hbars(i.actions.map(a => ({ l: cap(a.action), v: a.n, c: '#0024D6' }))))}
-      ${dcard('Most active people', 'Last 30 days', hbars(i.actors.map(a => ({ l: a.who, v: a.n, c: '#ed2780' }))))}
-    </div>
-    ${dcard('Workload by project owner', 'Active projects', ow.length ? `<div class="tbl-wrap adm-tbl"><table class="tbl"><thead><tr><th>Owner</th><th>Projects</th><th>Requirements</th><th>Open actions</th><th>Overdue</th></tr></thead><tbody>${ow.map(o => `<tr><td><b>${esc(o.name)}</b></td><td>${o.n}</td><td>${o.req}</td><td>${o.act}</td><td>${o.od ? `<b class="bad">${o.od}</b>` : '0'}</td></tr>`).join('')}</tbody></table></div>` : empty('No owners yet.'))}`;
   }
 
   function qualityDash() {
@@ -263,29 +235,47 @@
         ${a.grants.map(g => `<tr><td><b>${esc(g.name || g.email)}</b><div class="xs muted">${esc(g.email)}</div></td><td><select data-change="admRole" data-email="${esc(g.email)}" aria-label="Role"><option value="admin"${g.role === 'admin' ? ' selected' : ''}>Admin</option><option value="sub"${g.role === 'sub' ? ' selected' : ''}>Sub admin</option></select></td><td>${g.disabled ? chip('h-attention', 'Disabled') : g.hasAccount ? chip('h-healthy', 'Active') : chip('h-attention', 'No account')}</td><td class="xs">${ago(g.lastSeen)}</td><td class="xs">${fmt(g.createdAt)}</td><td style="white-space:nowrap"><button class="btn sm" data-act="admRevoke" data-email="${esc(g.email)}">Remove access</button></td></tr>`).join('')}
       </tbody></table></div></div>`;
   }
+  // Logs: the action record (who did what, in which project), filtered on the server by project, person, action and dates
+  A.lf = { project: '', who: '', action: '', from: '', to: '' };
+  const logQuery = () => Object.keys(A.lf).filter(k => A.lf[k]).map(k => k + '=' + encodeURIComponent(A.lf[k])).join('&');
+  const actWords = a => String(a || '').replace(/[_-]/g, ' ');
   function activity() {
-    if (!A.audit) return '<div class="adm-card adm-empty">Loading…</div>';
-    return `<div class="tbl-wrap adm-tbl"><table class="tbl"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Project</th><th>Detail</th></tr></thead><tbody>${A.audit.map(e => `<tr><td class="xs">${fmtT(e.at)}</td><td class="xs">${esc(e.actor || '—')}</td><td>${esc(e.action.replace(/[_-]/g, ' '))}</td><td class="xs">${esc(e.project || '—')}</td><td class="xs">${esc(e.detail)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No activity recorded.</td></tr>'}</tbody></table></div>`;
+    const r = A.audit; if (!r) return '<div class="adm-card adm-empty">Loading…</div>';
+    const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+    const sel = (k, label, all, list) => `<select data-change="admLogF" data-k="${k}" aria-label="${label}">${opt('', all, A.lf[k])}${list.map(x => opt(x[0], x[1], A.lf[k])).join('')}</select>`;
+    const projs = [['system', 'No project (admin and system)']].concat(A.data.projects.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name + (p.archived ? ' (archived)' : '')]));
+    const any = Object.values(A.lf).some(Boolean);
+    const bar = `<div class="rv-toolbar adm-tools">${sel('project', 'Project', 'All projects', projs)}${sel('who', 'Person', 'Everyone', (r.people || []).map(x => [x, x]))}${sel('action', 'Action', 'Every action', (r.actions || []).map(x => [x, actWords(x)]))}<label class="xs muted">From <input type="date" data-change="admLogF" data-k="from" value="${esc(A.lf.from)}" aria-label="From date"></label><label class="xs muted">To <input type="date" data-change="admLogF" data-k="to" value="${esc(A.lf.to)}" aria-label="To date"></label>${any ? '<button class="btn sm" data-act="admLogClear">Clear filters</button>' : ''}<span class="spacer"></span><button class="btn" data-act="admLogCsv">Export CSV</button></div>`;
+    const count = `<p class="small muted" style="margin:8px 0">${r.total} entr${r.total === 1 ? 'y' : 'ies'}${r.total > r.entries.length ? ', showing the newest ' + r.entries.length : ''}</p>`;
+    return bar + count + `<div class="tbl-wrap adm-tbl"><table class="tbl rv-table"><thead><tr><th>When</th><th>Who</th><th>Project</th><th>Action</th><th>Detail</th></tr></thead><tbody>${r.entries.map(e => `<tr><td class="xs">${fmtT(e.at)}</td><td class="xs">${esc(e.actor || '—')}</td><td class="xs">${esc(e.project || '—')}</td><td>${esc(actWords(e.action))}</td><td class="xs">${esc(e.detail)}</td></tr>`).join('') || `<tr><td colspan="5" class="muted">${any ? 'Nothing matches these filters.' : 'No actions recorded yet.'}</td></tr>`}</tbody></table></div>`;
   }
+  ACT.admLogF = el => { A.lf[el.getAttribute('data-k')] = el.value || ''; A.audit = null; show(); lazy(); };
+  ACT.admLogClear = () => { Object.keys(A.lf).forEach(k => { A.lf[k] = ''; }); A.audit = null; show(); lazy(); };
+  ACT.admLogCsv = async () => { let r; try { r = await API.get('/api/admin/audit?limit=2000' + (logQuery() ? '&' + logQuery() : ''), { noAuthRedirect: true }); } catch (e) { toast(e.message, 4000, true); return; } const q = v => '"' + String(v === undefined || v === null ? '' : root.FWB.csvText(v)).replace(/"/g, '""') + '"';
+    V.download('facilio-logs-' + new Date().toISOString().slice(0, 10) + '.csv', '﻿' + [['When', 'Who', 'Project', 'Action', 'Detail'].map(q).join(',')].concat(r.entries.map(e => [e.at, e.actor, e.project, actWords(e.action), e.detail].map(q).join(','))).join('\r\n'), 'text/csv'); };
 
+  // menu groups (2 Dec 2026): People & access holds Users and Access, Settings holds AI provider and Integrations; each part keeps its own section key, shown as a tab
+  const GRP = { users: 'people', access: 'people', ai: 'settings', integrations: 'settings' }; const grp = s => GRP[s] || s;
+  const SUBTABS = { people: [['users', 'People'], ['access', 'Access', 'super']], settings: [['ai', 'AI provider', 'admin'], ['integrations', 'Integrations', 'admin']] };
   V.adminHtml = function () {
     const d = A.data; if (!d) return '<div class="adm-wrap"><div class="muted" style="padding:40px">Loading…</div></div>';
     if (V.featureHidden && V.featureHidden('adm_' + A.sec)) A.sec = 'projects';   // the portfolio Dashboard and Discover more are switched off for now (src/features.js)
-    const nav = [['dashboard', 'Dashboard', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'], ['assistant', 'Assistant', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['projects', 'Projects', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'], ['users', 'Users', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0z'], ['access', 'Access', 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z', 'super'], ['ai', 'AI provider', 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z', 'admin'], ['integrations', 'Integrations', 'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1', 'admin'], ['discover', 'Discover more', 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', 'admin'], ['activity', 'Activity', 'M3 12h4l3-8 4 16 3-8h4']].filter(n => (!n[3] || can(n[3])) && !(V.featureHidden && V.featureHidden('adm_' + n[0])));
-    const title = { assistant: 'Assistant', dashboard: 'Dashboard', projects: 'Projects', users: 'Users', access: 'Access', ai: 'AI provider', integrations: 'Integrations', discover: 'Discover more', activity: 'Activity' }[A.sec];
-    const sub = { assistant: 'Ask about every project you oversee, see what needs attention now, and remind owners through Otto', dashboard: 'Portfolio health, what needs attention and why, across every project', projects: `${d.kpis.active} active · ${d.kpis.archived} archived. Click a project for its insights.`, integrations: 'Every connection this app uses: what it is for, who needs it, and whether it works', discover: 'Product highlights shown to customers on their Explore Facilio page', users: 'Accounts on this platform', access: 'Who can use this admin console', ai: 'Choose the AI provider and see how Outlook works here', activity: 'Latest recorded actions across all projects' }[A.sec];
+    const nav = [['dashboard', 'Dashboard', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'], ['assistant', 'Assistant', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'], ['projects', 'Projects', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'], ['users', 'People & access', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0z'], ['discover', 'Discover more', 'M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z', 'admin'], ['activity', 'Logs', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'], ['ai', 'Settings', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z', 'admin']].filter(n => (!n[3] || can(n[3])) && !(V.featureHidden && V.featureHidden('adm_' + n[0])));
+    const title = { assistant: 'Assistant', dashboard: 'Dashboard', projects: 'Projects', people: 'People & access', settings: 'Settings', discover: 'Discover more', activity: 'Logs' }[grp(A.sec)];
+    const sub = { assistant: 'Ask about every project you oversee, see what needs attention now, and remind owners through Otto', dashboard: 'Portfolio health, what needs attention and why, across every project', projects: `${d.kpis.active} active · ${d.kpis.archived} archived. Click a project for its insights.`, discover: 'Product highlights shown to customers on their Explore Facilio page', people: 'Accounts on this platform and who can use this admin console', settings: 'The AI provider and every connection this app uses', activity: 'Who did what, in which project. Filter by project, person, action and date.' }[grp(A.sec)];
     const body = A.sec === 'assistant' ? (V.adminAssist ? V.adminAssist.html() : '') : A.sec === 'dashboard' ? (V.adminBento ? V.adminBento(dashboard) : dashboard()) : A.sec === 'projects' ? projects() : A.sec === 'users' ? users() : A.sec === 'access' ? access() : A.sec === 'ai' ? aiPanel() : A.sec === 'integrations' ? integrationsPanel() : A.sec === 'discover' ? (V.admDiscover ? V.admDiscover.html() : '') : activity();
+    const subs = (SUBTABS[grp(A.sec)] || []).filter(t => !t[2] || can(t[2]));
+    const tabs = subs.length > 1 ? `<div class="dtabs" role="tablist" aria-label="${esc(title)}">${subs.map(([k, l]) => `<button role="tab" aria-selected="${A.sec === k}" class="dtab${A.sec === k ? ' on' : ''}" data-act="admSec" data-s="${k}">${l}</button>`).join('')}</div>` : '';
     return `<div class="adm-wrap"><aside class="adm-nav" aria-label="Admin sections"><div class="adm-me"><div class="pav lg" style="background:${tone(d.me.email || 'x')}">${esc(initials(d.me.name || d.me.email))}${V.face(d.me.email, d.me.name)}</div><div><b>${esc(d.me.name || 'Admin')}</b><div class="xs muted">${esc(d.me.email || '')}</div>${rchip(d.me.role)}</div></div>
-      ${nav.map(([k, l, p]) => `<button class="adm-ni${A.sec === k ? ' on' : ''}" data-act="admSec" data-s="${k}" title="${l}"${A.sec === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span>${k === 'projects' ? `<em>${d.kpis.active}</em>` : ''}</button>`).join('')}
+      ${nav.map(([k, l, p]) => `<button class="adm-ni${grp(A.sec) === grp(k) ? ' on' : ''}" data-act="admSec" data-s="${k}" title="${l}"${grp(A.sec) === grp(k) ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span>${k === 'projects' ? `<em>${d.kpis.active}</em>` : ''}</button>`).join('')}
       <div class="adm-nav-foot">${root.FWBRun ? '' : '<button class="sb-out" data-act="admPw">Change my password</button>'}<button class="sb-out" data-act="logout" title="Sign out and return to the sign-in page"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button></div></aside>
-      <main class="adm-main"><div class="adm-hero"><div class="adm-hero-t"><p class="adm-crumb">Admin console</p><h1>${title}</h1><p class="adm-sub">${esc(sub)}</p><div class="adm-hero-a">${d.me.role === 'sub' ? chip('r-sub', 'Read-only access') : ''}${A.sec === 'dashboard' ? V.range.bar('adm', A.rg, {}) : ''}<button class="hm-btn ghost" type="button" data-act="admRefresh"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Refresh</button></div></div><div class="adm-hero-art" aria-hidden="true"><div class="hm-lt" data-lottie="${{ dashboard: 'scene-dash', projects: 'scene-building', users: 'scene-workshop', access: 'scene-connect', ai: 'scene-dash', activity: 'scene-guide' }[A.sec] || 'scene-dash'}"></div></div></div>${body}</main></div>`;
+      <main class="adm-main"><div class="adm-hero"><div class="adm-hero-t"><p class="adm-crumb">Admin console</p><h1>${title}</h1><p class="adm-sub">${esc(sub)}</p><div class="adm-hero-a">${d.me.role === 'sub' ? chip('r-sub', 'Read-only access') : ''}${A.sec === 'dashboard' ? V.range.bar('adm', A.rg, {}) : ''}<button class="hm-btn ghost" type="button" data-act="admRefresh"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>Refresh</button></div></div><div class="adm-hero-art" aria-hidden="true"><div class="hm-lt" data-lottie="${{ dashboard: 'scene-dash', projects: 'scene-building', users: 'scene-workshop', access: 'scene-connect', ai: 'scene-dash', activity: 'scene-guide' }[A.sec] || 'scene-dash'}"></div></div></div>${tabs}${body}</main></div>`;
   };
 
   // ---------- AI providers and Outlook ----------
   // Every connection the app uses, in plain words: what it is for, who needs it, whether it works, where it is set up.
   function integrationsPanel() {
-    const m = A.integ; const l = m && m.last; const ai = A.ai && A.ai.st;
-    const mailOk = !!(l && l.ok); const mailTxt = !m ? 'Checking…' : m.error ? m.error : !l ? 'Needs configuration. No sync has run yet.' : l.ok ? 'Working. Last sync ' + fmt(l.at) + '.' : 'Last sync failed: ' + l.error;
+    const ai = A.ai && A.ai.st;   // the support mailbox and Discover more cards were removed with those features (2 Dec 2026)
     const go = (sec, l2) => '<button class="btn sm" data-act="admSec" data-s="' + sec + '">' + l2 + '</button>';
     // [group, icon, name, tone (ok or warn), status, what it is for, who needs it, set up, more]
     const L = [
@@ -298,9 +288,7 @@
       ['Claude', 'l:spark', 'Claude connector (facilio work)', 'ok', 'On', "Lets each person's Claude read and write the project records through the connector tools: requirements, tasks, minutes, transfers, tickets and more. Access follows the person's own project role.", 'Team members who use Claude', 'Add the facilio work connector in Claude (Claude setup page). Nothing to set here.', 'The tool list and the skills text are kept in step with the app; see the Claude setup and Team Guide pages.'],
       ['Microsoft 365 and Teams', 'l:bell', 'Notifications', 'ok', 'In the app', 'The bell, a live pop-up, and per-person settings (bell, pop-up, Teams, quiet hours). Events: task assigned, customer sign-off, stage closed, Claude suggestions, mail from Claude, job finished.', 'Everyone', 'Each person sets their own choices in the bell menu. Teams stays off until it is switched on, and sends at most 5 a day.', ''],
       ['Microsoft 365 and Teams', 'l:link', 'Microsoft Teams (Otto)', 'warn', 'Not verified live', 'Otto is the facilio.work Teams bot. It calls the Studio tools as the person who wrote to it: ask for your tasks, raise a ticket, and reply Done, Blocked or In Progress to a task you own (only the owner can; approvals stay in the Studio).', 'Team members who work from Teams', "Open the app in Teams through Otto. Messages from the Studio to Teams stay off until the owner adds the plain secret teams_notify = on. The platform has no scheduler, so a message is sent only when someone presses the button or a person's Claude runs it.", ''],
-      ['Microsoft 365 and Teams', 'l:mail', 'Support mailbox (Microsoft 365)', mailOk ? 'ok' : 'warn', mailOk ? 'Working' : 'Needs setup', "Not used. Project mail comes through each person's own Claude and Outlook and lands on the Customer mail page; support mail (help@facilio.com) lives in Support Desk, shown inside the Studio.", 'The support team', esc(mailTxt) + ' Managed from Tickets, Support mailbox. Needs the graph_mail credential with Mail.Read for this app.', ''],
       ['Microsoft 365 and Teams', 'l:mail', 'Outlook', 'ok', 'Open and compose only', 'Compose in Outlook and Open Outlook open a draft in Outlook on the web for the person to review and send.', 'Anyone sending a message from the app', 'Nothing to set up. Nothing is sent from Delivery Studio.', ''],
-      ['Inside the app', 'l:spark', 'Discover more with Facilio', 'ok', 'On', 'Product highlights shown to customers on their Explore Facilio page and to the team in the bell menu.', 'Customers and team', go('discover', 'Open Discover more'), ''],
       ['Inside the app', 'l:cal', 'Calendar and reminders', 'warn', 'In the app only', 'The project calendar and its reminders show in the app and the bell. They cannot send email, Teams or phone notices because the platform has no scheduler.', 'Team members', 'Nothing to set up.', '']
     ];
     const SUB = { 'Platform': 'where the app runs and who can sign in', 'AI': 'drafting and reading', 'Claude': 'your own Claude, no key', 'Microsoft 365 and Teams': 'mail, Teams and the bell', 'Inside the app': 'shown to people in the studio' };
@@ -390,13 +378,13 @@
   async function lazy() {
     try {
       if (A.sec === 'dashboard' && A.dash === 'command' && V.cmd && !V.cmd.ready()) { await V.cmd.load(); show(); }
-      if (A.sec === 'dashboard' && (A.dash === 'usage' || A.dash === 'quality') && !A.ins) { A.ins = await API.get('/api/admin/insights', { noAuthRedirect: true }); show(); }
+      if (A.sec === 'dashboard' && A.dash === 'quality' && !A.ins) { A.ins = await API.get('/api/admin/insights', { noAuthRedirect: true }); show(); }
       if (A.sec === 'discover' && V.admDiscover && !V.admDiscover.ready()) { await V.admDiscover.load(); show(); }
       if (A.sec === 'assistant' && V.adminAssist && !V.adminAssist.ready()) await V.adminAssist.load();
       if (A.sec === 'users' && !A.users) { A.users = (await API.get('/api/admin/users', { noAuthRedirect: true })).users; show(); }
-      if (A.sec === 'activity' && !A.audit) { A.audit = (await API.get('/api/admin/audit', { noAuthRedirect: true })).entries; show(); }
+      if (A.sec === 'activity' && !A.audit) { const q = logQuery(); const r = await API.get('/api/admin/audit' + (q ? '?' + q : ''), { noAuthRedirect: true }); if (q === logQuery()) { A.audit = r; show(); } }
       if (A.sec === 'ai' && !A.ai) { const [st, us, rt] = await Promise.all([API.get('/api/ai/status', { noAuthRedirect: true }), API.get('/api/admin/ai/usage', { noAuthRedirect: true }), API.get('/api/admin/ai-routing', { noAuthRedirect: true }).catch(() => null)]); A.ai = { st, us, rt }; show(); }
-      if (A.sec === 'integrations' && !A.integ) { try { A.integ = await API.get('/api/mail/status', { noAuthRedirect: true }); } catch (e) { A.integ = { error: e.message }; } show(); }
+      if (A.sec === 'integrations' && !A.ai) { const [st, us] = await Promise.all([API.get('/api/ai/status', { noAuthRedirect: true }), API.get('/api/admin/ai/usage', { noAuthRedirect: true })]); A.ai = { st, us, rt: null }; show(); }
       if (A.sec === 'access' && !A.access) { A.access = await API.get('/api/admin/access', { noAuthRedirect: true }); show(); }
     } catch (e) { toast(e.message, 4000, true); }
   }

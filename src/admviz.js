@@ -87,16 +87,6 @@
       <div class="adm-row two">${card('Customer health (RAG)', 'Stacked by project', stack(rows.map(c => ({ l: short(c.n, 26), go: ['admCust', ''], parts: [{ v: c.g, c: RC.g, n: 'Green' }, { v: c.a, c: RC.a, n: 'Amber' }, { v: c.r, c: RC.r, n: 'Red' }] })), [['Green', RC.g], ['Amber', RC.a], ['Red', RC.r]]))}${card('Portfolio RAG', 'All customers', donut(ragParts, act.length, 'projects'))}</div>
       ${card('Customer workload', 'Pivot: requirements, open actions and open questions', pivot('Customer', ['Projects', 'Requirements', 'Open actions', 'Open questions'], rows.map(c => ({ l: short(c.n, 30), cells: [c.r + c.a + c.g, c.req, c.act, c.q] })), '#168f9b'))}`;
     }
-    if (tab === 'usage') {
-      const i = A.ins; if (!i) return '';
-      const own = {}; act.forEach(p => { const o = X.ownerName(p.owners); const x = own[o] = own[o] || { g: 0, a: 0, r: 0 }; x[rag(p).k]++; });
-      const rows = Object.keys(own).map(k => ({ l: short(k, 26), parts: [{ v: own[k].g, c: RC.g, n: 'Green' }, { v: own[k].a, c: RC.a, n: 'Amber' }, { v: own[k].r, c: RC.r, n: 'Red' }] })).sort((a, b) => b.parts.reduce((x, y) => x + y.v, 0) - a.parts.reduce((x, y) => x + y.v, 0)).slice(0, 10);
-      const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; const perDay = dow.map(() => 0); (i.heat || []).forEach(c => { perDay[c.d] += c.n; });
-      const hrs = ['Night 0-6', 'Morning 6-12', 'Afternoon 12-18', 'Evening 18-24']; const pv = [1, 2, 3, 4, 5, 6, 0].map(d => ({ l: dow[d], cells: hrs.map((_, b) => (i.heat || []).filter(c => c.d === d && c.h >= b * 6 && c.h < b * 6 + 6).reduce((a, c) => a + c.n, 0)) }));
-      return `<h2 class="adm-sec">Team insights</h2>
-      <div class="sp-row">${spark('Staff active per day', i.daily.map(d => d.staff), i.daily.map(d => d.day.slice(5)), '#0024D6', 'people')}${spark('Customer visits per day', i.daily.map(d => d.customers), i.daily.map(d => d.day.slice(5)), '#00125E', 'visits')}${spark('Sign-ups per week', i.signups.map(w => w.staff + w.guests), i.signups.map(w => w.week.slice(5)), '#ED2780', 'accounts')}</div>
-      <div class="adm-row two">${card('Project health by owner', 'Stacked RAG', stack(rows, [['Green', RC.g], ['Amber', RC.a], ['Red', RC.r]]))}${card('Activity by day and time', 'Pivot: recorded sessions', pivot('Day', hrs, pv, '#0024D6'))}</div>`;
-    }
     if (tab === 'quality') {
       const i = A.ins; if (!i) return '';
       const kinds = [['action', 'Actions'], ['raid', 'Risks & issues'], ['uat', 'UAT cases']]; const cls = s => /done|closed|signed|resolved|passed|mitigated/i.test(s) ? 'done' : /block|fail|overdue|open|rejected/i.test(s) ? 'bad' : 'wip';

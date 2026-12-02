@@ -198,6 +198,7 @@ Goal: one connected lifecycle. Customer Discussion → Requirement → Analysis 
 - [ ] Answers can propose drafts (requirements, KPIs, solutions, workflows, configuration, BRD sections, questions, reports) with approve controls.
 
 ### Part 15. Executive admin dashboard
+**[Reopened 2 Dec 2026 as the Admin leadership view: docs/plans/ADMIN-LEADERSHIP-VIEW-PLAN-2026-12-02.md; step 1 done]**
 **[PARKED, confirmed by the user 4 Nov 2026: not in the Part E direction, not scheduled: executive and admin dashboards, teams and employee KPIs, reporting and cross-project intelligence are not in the new direction]**
 - [ ] Overview counts: total, active, completed, on hold, at risk, delayed, waiting for customer, waiting for internal action, near go-live, overdue milestones.
 - [ ] Project health green, amber or red with the reason. Defined metrics (schedule deviation, milestones, requirements, BRD approval, configuration, UAT, defects, overdue tasks, customer dependencies, resources, readiness). Documented calculation, weights set by authorised administrators, no arbitrary AI scores.

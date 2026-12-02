@@ -2254,22 +2254,14 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
     const week = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
     return ok({ today, counts: { open: out.length, overdue: out.filter(x => x.overdue).length, week: out.filter(x => x.due && x.due >= today && x.due <= week).length, blocked: out.filter(x => x.blocked).length, respond: out.filter(x => x.respond).length }, items: out.slice(0, 50) });
   });
-  route('GET', '/api/admin/insights', async () => {
-    await requireAdmin('sub'); const A = await loadAll(); const auAll = await adminAuditAll(A);
-    const weeks = n => Array.from({ length: n }, (_, i) => weekStart(Date.now() - (n - 1 - i) * 7 * 864e5)), days = n => Array.from({ length: n }, (_, i) => dayKey(Date.now() - (n - 1 - i) * 864e5));
+  route('GET', '/api/admin/insights', async () => {   // records and questions by status, storage per month; the charts of people's activity were removed on 2 Dec 2026
+    await requireAdmin('sub'); const A = await loadAll();
+    const weeks = n => Array.from({ length: n }, (_, i) => weekStart(Date.now() - (n - 1 - i) * 7 * 864e5));
     const months = n => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - (n - 1 - i)); return d.toISOString().slice(0, 7); });
-    const heatM = {}; auAll.filter(e => Date.now() - Date.parse(e.at) < 60 * 864e5).forEach(e => { const d = new Date(e.at); const k = d.getUTCDay() + ':' + d.getUTCHours(); heatM[k] = (heatM[k] || 0) + 1; });
-    const cnt = (list, f) => { const m = {}; list.forEach(e => { const k = f(e); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-    const r30 = auAll.filter(e => Date.now() - Date.parse(e.at) < 30 * 864e5);
     const fbs = A.rows.reduce((a, r) => a.concat(r.fb), []); const fbk = {}; fbs.forEach(f => { const k = [f.kind, f.priority, f.status].join('|'); fbk[k] = (fbk[k] || 0) + 1; });
     const itemKinds = {}; A.rows.forEach(r => r.items.forEach(i => { const k = i.kind + '|' + ((i.data && i.data.status) || ''); itemKinds[k] = (itemKinds[k] || 0) + 1; }));
     const fl = A.rows.reduce((a, r) => a.concat(r.files), []);
     return ok({
-      signups: weeks(12).map(w => ({ week: w, staff: A.users.filter(u => u.seen && weekStart(u.seen) === w).length, guests: 0 })),
-      daily: days(14).map(d => ({ day: d, staff: A.users.filter(u => u.seen && dayKey(u.seen) === d).length, customers: 0 })),
-      heat: Object.entries(heatM).map(([k, n]) => { const [d, h] = k.split(':'); return { d: +d, h: +h, n }; }),
-      actions: cnt(r30, e => e.action).slice(0, 10).map(([action, n]) => ({ action, n })),
-      actors: cnt(r30, e => { const u = A.users.find(x => x.id === e.actor); return (u && u.name) || nameFromEmail(who(A, e.actor)); }).slice(0, 8).map(([w, n]) => ({ who: w, n })),
       feedback: { byKind: Object.entries(fbk).map(([k, n]) => { const [kind, priority, status] = k.split('|'); return { kind, priority, status, n }; }), weekly: weeks(8).map(w => ({ week: w, n: fbs.filter(f => f.createdAt && weekStart(f.createdAt) === w).length })), avgHours: 0, answered: fbs.filter(f => f.status && f.status !== 'open').length },
       items: Object.entries(itemKinds).map(([k, n]) => { const [kind, st] = k.split('|'); return { kind, st, n }; }),
       storage: months(6).map(m => { const f = fl.filter(x => x.createdAt && String(x.createdAt).slice(0, 7) === m); return { month: m, n: f.length, bytes: f.reduce((a, x) => a + (x.size || 0), 0) }; })
@@ -2342,9 +2334,14 @@ Answer with JSON only, no prose, no markdown fence, in exactly this shape:
     await patchProject(p.id, x => { const mm = (x.members || []).find(y => y.id === P.uid); if (mm && mm.role === 'owner' && x.members.filter(y => y.role === 'owner').length <= 1) throw new HttpError(400, 'A project needs at least one owner. Add another owner first.');
       x.members = (x.members || []).filter(y => y.id !== P.uid); }); ADM = null; await audit(p.id, s.id, 'admin_remove_member', P.uid); return ok({ ok: true });
   });
-  route('GET', '/api/admin/audit', async () => {
-    await requireAdmin('sub'); const A = await loadAll(); const all = (await adminAuditAll(A)).slice(0, 200);
-    return ok({ entries: all.map(e => ({ id: e.id, projectId: e.projectId, project: e.project || '', actor: who(A, e.actor), action: e.action, detail: e.detail || '', at: e.at })) });
+  // Admin > Logs: the action record, newest first, filtered by project (an id, or "system"), person (email), action and dates (YYYY-MM-DD, inclusive)
+  route('GET', '/api/admin/audit', async (b, P, Q) => {
+    await requireAdmin('sub'); const A = await loadAll(); const q = Object.fromEntries(Q || []); const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+    const all = (await adminAuditAll(A)).map(e => ({ id: e.id, projectId: e.projectId, project: e.project || '', actor: who(A, e.actor), action: e.action, detail: e.detail || '', at: e.at }));
+    const from = day(q.from), to = day(q.to), lim = Math.min(2000, Math.max(1, Number(q.limit) || 500));
+    const hit = all.filter(e => (!q.project || (q.project === 'system' ? !e.projectId : e.projectId === q.project)) && (!q.who || e.actor === q.who) && (!q.action || e.action === q.action)
+      && (!from || String(e.at).slice(0, 10) >= from) && (!to || String(e.at).slice(0, 10) <= to));
+    return ok({ entries: hit.slice(0, lim), total: hit.length, actions: [...new Set(all.map(e => e.action))].sort(), people: [...new Set(all.map(e => e.actor).filter(Boolean))].sort() });
   });
   route('GET', '/api/admin/access', async () => {
     await requireAdmin('super'); const A = await loadAll();

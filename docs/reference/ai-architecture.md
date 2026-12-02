@@ -28,7 +28,7 @@ file calls DeepSeek, Anthropic or `ctx.llm` directly.
 | `assist` | text | AI Task Assistant (and its checklist) | Task assistance and classification |
 | `classify` | text, JSON | Task type suggestions | Task assistance and classification |
 | `vision` | text, JSON, image | Image of a flow → diagram (Process Whiteboard) | Reading images |
-| `probe` | text | Admin › AI provider › Test DeepSeek | Documents and drafts |
+| `probe` | text | Admin › Settings › AI provider › Test DeepSeek | Documents and drafts |
 
 ## Providers and capabilities
 
@@ -60,7 +60,7 @@ Every path was traced from the button to the provider and back.
 | Task checklist (new) | same → `POST /tasks/:id/checklist` | assist | as above | JSON list, validated; added only for ticked items after confirmation | invalid JSON → repair, then error |
 | Task type suggestions (new) | Tasks › select › Suggest types → `POST /tasks/classify` | classify | task titles and descriptions | JSON per item; unknown types and ambiguous items are flagged, never guessed; applied only when ticked | as above |
 | Transcript → tasks (new) | Tasks › From transcript → `POST /tasks/extract` (one call per ~10k characters) | extract | the transcript part | JSON validated per field: owner and ETA kept only when their quoted words are in the transcript; quotes not found in the transcript are flagged; nothing is saved until reviewed | invalid JSON → repair, then error; parts that fail are listed |
-| Admin checks | Admin › AI provider → `/admin/ai/probe`, `/admin/ai/test`, `/admin/ai/key` | probe | none | timing and model list | — |
+| Admin checks | Admin › Settings › AI provider → `/admin/ai/probe`, `/admin/ai/test`, `/admin/ai/key` | probe | none | timing and model list | — |
 
 Rule-based, not AI (and labelled that way in the app): transcript requirement suggestions in Transcripts & Requirement
 Confirmation, guide intelligence, checks and validations, ticket type guesses (mail, Teams).
@@ -77,7 +77,7 @@ Confirmation, guide intelligence, checks and validations, ticket type guesses (m
 
 ## Configuration
 
-Everything is in **Admin › AI provider** (admins only) and stored server-side in the `ai` collection:
+Everything is in **Admin › Settings › AI provider** (admins only) and stored server-side in the `ai` collection:
 
 | Setting | Values | Default |
 |---|---|---|
@@ -106,8 +106,8 @@ error and retry counts and token totals only — never prompts, answers or keys.
 ## Enabling Claude when the company provides a key
 
 1. The app owner adds a plain secret `anthropic_api_key` at secrets.facilio.work and grants it to the app
-   (or adds `ai_master_key` and lets an admin paste the key under Admin › AI provider; it is checked with Anthropic first).
-2. Admin › AI provider › **Test Claude connection** lists the models the key can use.
+   (or adds `ai_master_key` and lets an admin paste the key under Admin › Settings › AI provider; it is checked with Anthropic first).
+2. Admin › Settings › AI provider › **Test Claude connection** lists the models the key can use.
 3. Optionally set the Claude model, then either make Claude the default or send one type of work to it
    (for example "Task assistance and classification" or "Documents and drafts"), and choose the fallback behaviour.
 4. Generate one draft and run one task assistance request; the result shows "Claude" and the model.
