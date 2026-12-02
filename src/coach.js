@@ -21,7 +21,7 @@
   };
   // groups without a stage number (the team's project-wide groups, and the customer's menu)
   const GROUP = {
-    'Home': ['Where the project stands today and what needs you.', ''], 'Tasks & mail': ['Tasks, the project mailbox and hand-offs, all the way through.', ''], 'Files & quality': ['Notes, links and files kept with the project, and the traceability check.', ''], 'Claude & tools': ['Set up Claude, check what it sent back, and open the Facilio tools.', ''],
+    'Home': ['Where the project stands today and what needs you.', ''], 'Tasks': ['Tasks for whoever wants them: import from Excel or a Jira CSV, export, and Open in Jira.', ''], 'Files & quality': ['Notes, links and files kept with the project, and the traceability check.', ''], 'Claude & tools': ['Set up Claude, check what it sent back, and open the Facilio tools.', ''],
     'Reports': ['Status reports and what the AI drafted.', ''], 'Notes & Links': ['Notes, links and files kept with the project.', ''],
     'Customer View': ['The pages the customer sees. Switch on only what they need.', ''], 'Help': ['Set up Claude, the Team Guide and what changed lately.', ''], 'Settings': ['People, access and the menu itself.', ''],
     'Your project': ['Where your project stands: the dashboard, the contract, the scope and the plan.', 'You know the plan and what is due next.'],

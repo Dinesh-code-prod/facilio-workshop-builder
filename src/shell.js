@@ -169,7 +169,7 @@
     { g: '6. Training guides', sec: 'Launch and support', icon: 'book', fi: 'guide', items: [['guides', 'Guides & Videos']] },
     { g: '7. Go-live & handover', sec: 'Launch and support', icon: 'book', fi: 'g_delivery', items: [['golivehc', 'Go-live & hypercare'], ['handover', 'Handover & Closure'], ['soldoc', 'Solution document']] },   // soldoc: user, 15 Nov 2026
     { g: 'Files & links', sec: 'Project', icon: 'clip', items: [['resources', 'Notes & Links'], ['docs', 'Documents & Files']] },   // docs: the project SharePoint folder, any file size (src/documents.js, 25 Nov 2026)
-    { g: 'Tasks & mail', sec: 'Launch and support', icon: 'mail', items: [['tasks', 'Tasks'], ['mailtab', 'Customer mail'], ['supportdesk', 'Support Desk']] },   // switched off (src/features.js taskTools): Jira and Support Desk do this work
+    { g: 'Tasks', sec: 'Launch and support', icon: 'check', items: [['tasks', 'Tasks'], ['mailtab', 'Customer mail'], ['supportdesk', 'Support Desk']] },   // Tasks back for whoever wants them (user, 2 Dec 2026); Customer mail and Support Desk stay off (src/features.js taskTools)
     { g: 'Customer View', sec: 'Share with the customer', icon: 'spark', items: [['custintro', 'Customer Introduction'], ['prepare', 'Learn & Prepare'], ['learnlib', 'Module guides']] },
     { g: 'Show Facilio', sec: 'Share with the customer', icon: 'deck', items: [['seefacilio', 'Product Tour'], ['dashboards', 'Dashboard Gallery'], ['explore', 'Discover more'], ['demokit', 'Facilio Screens']] },
     { g: 'Customer portal', sec: 'Share with the customer', icon: 'lock', items: [['integguide', 'Connecting Your Systems'], ['guide', 'Customer User Guide'], ['portal', 'Customer Portal']] },

@@ -6,7 +6,15 @@ This file is written from the app's own **What's new** list ([src/whatsnew.js](s
 
 Looking for something else? Every deploy to the live site is in [docs/operations/DEPLOYS.md](docs/operations/DEPLOYS.md), what is planned next is in [docs/ROADMAP-REQUIREMENTS.md](docs/ROADMAP-REQUIREMENTS.md), and every single change is in the commit history on GitHub.
 
-**Versions:** 27, from 1 November 2026 to 30 November 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+**Versions:** 28, from 1 November 2026 to 2 December 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+
+## 3.4.0 · 2 December 2026 · New
+
+**Tasks are back, as an optional quick list next to Jira**
+
+- Tasks is in the menu again, for whoever wants it. The team's main work stays in Jira; use Tasks like a spreadsheet for small internal jobs: import, tick off, export.
+- Import from Excel or a Jira CSV (Jira > Export > Export Excel CSV). A Jira issue keeps its key, so a newer export does not add it twice, and Open in Jira opens it in Jira.
+- Assign a task and Otto tells that person in their Teams DM, and reminds them when it is due soon or overdue. Open in Jira at the top opens the project's Jira board.
 
 ## 3.3.0 · 30 November 2026 · New
 

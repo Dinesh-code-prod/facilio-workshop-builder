@@ -6,6 +6,11 @@
   const F = root.FWB; const { esc } = F; const V = root.FWBViews; const ACT = V.ACT;
   // kind: UPDATE (a new capability) or FIXES (something that was wrong now works)
   const RELEASES = [
+    { v: '3.4.0', date: '2026-12-02', kind: 'UPDATE', title: 'Tasks are back, as an optional quick list next to Jira', notes: [
+      'Tasks is in the menu again, for whoever wants it. The team\'s main work stays in Jira; use Tasks like a spreadsheet for small internal jobs: import, tick off, export.',
+      'Import from Excel or a Jira CSV (Jira > Export > Export Excel CSV). A Jira issue keeps its key, so a newer export does not add it twice, and Open in Jira opens it in Jira.',
+      'Assign a task and Otto tells that person in their Teams DM, and reminds them when it is due soon or overdue. Open in Jira at the top opens the project\'s Jira board.'
+    ] },
     { v: '3.3.0', date: '2026-11-30', kind: 'UPDATE', title: 'Looks and works like the live Facilio product', notes: [
       'Lists: the view and search sit in the page header; each table shows its count, column settings and a search box per column; rows are one line and the name opens the record (edit and delete are on the record).',
       'Records: the next steps are buttons in the header (for example Reject, Waive off, Convert on a change request), the rest under ⋮. Forms open beside the menu with Cancel and Save at the bottom.',

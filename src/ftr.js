@@ -73,6 +73,7 @@
     V[cfg.view] = view; return { persist, cur, WD, editor: () => ed };
   }
   function csvRows(t) { const out = []; let row = [], cur = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"' && t[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x !== '')) out.push(row); row = []; } else cur += ch; } if (cur !== '' || row.length) { row.push(cur); out.push(row); } return out; }
+  V.csvRows = csvRows;   // shared: the Tasks import reads a CSV (a Jira export) with it
 
   // ---------- FTR ----------
   const FTR = make({ view: 'ftr', doc: 'ftr_wb', cat: 'ftr_workbook', title: 'FTR Report', fileName: 'FTR Report.xlsx', template: ftrTemplate,
