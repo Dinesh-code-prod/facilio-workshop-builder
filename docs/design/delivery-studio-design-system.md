@@ -2,6 +2,8 @@
 
 **Status:** pilot on branch `feat/facilio-reference-ds`, waiting for the user's sign-off. Once signed off, this replaces the look rules of `docs/design/master-design-system/` (24 Nov). That older spec keeps its page compositions: Contract intake as the model page, the review-table rule, the Calendar and Stateflow add-ons.
 
+**2 Dec 2026:** the Facilio design-system source values in `docs/design/facilio-dsm-reference.md` win where this page differs (buttons, fields, tags, table headers, tabs, segmented controls, toasts, dialogs).
+
 **Source of the values:** `docs/reports/facilio-reference-ui-audit.md`. Every token below names the Facilio product token it comes from. Values marked *DS* are Delivery Studio's own choices, each with its reason.
 
 **One system, one file:**

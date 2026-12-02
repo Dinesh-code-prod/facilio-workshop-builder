@@ -1198,3 +1198,93 @@ html body .main :is(.wn-more, .ca-more) > summary::-webkit-details-marker { disp
 /* the "Show" at the end of the BRD and solution document banners (the whole bar opens them) looks like a small button too */
 html body .main :is(.bs-h, .brd-ban-h) > em:not(#DS) { display: inline-flex !important; align-items: center !important; min-height: 32px !important; padding: 0 12px !important; margin-left: auto !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; font-style: normal !important; text-decoration: none !important; flex: none !important; }
 html body .main :is(.bs-h, .brd-ban-h):hover > em:not(#DS) { box-shadow: inset 0 0 0 1px var(--ds-blue) !important; }
+
+/* ---------- Facilio design-system source values (user, 2 Dec 2026: "use this MD to update them"; docs/design/facilio-dsm-reference.md, read from the
+   @facilio/design-system source). Where it differs from the values above, this block wins. Button heights stay as the user set them on 2 Dec (A00:
+   page buttons 36 px, the rest 32 px). Checked by tests/ui/facilio-dsm-audit.mjs. ---------- */
+html body:not(#DS) { --ds-on-blue: #EDF5FF; --ds-bad-h: #C93D3D; --ds-bad-p: #870000; --ds-hover-bd: #555757; --ds-bd-light: #A8AAAA; }
+/* FButton: primary text #EDF5FF, hover blue50 with a low shadow, pressed blue70; secondary pressed #EAE9E9, selected blue05 with a blue border;
+   danger solid red50 (hover red40, pressed red60); disabled at 40 %; background eases over 0.3 s */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(#DS) { transition: background-color .3s ease, box-shadow .3s ease !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS) * { color: var(--ds-on-blue) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:hover:not(:disabled):not(#DS) { background: var(--ds-blue-h) !important; box-shadow: var(--ds-sh-low) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:active:not(:disabled):not(#DS) { background: var(--ds-deep) !important; box-shadow: none !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.primary):not(.danger):not(.link):active:not(:disabled):not(#DS) { background: var(--ds-muted-fill) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.primary):not(.danger):not(.link):is([aria-pressed="true"], .on, .active):not(#DS) { background: var(--ds-selected) !important; box-shadow: inset 0 0 0 1px var(--ds-blue) !important; color: var(--ds-ink) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):not(#DS) { background: var(--ds-bad) !important; color: var(--ds-on-blue) !important; box-shadow: none !important; border: 0 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):not(#DS) * { color: inherit !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):hover:not(:disabled):not(#DS) { background: var(--ds-bad-h) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):active:not(:disabled):not(#DS) { background: var(--ds-bad-p) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(.btn, button):disabled:not(#DS) { opacity: .4 !important; cursor: not-allowed !important; }
+/* buttons drawn by single pages in 600 or with a blue ring take the button text weight (14/500) and the secondary hairline */
+html body :is(.main, .adm-main, .projects-page) :is(.sd-go, .rgdd-btn, .dk-fr, .hm-btn, .tg2-pg, .dr-bar, .md-stb):not(#DS) { font-weight: 500 !important; }
+/* a few page rules (the page header, the home banner, single pages) are stronger than the block above: the button text weight and the primary text colour win over them */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(.btn, .hm-btn):not(.icon):not(#DS):not(#DS2) { font-weight: 500 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS):not(#DS2), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS):not(#DS2) * { color: var(--ds-on-blue) !important; }
+html body :is(.main, .adm-main) .dx-pill:not(#DS) { min-height: 20px !important; padding: 1px 6px !important; border-radius: var(--ds-r-badge) !important; font-weight: 400 !important; font-size: 12px !important; line-height: 16px !important; }
+html body :is(.main, .adm-main) :is(.sd-go, .rgdd-btn, .dk-fr):not(#DS) { min-height: 32px !important; padding: 0 12px !important; background: #fff !important; color: var(--ds-ink) !important; border: 0 !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; }
+html body :is(.main, .adm-main) :is(.sd-go, .rgdd-btn, .dk-fr):hover:not(#DS) { background: var(--ds-subtle) !important; }
+
+/* FInput: hover border #555757, focus blue60, error red50, disabled #FAFAFA at 60 % */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]), select, textarea):hover:not(:disabled):not(:focus):not(.paper *):not(#DS) { border-color: var(--ds-hover-bd) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(input, select, textarea):is([aria-invalid="true"], .err, .invalid):not(#DS) { border-color: var(--ds-bad) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(input, select, textarea):disabled:not(#DS) { background-color: var(--ds-canvas) !important; opacity: .6 !important; cursor: not-allowed !important; }
+
+/* FTags: 20 px high, 4 px corners, 12 px regular text, a 1 px border (status tags inside tables keep the dot and word) */
+html body :is(.main, .adm-main, .drawer, .dialog, .projects-page) :is(.tag, .badge, span.pill, span.chip, .md-chip, .lc-badge, .gf-tag):not(table .tag):not(#DS) { display: inline-flex !important; align-items: center !important; min-height: 20px !important; padding: 1px 6px !important; border-radius: var(--ds-r-badge) !important; font-weight: 400 !important; font-size: 12px !important; line-height: 16px !important; border-width: 1px !important; border-style: solid !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, .projects-page) .tag:is(.blue, .info):not(table .tag):not(#DS) { background: var(--ds-info-bg) !important; border-color: var(--ds-info-bd) !important; color: var(--ds-blue) !important; }
+
+/* FTable: header cells #FAFAFA, 14/500, 8 x 12 px */
+html body :is(.main, .adm-main, .drawer) table:not(.paper table):not(.brd-doc table):not(.xls-table):not(#DS) th, html body table.rv-table thead th:not(#DS) { background: var(--ds-canvas) !important; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; padding: 8px 12px !important; }
+
+/* FTabs (panel): 44 px high, the open tab on blue05 with a 2 px blue60 line under it */
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(.st-page *) > :is(.tab, button, a):not(.row-more):not(#DS) { min-height: 44px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs) > :is(.tab.active, .tab.on, [aria-selected="true"], [aria-current="page"]):not(#DS) { background: var(--ds-selected) !important; color: var(--ds-blue) !important; box-shadow: inset 0 -2px 0 var(--ds-blue) !important; border-radius: 0 !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab:not(#DS) { height: 44px !important; min-height: 44px !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab.active:not(#DS) { background: var(--ds-selected) !important; }
+
+/* FSegmentedControl: #FAFAFA track with a #DBDBDB hairline, 4 px padding, 8 px corners, 8 px gap; segments 4 px; the chosen one white with the low shadow */
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs):not(#DS) { display: inline-flex !important; align-items: center !important; background: var(--ds-canvas) !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; box-shadow: none !important; padding: 4px !important; gap: 8px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(button, a, label):not(#DS) { background: transparent !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; box-shadow: none !important; color: var(--ds-text2) !important; font: 500 14px/20px var(--ds-head) !important; min-height: 24px !important; padding: 2px 10px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(button, a, label):hover:not(.on):not(.active):not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(.on, .active, [aria-pressed="true"], [aria-selected="true"]):not(#DS) { background: #fff !important; color: var(--ds-ink) !important; box-shadow: var(--ds-sh-low) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(.on, .active, [aria-pressed="true"], [aria-selected="true"]):not(#DS) * { color: inherit !important; }
+
+/* FNotification toast: #FAFAFA, ink text, 4 px corners, 16 px padding, a 4 px intent bar, the high elevation */
+html body :is(.toast, .ui-toast):not(#DS) { background: var(--ds-canvas) !important; color: var(--ds-ink) !important; border: 0 !important; border-radius: var(--ds-r-badge) !important; padding: 16px 16px 16px 20px !important; box-shadow: inset 4px 0 0 var(--ds-blue), var(--ds-sh-high) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; font: 400 14px/20px var(--ds-body) !important; }
+html body :is(.toast, .ui-toast).ok:not(#DS) { box-shadow: inset 4px 0 0 var(--ds-ok), var(--ds-sh-high) !important; }
+html body :is(.toast, .ui-toast).warn:not(#DS) { box-shadow: inset 4px 0 0 var(--ds-warn), var(--ds-sh-high) !important; }
+html body :is(.toast, .ui-toast).err:not(#DS) { box-shadow: inset 4px 0 0 var(--ds-bad), var(--ds-sh-high) !important; }
+html body :is(.toast, .ui-toast) .ui-tm:not(#DS) { color: var(--ds-ink) !important; }
+
+/* FModal: 8 px corners over the #192432 blanket at 70 %; header 16/500, 12 x 24 px, hairline under it; footer on the right */
+html body .dialog:not(#DS) { background: #fff !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; box-shadow: var(--ds-sh-high) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body .dialog > .dialog-h:not(#DS) { padding: 12px 24px !important; border-bottom: 1px solid var(--ds-border) !important; }
+html body .dialog > .dialog-h :is(h2, h3, b, strong):not(#DS) { font: 500 16px/24px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body .dialog > .dialog-f:not(#DS) { display: flex !important; justify-content: flex-end !important; gap: 8px !important; padding: 12px 24px !important; }
+html body .scrim:not(#DS) { background: rgba(25, 36, 50, .7) !important; }
+
+/* FAttachment: a dashed 1 px #A8AAAA drop zone, 8 px corners; hover or drag turns the border blue */
+html body :is(.main, .adm-main, .drawer, .dialog) :is(.drop, .np-drop, .kb-drop, .gu-drop, .cs-sol-drop, .ci-drop):not(#DS) { border: 1px dashed var(--ds-bd-light) !important; border-radius: var(--ds-r-btn) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) :is(.drop, .np-drop, .kb-drop, .gu-drop, .cs-sol-drop, .ci-drop):is(:hover, .drag, .over, .on):not(#DS) { border-color: var(--ds-blue) !important; }
+
+/* Projects home (the project list): Facilio cards and figure tiles (white, one hairline, 8 / 12 px corners, flat), ink text, a 20/500 section title,
+   the search and sort as 40 px fields, the grid / list switch as a segmented control, and the list view as a Facilio table. The blue banner stays (user, 24 Nov 2026). */
+html body .projects-page:not(#DS) { color: var(--ds-ink) !important; }
+html body .projects-page .proj-card:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: none !important; }
+html body .projects-page .proj-card:hover:not(#DS) { border-color: var(--ds-border-strong) !important; box-shadow: var(--ds-sh-float) !important; }
+html body .projects-page .pp-stat:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: 12px !important; box-shadow: none !important; }
+html body .projects-page .pp-stat .pp-label:not(#DS) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body .projects-page .pp-stat .pp-value:not(#DS) { color: var(--ds-ink) !important; -webkit-text-fill-color: var(--ds-ink) !important; font: 500 32px/38px var(--ds-head) !important; letter-spacing: 0 !important; }
+html body .projects-page .hm-bar .cs-sub:not(#DS) { font: 500 20px/26px var(--ds-head) !important; color: var(--ds-ink) !important; letter-spacing: 0 !important; }
+html body .projects-page .hm-count:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-text2) !important; border-radius: var(--ds-r-badge) !important; font: 400 12px/16px var(--ds-head) !important; padding: 2px 6px !important; }
+html body .projects-page :is(.hm-search input, .pj-sort select):not(#DS) { height: 40px !important; min-height: 40px !important; background-color: #fff !important; border: 1px solid var(--ds-border-strong) !important; border-radius: var(--ds-r-ctl) !important; box-shadow: none !important; color: var(--ds-ink) !important; font-size: 14px !important; font-weight: 400 !important; }
+html body .projects-page :is(.hm-search input, .pj-sort select):focus:not(#DS) { border-color: var(--ds-blue) !important; outline: none !important; }
+html body .projects-page .pj-view > button:not(#DS) { min-width: 32px !important; padding: 2px 6px !important; }
+html body .projects-page .pj-list:not(#DS) { background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: 7px !important; box-shadow: none !important; overflow: hidden; }
+html body .projects-page .pj-list .pj-h:not(#DS) { background: var(--ds-canvas) !important; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; text-transform: none !important; letter-spacing: 0 !important; border-bottom: 1px solid var(--ds-border) !important; }
+html body .projects-page .pj-list .pj-r:not(#DS) { min-height: 40px !important; border-bottom: 1px solid var(--ds-border) !important; border-radius: 0 !important; color: var(--ds-ink) !important; }
+html body .projects-page .pj-list .pj-r:hover:not(#DS) { background: var(--ds-canvas) !important; }
+html body .projects-page .hm-hero.night .hm-btn.primary:not(#DS):not(#DS2) { color: var(--ds-on-blue) !important; }
+html body .projects-page .hm-hero.night .hm-btn.ghost:not(#DS) { background: transparent !important; color: var(--ds-on-blue) !important; box-shadow: inset 0 0 0 1px var(--ds-canvas) !important; }
+html body .projects-page .hm-hero.night .hm-btn.ghost:hover:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
