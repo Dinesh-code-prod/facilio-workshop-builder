@@ -80,12 +80,14 @@ const drw = await p.evaluate(() => ((document.querySelector('.drawer') || {}).in
 check('6b Drafts to review lists it as a Video script', /Video script/.test(drw), drw.slice(0, 200)); await p.keyboard.press('Escape');
 // 7. Customer mail becomes a task when a person accepts it, and the Jira export keeps a mailed-in formula as text
 const SUBJ = '=HYPERLINK("http://example.com","x") Harbour QA asset list for the work orders';
-const mt = await api('POST', `/projects/${pid}/mailtasks`, { mails: [{ messageId: 'qa-' + Date.now(), from: { name: 'Lee (Harbour)', email: 'lee@harbour.example' }, to: [ME], cc: [], subject: SUBJ, body: 'Please find the asset list for Harbour QA. Can you load it before the work order session?', receivedAt: new Date().toISOString() }] });
+const mailOff = await p.evaluate(() => !!(window.FWBViews.featureHidden && window.FWBViews.featureHidden('mailtab')));   // Customer mail is switched off (src/features.js taskTools, 1 Dec 2026)
+if (mailOff) { const r0 = await api('PUT', `/projects/${pid}/items/task/t_qa_mail`, { data: { title: 'Customer mail: Harbour QA asset list', status: 'To Do' } }); check('7 Customer mail is switched off: the task is made directly (mail steps skipped)', r0.status === 200, r0.status); }
+else { const mt = await api('POST', `/projects/${pid}/mailtasks`, { mails: [{ messageId: 'qa-' + Date.now(), from: { name: 'Lee (Harbour)', email: 'lee@harbour.example' }, to: [ME], cc: [], subject: SUBJ, body: 'Please find the asset list for Harbour QA. Can you load it before the work order session?', receivedAt: new Date().toISOString() }] });
 check('7 a customer mail to me is taken in as waiting mail', mt.status === 200 || mt.status === 201, mt.status + ' ' + JSON.stringify(mt.data).slice(0, 200));
 await p.reload(); await p.waitForTimeout(2500); await go('mailtab'); await p.waitForTimeout(2500);   // the inbox list is kept 30 s (src/mailinbox.js load); the mail came in after it was read
 const acc = p.locator('[data-act="mlAccept"]'); const nAcc = await acc.count(); if (nAcc) { await acc.first().click(); await p.waitForTimeout(800); if (await p.locator('.dialog.cf [data-r="1"]').count()) await yes(); await p.waitForTimeout(3000); }
+check('7b accepting it makes a task', (await items('task')).some(t => /asset list/i.test(t.title || '')), nAcc + ' accept buttons'); }
 const mtask = (await items('task')).find(t => /asset list/i.test(t.title || ''));
-check('7b accepting it makes a task', !!mtask, nAcc + ' accept buttons; task ' + (mtask ? mtask.title : 'none'));
 await go('tasks'); await p.waitForTimeout(2000);
 if (mtask) await api('PUT', `/projects/${pid}/items/task/${mtask.id}`, { data: Object.assign({}, mtask, { id: undefined, priority: 'Low', title: SUBJ }) });   // a title typed or imported as it came, starting with =
 await p.reload(); await p.waitForTimeout(2500); await go('tasks'); await p.waitForTimeout(2000);

@@ -105,6 +105,25 @@ Checked: `tests/data_safety.mjs` 6/6. In the browser, a deleted task was restore
 
 **Not done:** Claude cannot see the bin or the history through the connector yet. Other delete prompts in the app still say "This cannot be undone".
 
+## Fourth round (2 Dec 2026): main's 37 new commits, a clean full run
+
+The full browser run now runs on port 4176. A Claude watcher on this PC answers pages on `localhost:4173` (`src/claudewatch.js`), wakes up for the jobs the checks create, and acts on the test projects. That made checks fail only on 4173.
+
+**Fixed:**
+- Jira and Excel task import could give a task (and Otto's message) to the wrong person: a first-name-only assignee matched the first team member with that first name. It now matches a first name only when exactly one member has it; otherwise the task stays unassigned with the usual warning (`src/tasks.js` `matchOwner`).
+
+**Found, for the owners of that work to decide (not changed):**
+- Tasks are back as an optional list, but the browser task engine (`src/taskengine.js`) runs again on every project open and makes and closes tasks by itself, while the server's stage-task run stays paused.
+- Importing a Jira CSV sends a `task_new` or `task_assigned` notice per row, so a 300-row import means 300 bell entries per person.
+- Re-importing a newer Jira export updates nothing: known rows come back as duplicates, and a ticked duplicate is refused (409).
+- Tickets are switched off in the app, but the connector's `create_ticket` still makes tickets nobody can see.
+- The Jira webhook refuses only an explicit `verified === false`. Confirm the platform always sets the flag before tightening it to `!== true`.
+- Jira mirror records are removed directly, not through the Recycle bin. They are a copy of Jira, so this is probably fine.
+- Tab rows that overflow into More can move "+ New BRD" and Import under More, not only tabs.
+- A BRD edit mid-paragraph during a background redraw puts the caret at the end of the block.
+- Downloading the pre-session guide rewrites the `contract_prep` document.
+- The brief named a workshop question card, `save_answers`, an Admin redesign and BRD Word features. None of these is in the code yet; the commits were roadmap entries only.
+
 ## How to run
 ```
 node build.mjs

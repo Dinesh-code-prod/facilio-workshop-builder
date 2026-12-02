@@ -10,7 +10,11 @@ const NOT_CHECKS = ['devserver', 'use-edge', 'csp-watch', '_shot_login', 'intro-
 // checks default to different ports; every one is pointed at one server (those whose first argument is an output folder get tests/ui/out/<name>, then the server)
 const BASE = flag('base') || 'http://localhost:4173', OUT_FIRST = ['audit', 'exports', 'exports-all', 'ref-theme-sweep'];
 const all = fs.readdirSync('tests/ui').filter(f => f.endsWith('.mjs')).map(f => f.replace(/\.mjs$/, '')).filter(n => !NOT_CHECKS.includes(n));
-const list = all.filter(n => (!only || only.includes(n)) && !skip.includes(n));
+// checks whose whole subject is switched off in src/features.js (user, 1 Dec 2026: internal team only); they run again when the switch is turned on
+const OFF_WITH = { 'discover-login-audit': 'intros', 'discover-login-check': 'intros', 'login-flow-check': 'intros', 'explore-scroll-check': 'showcase', 'tabs-layouts-check': 'layouts', 'guide-customer-check': 'customerSide', 'bigview-mail-check': 'taskTools' };
+const featSrc = fs.readFileSync('src/features.js', 'utf8'); const featOff = k => new RegExp('\\b' + k + ': false').test(featSrc);
+const switchedOff = all.filter(n => OFF_WITH[n] && featOff(OFF_WITH[n])); if (switchedOff.length) console.log('switched off, not run: ' + switchedOff.map(n => n + ' (' + OFF_WITH[n] + ')').join(', '));
+const list = all.filter(n => (!only || only.includes(n)) && !skip.includes(n) && !switchedOff.includes(n));
 const res = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const run = name => new Promise(ok => {
   const t0 = Date.now(); let out = '';
