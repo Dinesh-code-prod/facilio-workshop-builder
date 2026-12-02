@@ -1176,3 +1176,25 @@ html body .main :is(.tabs, .brd-bar) > .row-more > summary:not(#DS) { list-style
 html body .main :is(.tabs, .brd-bar) > .row-more > summary:hover:not(#DS) { background: var(--ds-subtle) !important; color: var(--ds-ink) !important; }
 html body .main :is(.tabs, .brd-bar) > .row-more > summary:not(#DS)::after { content: "\25BE" !important; font-size: 12px !important; border: 0 !important; transform: none !important; width: auto !important; height: auto !important; margin: 0 !important; position: static !important; background: none !important; }
 html body .main :is(.tabs, .brd-bar) > .row-more > summary::-webkit-details-marker { display: none; }
+
+/* ---------- A00 actions look like buttons (user, 2 Dec 2026: "wherever we have text kind of buttons ... designed as a button"): quiet ghost buttons,
+   the page header "More", "Show more" toggles, the document editor toolbar and the account menu photo actions get the secondary button look.
+   Menu rows, tabs, table rows and links inside sentences stay as they are. ---------- */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.ghost:not([role="menuitem"]):not(.rv-menu-p *):not([role="menu"] *):not(#DS),
+html body table.rv-table td.rv-act .btn.ghost:not(#DS), html body .main .hp-banner.hp-line .btn.ghost:not(#DS),
+html body .main .page-header .ph-more:not(#DS), html body .main :is(.wn-more, .ca-more) > summary:not(#DS),
+html body :is(.main, .drawer, .dialog) .fmtbar button:not(#DS), html body #userPop .um-pa .um-i:not(#DS) {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important; min-height: 32px !important; padding: 0 12px !important;
+  background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border: 0 !important; border-radius: var(--ds-r-btn) !important;
+  color: var(--ds-ink) !important; text-decoration: none !important; font: 500 14px/20px var(--ds-head) !important; cursor: pointer !important; list-style: none !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.ghost:hover:not(:disabled):not([role="menuitem"]):not(.rv-menu-p *):not(#DS),
+html body table.rv-table td.rv-act .btn.ghost:hover:not(#DS), html body .main .hp-banner.hp-line .btn.ghost:hover:not(#DS),
+html body .main .page-header .ph-more:hover:not(#DS), html body .main :is(.wn-more, .ca-more) > summary:hover:not(#DS),
+html body :is(.main, .drawer, .dialog) .fmtbar button:hover:not(#DS), html body #userPop .um-pa .um-i:hover:not(#DS) { background: var(--ds-subtle) !important; box-shadow: inset 0 0 0 1px var(--ds-blue) !important; }
+html body .main .page-header .ph-more:not(#DS) { margin-top: 8px !important; width: auto !important; }
+html body :is(.main, .drawer, .dialog) .fmtbar button:not(#DS) { padding: 0 10px !important; }
+html body #userPop .um-pa .um-i:not(#DS) { width: auto !important; margin: 6px 6px 0 0 !important; }
+html body .main :is(.wn-more, .ca-more) > summary::-webkit-details-marker { display: none; }
+/* the "Show" at the end of the BRD and solution document banners (the whole bar opens them) looks like a small button too */
+html body .main :is(.bs-h, .brd-ban-h) > em:not(#DS) { display: inline-flex !important; align-items: center !important; min-height: 32px !important; padding: 0 12px !important; margin-left: auto !important; background: #fff !important; box-shadow: inset 0 0 0 1px var(--ds-border-strong) !important; border-radius: var(--ds-r-btn) !important; color: var(--ds-ink) !important; font: 500 14px/20px var(--ds-head) !important; font-style: normal !important; text-decoration: none !important; flex: none !important; }
+html body .main :is(.bs-h, .brd-ban-h):hover > em:not(#DS) { box-shadow: inset 0 0 0 1px var(--ds-blue) !important; }
