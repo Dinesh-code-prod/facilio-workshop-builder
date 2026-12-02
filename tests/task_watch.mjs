@@ -171,4 +171,13 @@ await t('lifecycle nudges: a blocked task alone does not make the Studio-open sw
   sent = []; await as(SAM, 'POST', '/api/notifications/sweep', {}); const nudge = x => x.to && /^PROJECT \u00b7 Reminder Test/.test(x.title) && !x.channel && /attention/.test(JSON.stringify(x));
   assert.equal(sent.filter(nudge).length, 0, 'no lifecycle nudge for a blocked task: ' + JSON.stringify(sent.map(x => x.title)));
 });
+await t('an owner who left the project stays on their task, so it can still be moved; a new owner must still be on the team', async () => {
+  const p3 = (await as(SAM, 'POST', '/api/projects', { name: 'Leaver Test', customer: 'Acme' })).data.project.id;
+  const m = (await as(SAM, 'POST', `/api/projects/${p3}/members`, { email: KIM, role: 'editor' })).data.member;
+  assert.equal((await put(SAM, p3, 'tl', { title: 'Kim task', status: 'To Do', owner: KIM })).status, 200);
+  assert.equal((await as(SAM, 'DELETE', `/api/projects/${p3}/members/${m.id}`)).status, 200);
+  const moved = await put(SAM, p3, 'tl', { title: 'Kim task', status: 'In Progress', owner: KIM }); assert.equal(moved.status, 200, JSON.stringify(moved.data)); assert.equal(moved.data.item.data.owner, KIM.toLowerCase());
+  const r = await put(SAM, p3, 'tl', { title: 'Kim task', status: 'In Progress', owner: 'stranger@facilio.com' }); assert.equal(r.status, 400); assert.match(r.data.error, /owner must be a member/);
+  assert.equal((await put(SAM, p3, 'tn', { title: 'New task', status: 'To Do', owner: KIM })).status, 400, 'a new task cannot be given to someone who left');
+});
 console.log(n + ' task reminder checks passed');
