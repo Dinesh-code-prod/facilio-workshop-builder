@@ -11,7 +11,7 @@
   const can = () => !!S.project && !!S.user && !V.isCustomer();
   const svg = d => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const GLASS = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>', GO = '<path d="M7 17L17 7M9 7h8v8"/>', CHEV = '<path d="M9 6l6 6-6 6"/>';
-  V.gsButton = () => can() ? `<button class="btn sm gs-btn" data-act="gsOpen" title="Search everything saved in this project (Ctrl+K)" aria-label="Search the project">${svg(GLASS)}<span class="gs-t">Search</span></button>` : '';
+  V.gsButton = () => can() ? `<button class="btn sm gs-btn" data-act="gsOpen" title="Search everything saved in this project (Ctrl+K)" aria-label="Search the project">${svg(GLASS)}<span class="gs-t">Search this project</span></button>` : '';
   const hl = (t, q) => { const s = esc(t); const toks = String(q).split(/\s+/).filter(x => x.length > 1).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); if (!toks.length) return s; return s.replace(new RegExp('(' + toks.join('|') + ')', 'ig'), '<mark>$1</mark>'); };
   // the project's pages: the menu as "Stage – Page"; the pages visited lately (S.ui.navTrail) come first while nothing is typed
   const pages = () => { const all = []; (V.navFor ? V.navFor() : []).forEach(g => g.items.forEach(([id, l]) => { if (V[id] && !all.some(x => x.v === id)) all.push({ v: id, t: String(g.g || '').replace(/^\d+\.\s*/, '') + ' – ' + l }); })); return all; };
