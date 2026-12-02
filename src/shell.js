@@ -504,8 +504,26 @@
       if (!el.hasAttribute('role') && !/^(TR|TD|TH)$/.test(el.tagName)) el.setAttribute('role', 'button');
     });
   }
+  // A00 (user, 2 Dec 2026): a page's tab row stays on one line; the last tabs that do not fit go under "More" (the open tab always stays).
+  // A row is measured again only when its width or its tabs change, so the menu this adds does not start another round.
+  const hideTab = (c, on) => { if (on) { c.style.setProperty('display', 'none', 'important'); c.dataset.fitHid = '1'; } else if (c.dataset.fitHid) { c.style.removeProperty('display'); delete c.dataset.fitHid; } };
+  function fitRow(row) {
+    const tabs = [...row.children].filter(c => /^(BUTTON|A)$/.test(c.tagName)); const on = tabs.findIndex(c => c.matches('.active, .on, [aria-selected="true"]'));
+    const sig = row.clientWidth + '|' + tabs.length + '|' + on + '|' + tabs.map(c => c.textContent.length).join(','); if (row.dataset.fitSig === sig) return; row.dataset.fitSig = sig;
+    const old = row.querySelector(':scope > .row-more'); if (old) old.remove(); tabs.forEach(c => hideTab(c, false));
+    const shown = tabs.filter(c => c.offsetParent); if (shown.length < 3) return;
+    if (shown[1].offsetTop > shown[0].offsetTop + 4 && shown[1].offsetLeft <= shown[0].offsetLeft + 4) return;   // a list laid out top to bottom on purpose
+    const below = shown[0].offsetTop + shown[0].offsetHeight - 2;   // a tab is on a second line when it starts below the first tab (shorter tabs centred beside a taller one are not)
+    const wraps = () => [...row.children].some(c => c.offsetParent && c.offsetTop >= below); if (!wraps()) return;
+    const more = document.createElement('details'); more.className = 'rv-menu row-more'; more.innerHTML = '<summary aria-label="More tabs">More</summary><div class="rv-menu-p" role="menu"></div>'; row.appendChild(more);
+    const hid = []; for (let i = shown.length - 1; i > 0 && wraps(); i--) { const c = shown[i]; if (i === on || c.matches('.active, .on, [aria-selected="true"]')) continue; hideTab(c, true); hid.unshift(c); }
+    if (!hid.length) { more.remove(); return; }
+    const menu = more.querySelector('.rv-menu-p'); hid.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.setAttribute('role', 'menuitem'); b.textContent = c.textContent.replace(/\s+/g, ' ').trim(); b.addEventListener('click', () => { more.open = false; c.click(); }); menu.appendChild(b); });
+  }
+  const fitPageRows = () => document.querySelectorAll('.main .tabs, .main .brd-bar').forEach(r => { if (r.offsetParent) fitRow(r); });
+  root.addEventListener('resize', () => { clearTimeout(fitPageRows._t); fitPageRows._t = setTimeout(fitPageRows, 120); });
   let enhanceQueued = false;
-  new MutationObserver(() => { if (enhanceQueued) return; enhanceQueued = true; requestAnimationFrame(() => { enhanceQueued = false; enhanceActions(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(() => { if (enhanceQueued) return; enhanceQueued = true; requestAnimationFrame(() => { enhanceQueued = false; enhanceActions(); fitPageRows(); }); }).observe(document.documentElement, { childList: true, subtree: true });
   V.enhanceActions = enhanceActions;
   root.addEventListener('beforeunload', e => { if (F.hasUnsaved()) { F.flush(); e.preventDefault(); e.returnValue = ''; } });
 

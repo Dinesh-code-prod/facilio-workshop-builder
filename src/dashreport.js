@@ -6,7 +6,7 @@
   'use strict';
   const F = root.FWB; const { S, esc } = F; const V = root.FWBViews; const ACT = V.ACT; const API = root.FWBApi; const { toast, loading, confirmDialog, tag } = V;
   const I = () => V.items;
-  const TABS = [['overview', 'Overview'], ['workshops', 'Workshops & Timeline'], ['reqs', 'Requirements & Use Cases'], ['questions', 'Questions & Decisions'], ['config', 'Configuration & Readiness'], ['brd', 'BRD & Sign-Off'], ['pivots', 'Analytics & Pivots'], ['existing', 'Existing Reports']];
+  const TABS = [['overview', 'Overview'], ['workshops', 'Workshops'], ['reqs', 'Requirements'], ['questions', 'Questions'], ['config', 'Readiness'], ['brd', 'BRD'], ['pivots', 'Analytics'], ['existing', 'Reports']];
   const HINT = { overview: 'The project at a glance: what is confirmed, what is still open and the latest activity. Start here before a status call.', workshops: 'Sessions held and planned, with their dates and the ones missing a date.', reqs: 'Requirements and use cases by status and confirmation: what the customer has agreed.', questions: 'Open questions and decisions: what is waiting for an answer.', config: 'How ready the configuration is, and the checks that block the BRD.', brd: 'What is going into the BRD and where the sign-off stands.', pivots: 'Cross-tables by module and status, to find where the gaps are.', existing: 'The reports already built for this project.' };
   const PERIODS = [['all', 'All time'], ['week', 'This week'], ['month', 'This month'], ['quarter', 'This quarter'], ['custom', 'Custom range']];
   const RSTAT = ['Draft', 'Confirmed', 'Deferred', 'Rejected'];
@@ -125,15 +125,15 @@
   // Audit of the reports that existed before this hub. Nothing is removed: each stays where it is and is linked here.
   const AUDIT = [
     ['Project Overview', 'overview', 'Counts of modules, sessions, requirements; upcoming sessions; recent activity', 'Kept — the hub reuses the same sources and adds drill-down', 'Overview tab'],
-    ['Plan Timeline', 'timeline', 'Project-plan stats (done / late), next 45 days, needs-attention list', 'Kept — plan dates remain the source; the hub timeline shows recorded activity only', 'Workshops & Timeline'],
-    ['Checks & Validations', 'checks', 'BRD readiness: blocking, warnings, scope coverage, change summary', 'Kept — hub shows the counts and links in', 'Configuration & Readiness'],
-    ['Governance & RAID', 'governance', 'Actions, decisions, RAID, sign-offs, cadence', 'Kept — hub shows sign-off and decision counts', 'BRD & Sign-Off'],
-    ['Build, UAT & Go-Live', 'delivery', 'Build status, UAT, go-live checklist and readiness verdict', 'Kept — verdict shown in the hub', 'Configuration & Readiness'],
-    ['Contract → Requirement Session Planner', 'planner', 'Session list, module coverage, MSA coverage', 'Kept — session counts shown in the hub', 'Workshops & Timeline'],
-    ['Transcripts & Requirement Confirmation', 'transcripts', 'Review queue, requirements register, open questions', 'Kept — question and requirement KPIs drill into it', 'Requirements & Use Cases / Questions & Decisions'],
-    ['Use Cases', 'usecases', 'Use-case register, discrepancy register, traceability', 'Kept — use-case KPIs drill into it', 'Requirements & Use Cases'],
-    ['Dashboard Gallery', 'dashboards', 'Customer-facing gallery of Facilio dashboards (not project metrics)', 'Kept — different purpose, linked only', 'Existing Reports'],
-    ['Project Settings & Exports', 'settings', 'Project JSON/Excel export of the whole workspace', 'Kept — the hub adds report-style exports of the numbers on screen', 'Existing Reports']
+    ['Plan Timeline', 'timeline', 'Project-plan stats (done / late), next 45 days, needs-attention list', 'Kept — plan dates remain the source; the hub timeline shows recorded activity only', 'Workshops'],
+    ['Checks & Validations', 'checks', 'BRD readiness: blocking, warnings, scope coverage, change summary', 'Kept — hub shows the counts and links in', 'Readiness'],
+    ['Governance & RAID', 'governance', 'Actions, decisions, RAID, sign-offs, cadence', 'Kept — hub shows sign-off and decision counts', 'BRD'],
+    ['Build, UAT & Go-Live', 'delivery', 'Build status, UAT, go-live checklist and readiness verdict', 'Kept — verdict shown in the hub', 'Readiness'],
+    ['Contract → Requirement Session Planner', 'planner', 'Session list, module coverage, MSA coverage', 'Kept — session counts shown in the hub', 'Workshops'],
+    ['Transcripts & Requirement Confirmation', 'transcripts', 'Review queue, requirements register, open questions', 'Kept — question and requirement KPIs drill into it', 'Requirements / Questions'],
+    ['Use Cases', 'usecases', 'Use-case register, discrepancy register, traceability', 'Kept — use-case KPIs drill into it', 'Requirements'],
+    ['Dashboard Gallery', 'dashboards', 'Customer-facing gallery of Facilio dashboards (not project metrics)', 'Kept — different purpose, linked only', 'Reports'],
+    ['Project Settings & Exports', 'settings', 'Project JSON/Excel export of the whole workspace', 'Kept — the hub adds report-style exports of the numbers on screen', 'Reports']
   ];
   function existing() {
     return `<div class="card"><div class="card-h"><h3>Existing reports and where they went</h3></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Report</th><th>What it showed</th><th>Decision</th><th>Shown in the hub</th><th></th></tr></thead><tbody>${AUDIT.filter(a => V[a[1]]).map(a => `<tr><td><b>${esc(a[0])}</b></td><td class="small">${esc(a[2])}</td><td class="small">${esc(a[3])}</td><td class="small">${esc(a[4])}</td><td><button class="btn sm" data-act="nav" data-view="${a[1]}" data-ex="${a[1]}">Open</button></td></tr>`).join('')}</tbody></table></div></div>`;
