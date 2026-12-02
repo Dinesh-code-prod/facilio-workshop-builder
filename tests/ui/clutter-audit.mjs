@@ -29,7 +29,14 @@ function measure(root) {
   const title = (R.querySelector('h1, .page-header h2, .adm-h h1, .adm-h h2') || {}).textContent || '';
   const hdrBtns = all('.page-header button, .page-header .btn, .adm-h button, .adm-h .btn').length;
   const sc = document.querySelector('.main, .adm-main'); const height = sc ? sc.scrollHeight : document.body.scrollHeight;
-  return { title: title.trim().replace(/\s+/g, ' ').slice(0, 60), buttons: btns.length, solid: solid.length, hdrBtns, pills: pills.length, boxes: boxes.length, nested: nested.length, banners: banners.length, tabRows, grads, words, tables: tables.length, rows, height };
+  const lab = e => (e.textContent.trim() || e.getAttribute('aria-label') || e.title || '').replace(/\s+/g, ' ').slice(0, 40);
+  // A00 (2 Dec 2026): each button's size, tab rows that wrap, overflow, overlap or cut their labels, and the help lines themselves
+  const btnList = btns.map(e => { const r = e.getBoundingClientRect(); return { label: lab(e), h: Math.round(r.height), w: Math.round(r.width), fs: parseFloat(getComputedStyle(e).fontSize), solid: solid.includes(e) }; });
+  const clashes = top.concat([...document.querySelectorAll('nav.mt-bar')].filter(vis)).map(t => { const it = [...t.querySelectorAll('[role="tab"], button, a')].filter(vis); const rs = it.map(x => x.getBoundingClientRect());
+    const lines = new Set(rs.map(r => Math.round(r.top / 8))).size; const over = t.scrollWidth > t.clientWidth + 1; const hit = rs.some((r, i) => rs.some((q, j) => j > i && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1));
+    const cut = it.filter(x => x.scrollWidth > x.clientWidth + 1).map(lab); return { tabs: it.map(lab).join(' / ').slice(0, 160), lines, over, hit, cut }; }).filter(c => c.lines > 1 || c.over || c.hit || c.cut.length);
+  const help = all('p, .desc, .lead, .sub, .muted, .help, small, .hint, .page-desc, [class*="desc"]').filter(e => !e.closest('table, button') && !e.querySelector('p, .desc, .sub, .muted, .help, small, .hint')).map(e => e.textContent.trim().replace(/\s+/g, ' ')).filter(s => (s.match(/\S+/g) || []).length >= 6).map(s => s.slice(0, 220));
+  return { title: title.trim().replace(/\s+/g, ' ').slice(0, 60), buttons: btns.length, solid: solid.length, hdrBtns, pills: pills.length, boxes: boxes.length, nested: nested.length, banners: banners.length, tabRows, grads, words, tables: tables.length, rows, height, btnList, clashes, help };
 }
 const TABQ = '[role="tablist"], .tabs, .seg, [class$="-tabs"], [class*="-tabs "]';
 // the tabs inside the open page that are safe to click (navigation only)
@@ -47,7 +54,7 @@ function clickTab([root, TABQ, { li, i }]) {
 }
 
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' });
-const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const settle = ms => p.waitForTimeout(ms);
+const ctx = await b.newContext({ viewport: { width: Number(process.env.VW) || 1440, height: 900 } }); const p = await ctx.newPage(); const settle = ms => p.waitForTimeout(ms);
 p.on('dialog', d => d.dismiss().catch(() => {}));
 const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 140)));
 const rows = []; const add = (view, group, id, label, sub, m) => rows.push({ view, group, id, label, sub, ...m, err: errs.splice(0).join(' | ') });
