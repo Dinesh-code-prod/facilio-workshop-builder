@@ -272,7 +272,7 @@ let CTX = null, HDR = {};   // set at the start of every request (a Lambda handl
   // and never allowed to hold up or fail the save: it runs after the record is saved and gives Teams 4 seconds.
   // in-app notifications (_notify.mjs): installed below; until then a no-op
   let notify = async () => 0, resolveNotice = async () => 0, teamsTo = async () => ({ status: 'off' });
-  const STAGE_NAME = { intro: 'Project introduction', sessions: 'Requirement sessions', design: 'Solution design & BRD', uat: 'UAT & FTR', training: 'Training guides', hypercare: 'Hypercare', handover: 'Project handover' };
+  const STAGE_NAME = { intro: 'Contract & plan', sessions: 'Requirement sessions', design: 'Solution design', brd: 'BRD & sign-off', uat: 'UAT & FTR', training: 'Training guides', hypercare: 'Hypercare', handover: 'Go-live & handover' };   // src/lifelogic.js (hypercare: decisions saved before 2 Dec 2026)
   async function notifyItem(project, kind, id, cur, data, s, role) {
     try {
       // a missed step that is now done, re-dated or given to someone else: its notice is Completed at once (the next daily check tells a new owner)
