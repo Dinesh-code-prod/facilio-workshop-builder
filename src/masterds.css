@@ -1150,3 +1150,12 @@ html body #userPop .um-lay:not(#DS) { display: grid !important; gap: 6px !import
 html body #userPop .um-lay > span:not(#DS) { font: 500 12px/18px Roboto, Arial, sans-serif !important; color: #607796 !important; }
 html body #userPop .um-sep:not(#DS) { height: 1px !important; margin: 6px 0 !important; background: #EAE9E9 !important; }
 html body #userPop > .um-i.um-out:not(#DS) { color: #D7263D !important; }
+
+/* ---------- A00 button sizes (user, 2 Dec 2026; audit docs/reports/UI-BUTTONS-TABS-TEXT-AUDIT-2026-12-02.md): page buttons 36 px high,
+   buttons inside tables and cards 32 px (.btn.sm is that size everywhere), icon-only buttons and ticks at least 32 x 32, text 14 px ---------- */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.icon):not(.sm):not(.link):not(.rc-back):not(.tg2-tile):not(#DS) { min-height: 36px !important; padding: 7px 14px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) :is(table, .rv-table, .card, .rv-row) .btn:not(.icon):not(.sm):not(.link):not(.rc-back):not(.tg2-tile):not(#DS) { min-height: 32px !important; padding: 5px 12px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.sm:not(.icon):not(.link):not(.rc-back):not(#DS) { min-height: 32px !important; padding: 5px 12px !important; line-height: 20px !important; font-size: 14px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.blk-tools button, .fmtbar button, .md-stb):not(#DS) { min-width: 32px !important; min-height: 32px !important; height: auto !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"]) :is(.ph-more, .btn.link, .dr-bar, .rv-n):not(#DS) { min-height: 32px !important; }
+html body :is(.main, .drawer) .rv-box:not(#DS) { width: 32px !important; height: 32px !important; min-width: 32px !important; }

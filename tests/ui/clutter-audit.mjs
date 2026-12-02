@@ -31,7 +31,7 @@ function measure(root) {
   const sc = document.querySelector('.main, .adm-main'); const height = sc ? sc.scrollHeight : document.body.scrollHeight;
   const lab = e => (e.textContent.trim() || e.getAttribute('aria-label') || e.title || '').replace(/\s+/g, ' ').slice(0, 40);
   // A00 (2 Dec 2026): each button's size, tab rows that wrap, overflow, overlap or cut their labels, and the help lines themselves
-  const btnList = btns.map(e => { const r = e.getBoundingClientRect(); return { label: lab(e), h: Math.round(r.height), w: Math.round(r.width), fs: parseFloat(getComputedStyle(e).fontSize), solid: solid.includes(e) }; });
+  const btnList = btns.map(e => { const r = e.getBoundingClientRect(); return { label: lab(e), h: Math.round(r.height), w: Math.round(r.width), fs: parseFloat(getComputedStyle(e).fontSize), solid: solid.includes(e), cls: (e.tagName + '.' + String(e.className || '').trim().split(/\s+/).join('.')).slice(0, 60), in: (e.parentElement && String(e.parentElement.className || '').trim().split(/\s+/)[0] || '').slice(0, 30) }; });
   const clashes = top.concat([...document.querySelectorAll('nav.mt-bar')].filter(vis)).map(t => { const it = [...t.querySelectorAll('[role="tab"], button, a')].filter(vis); const rs = it.map(x => x.getBoundingClientRect());
     const lines = new Set(rs.map(r => Math.round(r.top / 8))).size; const over = t.scrollWidth > t.clientWidth + 1; const hit = rs.some((r, i) => rs.some((q, j) => j > i && r.left < q.right - 1 && q.left < r.right - 1 && r.top < q.bottom - 1 && q.top < r.bottom - 1));
     const cut = it.filter(x => x.scrollWidth > x.clientWidth + 1).map(lab); return { tabs: it.map(lab).join(' / ').slice(0, 160), lines, over, hit, cut }; }).filter(c => c.lines > 1 || c.over || c.hit || c.cut.length);
