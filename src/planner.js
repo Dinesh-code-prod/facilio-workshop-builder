@@ -34,7 +34,8 @@
   V.plannerPaneMount = () => { mountBoard(); V.plannerMount(); };
   V.plannerDoc = () => P(); V.plannerHelpers = { mins, addMin, modLabel };
   V.sessionRows = () => rows(); V.sessionWb = () => buildPlanWb(); V.durText = durText;
-  function uncovered() { const d = P(); const covered = new Set(d.sessions.filter(s => s.status !== 'cancelled').flatMap(s => s.modules || [])); return F.allModules().filter(m => m.inScope && !covered.has(m.name)).map(m => m.name); }
+  function uncovered() { const d = P(); const live = d.sessions.filter(s => s.status !== 'cancelled'); const covered = new Set(live.flatMap(s => s.modules || [])); const named = new Set(live.flatMap(s => Array.isArray(s.items) ? s.items : []).map(x => String(x).toLowerCase()));   // sessions drafted from the contract name their modules by label (items)
+    return F.allModules().filter(m => m.inScope && !covered.has(m.name) && !named.has(String(modLabel(m.name)).toLowerCase())).map(m => m.name); }
   V.uncoveredModules = uncovered;
 
   // ---------- MSA & scope ----------
@@ -241,7 +242,10 @@
   ACT.rmAttendee = a => { delete P().attendees[a.getAttribute('data-e')]; F.changed('Attendee removed', a.getAttribute('data-e'), { section: 'planner' }); };
 
   // ---------- Excel preview & export ----------
-  function rows() { const d = P(); const tl = d.settings.timeLabel; return d.sessions.filter(s => s.status !== 'cancelled').sort((a, b) => (a.no || 0) - (b.no || 0)).map(s => ({ s, a: 'Session ' + s.no, b: s.title + ((s.modules || []).length && !s.title.toLowerCase().includes(modLabel(s.modules[0]).toLowerCase()) ? ' (' + s.modules.map(modLabel).join(', ') + ')' : ''), c: s.topics || '', d: s.participants || '', e: s.date || '', f: s.start ? fmt12(s.start) + (tl ? ' ' + tl : '') : '', g: durText(mins(s)), h: s.mode || d.settings.mode })); }
+  // a session made here has modules, topics and participants; one drafted from the contract has items, details (agenda by heading), stakeholders, time and duration: the template takes either
+  const ar = x => (Array.isArray(x) ? x : []);
+  const detText = s => (ar(s.details).length ? ar(s.details).map(g => (g.heading ? String(g.heading).toUpperCase() + '\n' : '') + ar(g.points).map((p, i) => (i + 1) + '. ' + p).join('\n')).join('\n\n') : s.topics || '');
+  function rows() { const d = P(); const tl = d.settings.timeLabel; return d.sessions.filter(s => s.status !== 'cancelled').sort((a, b) => (a.no || 0) - (b.no || 0)).map(s => { const it = s.itemsText || ar(s.items).join(', ') || ar(s.modules).map(modLabel).join(', '); const t = s.title || ''; return { s, a: 'Session ' + s.no, b: it && !t.toLowerCase().includes(it.toLowerCase()) ? (t ? t + ' (' + it + ')' : it) : t, c: detText(s), d: ar(s.stakeholders).join('\n') || s.participants || '', e: s.date || '', f: s.time || (s.start ? fmt12(s.start) + (tl ? ' ' + tl : '') : ''), g: s.duration || durText(mins(s)), h: s.mode || d.settings.mode }; }); }
   PT.export = () => {
     const rs = rows(); const un = uncovered(); const cust = S.project.customer || 'Customer'; const ed = P().exportEdit;
     if (S.ui.plEditor && !S.readonly) return `<div class="notice" style="margin-bottom:10px"><span>${S.ui.plEditFrom === 'saved' && ed ? `Editing the copy saved by ${esc(ed.by)} on ${esc(V.fmtDate(ed.at))}. Changes to sessions made since then are not in it — use <b>Regenerate from sessions</b> to start again from the current schedule.` : 'Editing the workshop plan generated from the current sessions, in the standard template. Adjust anything before you download, or save the edited copy to the project.'}</span></div><div id="pledHost" class="xe-host"></div>`;

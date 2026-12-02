@@ -30,4 +30,13 @@ t('the part Claude wrote for this contract, once approved, comes right after the
   assert.ok(h.indexOf('id="start"') < h.indexOf('id="project"') && h.indexOf('id="project"') < h.indexOf('id="sessions"'), 'after the welcome, before the sessions');
   assert.ok(!G.build(d).includes('For your project'));
 });
+t('each module shows its Facilio videos (links) and the real Facilio screens put into the file; a picture from outside is left out', () => {
+  const shots = { wo: [{ label: 'Work order list', src: 'data:image/webp;base64,AAAA' }, { label: 'Outside', src: 'https://example.com/x.webp' }] };
+  const h = G.build(Object.assign({}, d, { videos: L.VIDEOS, vbase: L.VBASE, shots }));
+  assert.ok(h.includes('Watch before the session') && h.includes(L.VBASE + L.VIDEOS.wo.p), 'the work order video is linked');
+  assert.ok(h.includes('What it looks like in Facilio') && h.includes('src="data:image/webp;base64,AAAA"') && !h.includes('example.com'), 'only built-in pictures');
+  assert.ok(h.includes(L.VIDEOS.tour.t), 'the Facilio tour sits in Start here');
+  assert.ok(!/src="https?:/.test(h), 'still self-contained');
+  assert.ok(!G.build(d).includes('Watch before the session'), 'without the video list the part is left out');
+});
 console.log(n + ' pre-session guide checks passed');

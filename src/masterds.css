@@ -1328,3 +1328,24 @@ html body #gsPal .gs-r .gs-t1 > :is(b, .gs-k, .gs-x):not(#DS):not(#DS2) { displa
 /* sign-in and signed-out page (user, 2 Dec 2026: "fix this see you soon little bit up"): the big hello had a 20 px line height, so its letters ran down
    over "Delivery Studio"; a line height that fits the size and a small gap under it */
 html body .auth-form .auth-hello:not(#DS):not(#DS2) { line-height: 1.15 !important; margin: 0 0 10px !important; }
+
+/* Kick-off and agreed scope (user, 2 Dec 2026: "everything looks like half baked"): two columns, the deck and the change requests on the left, a rail on
+   the right with the approval first, then the review, what needs attention and the scope; one column under 1280 px */
+html body .page-body.ko .ko-split:not(#DS):not(#DS2) { display: grid !important; grid-template-columns: minmax(0, 1fr) 380px !important; gap: 16px !important; align-items: start !important; }
+html body .page-body.ko :is(.ko-main, .ko-side):not(#DS):not(#DS2) { display: flex !important; flex-direction: column !important; gap: 16px !important; min-width: 0 !important; }
+html body .page-body.ko :is(.ko-main, .ko-side) > :is(.card, .ko-bar):not(#DS):not(#DS2) { margin: 0 !important; }
+html body .page-body.ko .ko-side .ko-bar:not(#DS):not(#DS2) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px 12px !important; padding: 16px !important; background: #fff !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: none !important; position: static !important; }
+html body .page-body.ko .ko-side .ko-bar .btn.primary:not(#DS):not(#DS2) { margin-left: auto !important; }
+html body .page-body.ko .ko-side .ko-list.bad li:not(#DS):not(#DS2) { color: var(--ds-ink) !important; }
+html body .page-body.ko .ko-side .ko-list.bad li::marker:not(#DS) { color: var(--ds-bad); }
+@media (max-width: 1279px) { html body .page-body.ko .ko-split:not(#DS):not(#DS2) { grid-template-columns: minmax(0, 1fr) !important; } }
+/* Requirement schedule: the session plan is a one-column grid; its column took the width of its longest line (2,000+ px), so the stakeholder chips, the date pills,
+   Edit and Duplicate and the Planning notes ran off the right edge. The column now shrinks to the page. */
+html body .page-body.ko .sp:not(#DS):not(#DS2) { grid-template-columns: minmax(0, 1fr) !important; max-width: 100% !important; }
+html body .page-body.ko .sp > *:not(#DS):not(#DS2), html body .page-body.ko .sp .sb > *:not(#DS):not(#DS2) { min-width: 0 !important; }
+html body .page-body.ko .sp .sb:not(#DS):not(#DS2) { grid-template-columns: minmax(0, 1fr) 320px !important; }
+html body .page-body.ko .sp table:not(#DS):not(#DS2) { width: 100% !important; table-layout: fixed !important; }
+html body .page-body.ko .sp table :is(td, th):first-child:not(#DS):not(#DS2) { width: 180px !important; }
+html body .page-body.ko .sp table td:not(#DS):not(#DS2) { text-align: left !important; white-space: normal !important; overflow-wrap: anywhere !important; }
+html body .page-body.ko .sp .who:not(#DS):not(#DS2) { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+@media (max-width: 1100px) { html body .page-body.ko .sp .sb:not(#DS):not(#DS2) { grid-template-columns: minmax(0, 1fr) !important; } }

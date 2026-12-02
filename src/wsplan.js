@@ -21,7 +21,7 @@
     const ss = d.sessions || []; const pts = SH().rows(d).agenda.length; const w = ro();
     return '<div class="wp-bar"><div class="wp-l"><b>' + ss.length + ' session' + (ss.length === 1 ? '' : 's') + '</b><span class="muted small">' + pts + ' agenda point' + (pts === 1 ? '' : 's') + '</span></div><div class="wp-r">'
       + (w ? '' : '<button type="button" class="btn primary" data-act="newSession">+ Add a session</button><button type="button" class="btn" data-act="wpImport" title="Give Claude a plan in any layout: it builds the sessions for you to review">Import a plan</button>')
-      + (ss.length ? '<span class="seg wp-exp" role="group" aria-label="Export the plan"><button type="button" data-act="wpXlsx">Excel</button><button type="button" data-act="koSessDl">HTML</button><button type="button" data-act="wpPdf">PDF</button></span><button type="button" class="btn" data-act="wpPrepGuide" title="One HTML file to e-mail to the customer before the sessions: the sessions, what to bring, the modules in scope and the questions from the contract">Pre-session guide</button><button type="button" class="btn ghost" data-act="koSessView">View</button>' : '') + '</div></div>';
+      + (ss.length ? '<span class="seg wp-exp" role="group" aria-label="Export the plan"><button type="button" data-act="exportPlan" title="The standard Facilio workshop-plan template, filled with these sessions">Excel</button>' + (w ? '' : '<button type="button" data-act="plEdOpen" data-from="' + ((F.doc('planner') || {}).exportEdit ? 'saved' : 'fresh') + '" title="Open the Excel in the Studio, change anything, then download it or save the edited copy to the project">Edit Excel</button>') + '<button type="button" data-act="koSessDl">HTML</button><button type="button" data-act="wpPdf">PDF</button></span><button type="button" class="btn" data-act="wpPrepGuide" title="One HTML file to e-mail to the customer before the sessions: the sessions, what to bring, the modules in scope and the questions from the contract">Pre-session guide</button>' : '') + '</div></div>';
   }
   // the part of the pre-session guide that follows this contract (user, 1 Dec 2026): Claude writes it (job prep_guide, AI task prepguide), a project owner approves it, the guide includes it
   const prepDrafts = () => (I().list('ai') || []).filter(x => x.task === 'prepguide' && x.content && x.status !== 'rejected').sort((a, b) => String(b._created || '').localeCompare(String(a._created || '')));
@@ -43,14 +43,7 @@
   }
   V.wsplan = { bar, guide, draftsCard, mount() { I().load(['ai']); } };
   const download = (name, blob) => V.download(name, blob);
-  ACT.wpXlsx = () => V.busy(null, async () => {
-    const d = V.planSessionData(); const R = SH().rows(d); const ExcelJS = await V.loadExcelJS(); const wb = new ExcelJS.Workbook();
-    const sheet = (name, head, data, widths) => { const ws = wb.addWorksheet(name); const h = ws.addRow(head); h.font = { bold: true, color: { argb: 'FFFFFFFF' } }; h.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D1A5E' } }; data.forEach(r => ws.addRow(r)); widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; }); ws.eachRow(r => { r.alignment = { vertical: 'top', wrapText: true }; }); ws.views = [{ state: 'frozen', ySplit: 1 }]; return ws; };
-    sheet('Workshop sessions', ['No', 'Session', 'Modules', 'Date', 'Time', 'Duration', 'Mode', 'Status', 'Required stakeholders', 'Preparation required'], R.sessions, [6, 40, 36, 13, 12, 14, 12, 12, 40, 40]);
-    sheet('Agenda', ['Session no', 'Session', 'Heading', '#', 'Agenda point'], R.agenda, [11, 40, 28, 6, 80]);
-    if (R.notes.length) sheet('Planning notes', ['Item', 'Details'], R.notes, [26, 100]);
-    const buf = await wb.xlsx.writeBuffer(); download('workshop-plan-' + slug(S.project.customer) + '-' + slug(S.project.name) + '.xlsx', new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-  });
+
   // PDF: the HTML plan opens in its own tab, ready to print; the print dialog saves it as a PDF (the page hides the buttons and keeps each session on one page)
   ACT.wpPdf = () => { try { const w = window.open(URL.createObjectURL(new Blob([SH().build(Object.assign(V.planSessionData(), { edit: false }))], { type: 'text/html' })), '_blank'); if (!w) { V.toast('The browser blocked the new tab. Allow pop-ups for this site and try again.', 6000, true); return; } w.addEventListener('load', () => setTimeout(() => { try { w.print(); } catch (e) { /* the person can print the tab by hand */ } }, 400)); V.toast('In the print window choose "Save as PDF".', 6000); } catch (e) { V.toast('The PDF could not be prepared: ' + (e.message || 'error'), 6000, true); } };
   // Pre-session guide (user, 1 Dec 2026): one HTML file to e-mail to the customer before the sessions: the sessions, what to bring, the modules in scope and the contract's questions (src/prepguidehtml.js)
@@ -62,7 +55,7 @@
     sd.sessions.forEach(x => (x.modules || []).forEach(m => { const g = L.forModule(m); if (g) keys.add(g.key); }));
     L.MODS.forEach(m => { if ([m.name, m.short].some(n => n && said.includes(String(n).toLowerCase().replace(/s$/, '')))) keys.add(m.key); });   // sessions named by the module's words
     const fp = prepLatest();   // only an approved draft goes to the customer
-    return { customer: S.project.customer, project: S.project.name, consultant: S.user && S.user.name, sessionData: sd, modules: L.MODS.filter(m => keys.has(m.key)), byModule: by, contract: cp.prepare || {}, forProject: fp && V.md ? V.md(noRefs(fp.content)) : '' };
+    return { customer: S.project.customer, project: S.project.name, consultant: S.user && S.user.name, sessionData: sd, modules: L.MODS.filter(m => keys.has(m.key)), byModule: by, contract: cp.prepare || {}, forProject: fp && V.md ? V.md(noRefs(fp.content)) : '', videos: L.VIDEOS || {}, vbase: L.VBASE || '' };
   };
   ACT.wpPrepAsk = a => V.busy(a, async () => {
     const J = V.studioJobs; if (!J || J.guard()) return;
@@ -71,7 +64,12 @@
   ACT.wpPrepApprove = a => V.busy(a, async () => {
     await API().post('/api/projects/' + S.project.id + '/ai/' + encodeURIComponent(a.getAttribute('data-id')) + '/decision', { decision: 'approve' }); await I().load(['ai'], true); V.toast('Approved. The Pre-session guide now includes it.', 5000); V.render();
   });
-  ACT.wpPrepGuide = () => { try { const d = V.prepGuideData(); V.download('before-your-sessions-' + F.slug(S.project.customer || 'customer') + '.html', new Blob([root.FWBPrepGuide.build(d)], { type: 'text/html' })); V.toast('Saved. Attach the file to your e-mail to ' + (S.project.customer || 'the customer') + (d.modules.length ? '' : '. No module of the scope was found in the sessions, so the module pages are left out') + '.', 7000); } catch (e) { V.toast('The guide could not be built: ' + (e.message || 'error'), 6000, true); } };
+  // real Facilio screens for each module of the scope (the Facilio screens library, public/demokit/shots), put into the file so the e-mailed guide shows them offline
+  const SHOTS = { wo: [['app-maintenance-maintenance-workorder-all', 'Work order list'], ['app-maintenance-maintenance-workorder-all-1101-overview', 'A work order']], asset: [['app-maintenance-asset-assets-all', 'Asset list'], ['app-maintenance-asset-assets-all-1201-overview', 'An asset']],
+    ppm: [['app-maintenance-asset-assets-all-1201-overview-tabname-maintenance', 'Planned maintenance on an asset']], fsm: [['app-fsm-dispatch-dispatcher', 'Dispatcher console'], ['app-fsm-work-serviceorder', 'Service orders']],
+    sr: [['app-maintenance-procurement-quote-all-3601-overview', 'A quote sent for approval']], vendor: [['app-maintenance-procurement-quote-all', 'Quotes']], budget: [['app-maintenance-procurement-invoice-all', 'Invoices']] };
+  const shotsFor = async mods => { const out = {}; for (const m of mods) for (const [id, label] of SHOTS[m.key] || []) { try { const r = await fetch('demokit/shots/' + id + '.webp'); if (!r.ok) continue; const b = await r.blob(); const src = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(b); }); (out[m.key] = out[m.key] || []).push({ label, src }); } catch (e) { /* a missing picture leaves that screen out; the guide still builds */ } } return out; };
+  ACT.wpPrepGuide = a => V.busy(a, async () => { try { const d = V.prepGuideData(); d.shots = await shotsFor(d.modules); V.download('before-your-sessions-' + F.slug(S.project.customer || 'customer') + '.html', new Blob([root.FWBPrepGuide.build(d)], { type: 'text/html' })); V.toast('Saved. Attach the file to your e-mail to ' + (S.project.customer || 'the customer') + (d.modules.length ? '' : '. No module of the scope was found in the sessions, so the module pages are left out') + '.', 7000); } catch (e) { V.toast('The guide could not be built: ' + (e.message || 'error'), 6000, true); } });
   ACT.wpImport = () => V.busy(null, async () => {
     const J = V.studioJobs; if (ro() || !J || J.guard()) return; const f = (await V.pickFile('.xlsx,.xlsm,.xls,.csv,.docx,.pdf,.txt,.md,.html,.htm,.eml,.png,.jpg,.jpeg'))[0]; if (!f) return;
     try { V.loading(true, 'Uploading ' + f.name + '…'); const rec = await API().uploadFile(S.project.id, f, 'plan_source', { from: 'workshop-plan' }); V.loading(false);

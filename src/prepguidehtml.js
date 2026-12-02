@@ -51,14 +51,21 @@
     + '.pg-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.pg-2{grid-template-columns:1fr}}.pg-muted{color:#4A5784;font-size:14px}.pg-chk li{margin:4px 0}'
     + '.pg-mod{border-top:1px solid #DCE4F3;padding-top:14px;margin-top:14px}.pg-mod:first-of-type{border-top:0;margin-top:0;padding-top:0}dl.pg-w{margin:0}dl.pg-w dt{font-weight:600;margin-top:8px}dl.pg-w dd{margin:0;color:#4A5784;font-size:14px}'
     + '.pg-fp h3{font-size:18px;margin:16px 0 4px}.pg-fp ul{padding-left:20px}.pg-fp li{margin:3px 0}'
+    + '.pg-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:6px 0 4px}.pg-shot{margin:0;border:1px solid #DCE4F3;border-radius:10px;overflow:hidden;background:#FAFAFA}.pg-shot img{display:block;width:100%;height:auto}.pg-shot figcaption{padding:6px 10px;font-size:13px;color:#4A5784}'
+    + '.pg-vids{display:grid;gap:8px;margin:6px 0 4px}.pg-vid{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid #DCE4F3;border-radius:10px;text-decoration:none;color:#192432}.pg-vid:hover{border-color:#0024D6}.pg-play{flex:none;width:28px;height:28px;border-radius:50%;background:#0024D6;color:#fff;display:grid;place-items:center;font-size:11px}.pg-vs{display:block;font-size:13px}'
     + '@media print{.pg-nav{display:none}.pg-card,.pg-hd{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
   const ul = (l, f) => (arr(l).length ? '<ul class="pg-chk">' + arr(l).map(x => '<li>' + f(x) + '</li>').join('') + '</ul>' : '');
   const pair = x => '<b>' + esc(x[0]) + '</b>' + (x[1] ? ' <span class="pg-muted">' + esc(x[1]) + '</span>' : '');
   /** one module of the scope: its standard guide (what it is for, who should join, what to bring, the questions we will ask) and the contract's own questions for it */
-  function moduleHtml(m, contractQs) {
+  /** d.videos / d.vbase: the public Facilio videos (src/guidelib.js VIDEOS, opened on videos.facilio.com); d.shots: { moduleKey: [{ label, src }] } real Facilio screens as data: pictures, so the e-mailed file needs nothing from outside */
+  const vidLink = (v, vb) => '<a class="pg-vid" href="' + esc(vb + v.p) + '" target="_blank" rel="noopener"><span class="pg-play" aria-hidden="true">&#9654;</span><span><b>' + esc(v.t) + '</b>' + (v.d ? ' <span class="pg-muted">' + esc(v.d) + '</span>' : '') + (v.s ? '<span class="pg-muted pg-vs">' + esc(v.s) + '</span>' : '') + '</span></a>';
+  function moduleHtml(m, contractQs, d) {
+    d = d || {}; const vids = arr(m.videos).map(k => (d.videos || {})[k]).filter(v => v && v.p).slice(0, 3); const shots = arr((d.shots || {})[m.key]).filter(x => x && /^data:image[/]/.test(String(x.src || '')));
     const qs = arr(m.form).flatMap(s => arr(s.questions).map(q => q.q)).filter(Boolean);
     return '<div class="pg-mod"><h3>' + esc(m.name) + '</h3>' + (m.tagline ? '<p class="pg-muted">' + esc(m.tagline) + '</p>' : '') + (arr(m.about)[0] ? '<p>' + esc(m.about[0]) + '</p>' : '')
       + '<div class="pg-2"><div><h4>Who should join</h4>' + ul(m.people, p => esc(Array.isArray(p) ? p[1] : p)) + '</div><div><h4>What to bring</h4>' + ul(m.bring, pair) + '</div></div>'
+      + (shots.length ? '<h4>What it looks like in Facilio</h4><div class="pg-shots">' + shots.map(x => '<figure class="pg-shot"><img src="' + esc(x.src) + '" alt="' + esc(x.label) + '"><figcaption>' + esc(x.label) + '</figcaption></figure>').join('') + '</div>' : '')
+      + (vids.length ? '<h4>Watch before the session</h4><div class="pg-vids">' + vids.map(v => vidLink(v, d.vbase || '')).join('') + '</div>' : '')
       + (qs.length ? '<h4>Questions we will ask</h4>' + ul(qs, esc) : '') + (arr(contractQs).length ? '<h4>From your contract</h4>' + ul(contractQs, x => esc(x.q || x)) : '') + '</div>';
   }
   /** d.forProject: the approved part Claude wrote for this contract, as HTML the page already made safe (V.md escapes the text); left out when there is none.
@@ -71,11 +78,12 @@
     return '<div class="pg-hd"><p class="meta">' + esc(cust) + ' × Facilio' + (d.project ? ' · ' + esc(d.project) : '') + '</p><h1>Before your requirement sessions</h1><p>What to read, who to bring and what we will ask, so every session is useful.</p></div>'
       + '<nav class="pg-nav" aria-label="Sections">' + nav.map(x => '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>').join('') + '</nav>'
       + '<section class="pg-card" id="start"><h2>What Facilio is</h2><p>Facilio is where your team manages assets, work orders, planned maintenance, service requests, inspections and reports. This project sets it up around how <b>' + esc(cust) + '</b> works.</p>'
+      + (d.videos && d.videos.tour && d.vbase ? '<div class="pg-vids">' + vidLink(d.videos.tour, d.vbase) + '</div>' : '')
       + '<h4>The road ahead</h4><ol class="pg-steps">' + STAGES.map((s, i) => '<li><span class="pg-n">' + (i + 1) + '</span><div><b>' + esc(s[0]) + '</b><div class="pg-muted">' + esc(s[1]) + '</div></div></li>').join('') + '</ol></section>'
       + (fp ? '<section class="pg-card pg-fp" id="project"><h2>For your project</h2>' + fp + '</section>' : '')
       + (hasSess ? '<section id="sessions"><style>' + SH().css + '</style>' + SH().body(sd) + '</section>' : '')
       + '<section class="pg-card" id="ready"><div class="pg-2"><div><h2>Before each session</h2>' + ul(CHECK, esc) + '</div><div><h2>What to bring</h2>' + ul(BRING, pair) + '</div></div></section>'
-      + (mods.length ? '<section class="pg-card" id="modules"><h2>Your modules</h2><p class="pg-muted">The parts of Facilio in your project. Please read the one your session is about before it starts.</p>' + mods.map(m => moduleHtml(m, by[m.key])).join('') + '</section>' : '')
+      + (mods.length ? '<section class="pg-card" id="modules"><h2>Your modules</h2><p class="pg-muted">The parts of Facilio in your project. Please read the one your session is about before it starts.</p>' + mods.map(m => moduleHtml(m, by[m.key], d)).join('') + '</section>' : '')
       + (hasCon ? '<section class="pg-card" id="contract"><h2>From your contract</h2><div class="pg-2">' + con('Included in your project', 'scope') + con('Your team is responsible for', 'mine', 'Please plan who does this and by when.') + con('Not part of this project', 'out', 'Tell us if you need any of it; it can become a change request.') + con('We are assuming', 'assumed', 'Tell us if any of this is not true.') + '</div></section>' : '')
       + '<section class="pg-card" id="words"><h2>Words you will hear</h2><dl class="pg-w">' + WORDS.map(w => '<dt>' + esc(w[0]) + '</dt><dd>' + esc(w[1]) + '</dd>').join('') + '</dl></section>'
       + '<p class="pg-muted">Questions at any time? Reply to this e-mail' + (d.consultant ? ' or ask ' + esc(d.consultant) : ' or ask your Facilio consultant') + ', or raise it in the next session.</p>';

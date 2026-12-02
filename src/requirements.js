@@ -30,11 +30,14 @@
   // ---------- Workshop plan ----------
   // the session planner tabs moved here from the old Contract page (user, 25 Nov 2026): same sessions (planner.sessions), so nothing is copied; Publish to the customer is on them
   const RS_TABS = [['plan', 'Plan'], ['sessions', 'Session list'], ['distribution', 'Module distribution'], ['attendees', 'Attendees'], ['changes', 'Schedule changes'], ['export', 'Excel & publish']];
-  const rsTab = () => (RS_TABS.some(t => t[0] === S.ui.rsTab) && V.plannerPane ? S.ui.rsTab : 'plan');
+  // one page since 2 Dec 2026 (user: "so many mini tabs ... if they are repeating same thing, we don't need those"): the Plan holds the sessions, Edit and Duplicate, the Excel
+  // template, HTML, PDF and the pre-session guide; the other five showed the same sessions without the contract's agenda, or published to the customer. They come back with the customer side.
+  const tabsOn = () => !!(V.FEATURES && V.FEATURES.customerSide);
+  const rsTab = () => (S.ui.plEditor && !S.readonly && V.plannerPane ? 'export' : tabsOn() && RS_TABS.some(t => t[0] === S.ui.rsTab) && V.plannerPane ? S.ui.rsTab : 'plan');
   ACT.rsTab = a => { S.ui.rsTab = a.getAttribute('data-v'); V.render(); };
   V.rsplan = { html() { if (V.isCustomer()) return ''; const t = rsTab();
-    const bar = '<div class="seg" role="tablist" aria-label="Requirement schedule" style="margin:0 0 14px">' + RS_TABS.map(([k, l]) => '<button type="button" role="tab" class="' + (t === k ? 'on' : '') + '" aria-selected="' + (t === k) + '" data-act="rsTab" data-v="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
-    return head('Workshop plan', 'The requirement sessions planned from the contract: the modules, the agenda for each, and who needs to attend. It is a draft for you to adjust before it goes to the customer.') + '<div class="page-body ko">' + bar + (t === 'plan' ? V.planSessions.html() : V.plannerPane(t)) + '</div>'; },
+    const bar = !tabsOn() ? '' : '<div class="seg" role="tablist" aria-label="Requirement schedule" style="margin:0 0 14px">' + RS_TABS.map(([k, l]) => '<button type="button" role="tab" class="' + (t === k ? 'on' : '') + '" aria-selected="' + (t === k) + '" data-act="rsTab" data-v="' + k + '">' + esc(l) + '</button>').join('') + '</div>';
+    return head('Workshop plan', 'The requirement sessions planned from the contract: the modules, the agenda for each, and who needs to attend. Adjust it here, then download it or send the pre-session guide.') + '<div class="page-body ko">' + bar + (t === 'plan' ? V.planSessions.html() : V.plannerPane(t)) + '</div>'; },
     mount() { if (rsTab() !== 'plan') { if (V.plannerPaneMount) V.plannerPaneMount(); return; } if (V.wsplan) V.wsplan.mount(); if (V.studioJobs && V.studioJobs.load) V.studioJobs.load(false); } };
 
   // ---------- Transcripts ----------

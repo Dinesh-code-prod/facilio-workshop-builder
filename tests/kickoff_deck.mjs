@@ -48,7 +48,7 @@ console.log(`${n} kick-off deck checks passed`);
 }
 { const fs = await import('node:fs'); const bv = fs.readFileSync('src/bigview.js', 'utf8'), ko = fs.readFileSync('src/kickoff.js', 'utf8'), J = await import('../work/server/_jobs.mjs'); const u = (name, fn) => { fn(); console.log('  ok  ' + name); };
   u('the deck preview is on top of the kick-off page, and its bigger view has Previous, Next and the arrow keys', () => {
-    assert.ok(ko.includes('+ safeDeck(p) + crCard() + packCards(p) + reviewCard(p) +') && ko.includes('data-deck="1"') && ko.includes('V.bvStep = '));
+    assert.ok(ko.includes("<div class=\"ko-main\">' + safeDeck(p) + crCard()") && ko.includes('data-deck="1"') && ko.includes('V.bvStep = '));
     assert.ok(bv.includes("k === 'ArrowRight'") && bv.includes("k === 'ArrowLeft'") && bv.includes('data-bv="prev"') && bv.includes('data-bv="next"') && bv.includes("a === 'prev' || a === 'next'")); });
   u('Claude is told to answer a deck change with what it changed and what it did not (and that the look is not its to change)', () => { assert.match(J.KINDS.apply_change.recipe, /"Changed:".*"Not changed:".*look of the deck/); });
 }

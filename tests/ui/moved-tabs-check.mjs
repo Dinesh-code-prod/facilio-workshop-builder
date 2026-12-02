@@ -19,13 +19,10 @@ const tabs = async (view, sel, attr) => { await go(view); const ks = await p.$$e
 const ctr = await tabs('msaintake', '[data-act="hubTab"][data-key="ctrHub"]', 'data-v');
 check('Contract intake has the moved tabs', ctr.join(',') === 'msaintake,contract,msascope,msafind,scope,contracts', ctr.join(','));
 await p.click('[data-act="hubTab"][data-v="msaintake"]'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/moved-contract-intake.png' });
-const rs = await tabs('rsplan', '[data-act="rsTab"]', 'data-v');
-check('Requirement schedule has the planner tabs', rs.join(',') === 'plan,sessions,distribution,attendees,changes,export', rs.join(','));
-await p.click('[data-act="rsTab"][data-v="sessions"]'); await p.waitForTimeout(400);
-check('Publish schedule to customer is on Requirement schedule', !!(await p.$('[data-act="publishSchedule"]')));
+// one page since 2 Dec 2026 (the five planner tabs repeated the Plan or published to the customer, whose side is switched off)
+await go('rsplan');
+check('Requirement schedule is one page, with no mini tabs and no Publish to the customer', !(await p.$('[data-act="rsTab"]')) && !(await p.$('[data-act="publishSchedule"]')) && !(await broken()));
 await p.screenshot({ path: OUT + '/moved-requirement-schedule.png' });
-const assign = await p.$('a[data-act="plTab"][data-v="distribution"]');
-if (assign) { await assign.click(); await p.waitForTimeout(400); check('Assign now opens Module distribution on Requirement schedule', await p.evaluate(() => window.FWB.S.ui.view === 'intro' && window.FWB.S.ui.rsTab === 'distribution')); }
 const tr = await tabs('rstrans', '[data-act="hubTab"][data-key="reqTab"]', 'data-v');
 check('Transcripts has Requirements register, Use cases and Prepare questions', tr.join(',') === 'rstrans,transcripts,usecases,prepq', tr.join(','));
 await p.click('[data-act="hubTab"][data-v="transcripts"]'); await p.waitForTimeout(400);
