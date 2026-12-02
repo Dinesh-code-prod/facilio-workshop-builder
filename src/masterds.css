@@ -1202,16 +1202,16 @@ html body .main :is(.bs-h, .brd-ban-h):hover > em:not(#DS) { box-shadow: inset 0
 /* ---------- Facilio design-system source values (user, 2 Dec 2026: "use this MD to update them"; docs/design/facilio-dsm-reference.md, read from the
    @facilio/design-system source). Where it differs from the values above, this block wins. Button heights stay as the user set them on 2 Dec (A00:
    page buttons 36 px, the rest 32 px). Checked by tests/ui/facilio-dsm-audit.mjs. ---------- */
-html body:not(#DS) { --ds-on-blue: #EDF5FF; --ds-bad-h: #C93D3D; --ds-bad-p: #870000; --ds-hover-bd: #555757; --ds-bd-light: #A8AAAA; }
+html body:not(#DS) { --ds-on-blue: #EDF5FF; --ds-bad-h: #F7CCCC; --ds-bad-p: #F0A8A8; --ds-hover-bd: #555757; --ds-bd-light: #A8AAAA; }
 /* FButton: primary text #EDF5FF, hover blue50 with a low shadow, pressed blue70; secondary pressed #EAE9E9, selected blue05 with a blue border;
-   danger solid red50 (hover red40, pressed red60); disabled at 40 %; background eases over 0.3 s */
+   danger a soft red (user, 2 Dec 2026: "make it little bit slight red"): red05 fill, red10 hairline, red50 text; hover red10, pressed red20; disabled at 40 %; background eases over 0.3 s */
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(#DS) { transition: background-color .3s ease, box-shadow .3s ease !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS), html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:not(#DS) * { color: var(--ds-on-blue) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:hover:not(:disabled):not(#DS) { background: var(--ds-blue-h) !important; box-shadow: var(--ds-sh-low) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.primary:active:not(:disabled):not(#DS) { background: var(--ds-deep) !important; box-shadow: none !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.primary):not(.danger):not(.link):active:not(:disabled):not(#DS) { background: var(--ds-muted-fill) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.primary):not(.danger):not(.link):is([aria-pressed="true"], .on, .active):not(#DS) { background: var(--ds-selected) !important; box-shadow: inset 0 0 0 1px var(--ds-blue) !important; color: var(--ds-ink) !important; }
-html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):not(#DS) { background: var(--ds-bad) !important; color: var(--ds-on-blue) !important; box-shadow: none !important; border: 0 !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):not(#DS) { background: var(--ds-bad-bg) !important; color: var(--ds-bad) !important; box-shadow: inset 0 0 0 1px var(--ds-bad-bd) !important; border: 0 !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):not(#DS) * { color: inherit !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):hover:not(:disabled):not(#DS) { background: var(--ds-bad-h) !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.danger:not(.ls-more *):active:not(:disabled):not(#DS) { background: var(--ds-bad-p) !important; }

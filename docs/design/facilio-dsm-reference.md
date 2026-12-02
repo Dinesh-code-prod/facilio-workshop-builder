@@ -38,7 +38,7 @@ Roboto everywhere; line height normal. Monospace areas use Roboto Mono.
 
 | Component | Rule |
 |---|---|
-| **Button** | 8 px corners, no border, 14 / 500, background eases 0.3 s. Primary `#0024D6` with `#EDF5FF` text, hover `#2E65FF` plus the low shadow, pressed `#001DAE`. Secondary: a `#DBDBDB` hairline, ink text, hover `#F5F5F5`, pressed `#EAE9E9`, selected `#F3F7FF` with a blue border. Tertiary: text only, hover `#F5F5F5`. Danger: solid `#B61919`, hover `#C93D3D`, pressed `#870000`. Disabled: 40 % opacity. |
+| **Button** | 8 px corners, no border, 14 / 500, background eases 0.3 s. Primary `#0024D6` with `#EDF5FF` text, hover `#2E65FF` plus the low shadow, pressed `#001DAE`. Secondary: a `#DBDBDB` hairline, ink text, hover `#F5F5F5`, pressed `#EAE9E9`, selected `#F3F7FF` with a blue border. Tertiary: text only, hover `#F5F5F5`. Danger (the design system has solid `#B61919`; the user asked for a softer red on 2 Dec 2026): `#FFF2F2` fill, `#F7CCCC` hairline, `#B61919` text; hover `#F7CCCC`, pressed `#F0A8A8`. Disabled: 40 % opacity. |
 | **Field** | 8 px corners, `#DBDBDB` border, 14 px ink text, caption-grey placeholder. Hover `#555757`, focus `#0024D6`, error `#B61919`, disabled `#FAFAFA` at 60 %. 32 px (toolbars) or 40 px (forms). |
 | **Tag** | 20 px high, 4 px corners, 12 / 400, a 1 px border; information, success, warning and danger tints. |
 | **Tabs** | Panel tabs 44 px high; the open tab on `#F3F7FF` with a 2 px blue line under it. |

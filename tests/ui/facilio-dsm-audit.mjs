@@ -29,7 +29,7 @@ function measure() {
     const bg = cs.backgroundImage !== 'none' ? 'gradient' : hex(cs.backgroundColor);
     const look = `${type} h${h} ${cs.fontSize}/${cs.fontWeight} r${rad} bg${bg} fg${hex(cs.color)} bd${bd}`;
     const fam = cs.fontFamily.split(',')[0].replace(/"/g, '').trim();
-    const okBg = type === 'primary' ? bg === '#0024D6' : type === 'danger' ? bg === '#B61919' : type === 'tertiary' || type === 'icon' ? (bg === 'none' || bg === '#FFFFFF') : (bg === '#FFFFFF' || bg === 'none');
+    const okBg = type === 'primary' ? bg === '#0024D6' : type === 'danger' ? bg === '#FFF2F2' : type === 'tertiary' || type === 'icon' ? (bg === 'none' || bg === '#FFFFFF') : (bg === '#FFFFFF' || bg === 'none');
     add('button', e, look + (fam !== 'Roboto' ? ' font:' + fam : ''), near(h, [24, 32, 36, 40]) && rad === 8 && okBg && (type === 'primary' ? hex(cs.color) === '#EDF5FF' : true) && fam === 'Roboto' && (type === 'icon' || +cs.fontWeight === 500));
   }
   for (const e of document.querySelectorAll(`${root} :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]), select, textarea)`)) {
