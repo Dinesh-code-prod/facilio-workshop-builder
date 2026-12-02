@@ -22,6 +22,10 @@
   // A slide is 1920 x 1080 and never scrolls: a list that would not fit is cut into continuation slides ("... (2 of 3)") by an estimate of its height, so every item is shown.
   function build(data, opt) {
     const d = data || {}, fmt = (opt && opt.fmt) || (x => x); const slides = [], skipped = [];
+    // a date clash the planner found reads as the MSA contract dates on the slide (user, 2 Dec 2026): dates formatted, the team's own instructions left out
+    const riskText = t => String(t || '').replace(/ (It was not used|Move the end date or reduce what the plan covers|Talk to the customer or move the earlier phases)\./g, '')
+      .replace(/\b(the project end date|the end date)\b/g, 'the MSA contract end date').replace(/\bthe start date\b/g, 'the MSA contract start date').replace(/^The end date\b/, 'The MSA contract end date')
+      .replace(/^The commitment "/, 'The MSA commitment "').replace(/\b\d{4}-\d{2}-\d{2}\b/g, x => fmt(x));
     const cust = d.customer || 'Customer';
     const add = (name, html, notes) => { if (html) slides.push({ name, html, notes: notes || '' }); else skipped.push(name); };
     const join = a => arr(a).filter(Boolean).slice(0, 4).join('; ');   // speaker notes use only the data the slide shows
@@ -128,10 +132,10 @@
     else cardsSlide('Governance', 'Working together', 'How we stay on track together', '', arr(d.governance).filter(Boolean), 'Explain how progress and decisions are handled: ' + join(d.governance) + '.');
 
     // Risks: a table (risk, level, effect, how we protect the date) when Claude gave those; older data: rows
-    const rt = arr(d.riskTable).filter(r => r && r.text);
+    const rt = arr(d.riskTable).filter(r => r && r.text).map(r => Object.assign({}, r, { text: riskText(r.text) }));
     if (rt.length) tableSlide('Risks', 'Risks and how we protect the dates', 'What could move go-live, and our plan', '', rt, [['Risk', '1.6fr'], ['Level', '0.6fr'], ['Effect on the plan', '1.4fr'], ['How we protect the date', '1.6fr']],
       r => [esc(r.text), LEVEL[r.level] ? `<em class="lv"><i style="background:${LEVEL[r.level][0]}"></i>${LEVEL[r.level][1]}</em>` : '', esc(r.effect || ''), esc(r.mitigation || '')], r => Math.max(per(r.text, 30), per(r.effect, 26), per(r.mitigation, 30)), 'Name each risk and how we protect the date: ' + join(rt.map(r => r.text)) + '.');
-    else rowsSlide('Risks', 'Risks', 'What could move the dates, and how we protect them', '', arr(d.risks).filter(Boolean).map((r, i) => ({ b: 'Risk ' + (i + 1), t: r })), 'Name each risk and ask who owns it: ' + join(d.risks) + '.');
+    else rowsSlide('Risks', 'Risks', 'What could move the dates, and how we protect them', '', arr(d.risks).filter(Boolean).map((r, i) => ({ b: 'Risk ' + (i + 1), t: riskText(r) })), 'Name each risk and ask who owns it: ' + join(arr(d.risks).filter(Boolean).map(riskText)) + '.');
 
     const first = day(d.date) || t0 || '', horizon = first ? new Date(Date.parse(first + 'T00:00:00Z') + 13 * 864e5).toISOString().slice(0, 10) : '';
     const soon = first ? arr(d.plan).filter(r => r && day(r.start) && r.start >= first && r.start <= horizon).slice(0, 12) : [];

@@ -51,4 +51,9 @@ console.log(`${n} kick-off deck checks passed`);
     assert.ok(ko.includes("<div class=\"ko-main\">' + safeDeck(p) + crCard()") && ko.includes('data-deck="1"') && ko.includes('V.bvStep = '));
     assert.ok(bv.includes("k === 'ArrowRight'") && bv.includes("k === 'ArrowLeft'") && bv.includes('data-bv="prev"') && bv.includes('data-bv="next"') && bv.includes("a === 'prev' || a === 'next'")); });
   u('Claude is told to answer a deck change with what it changed and what it did not (and that the look is not its to change)', () => { assert.match(J.KINDS.apply_change.recipe, /"Changed:".*"Not changed:".*look of the deck/); });
+  u('a date clash on the Risks slide reads as the MSA contract dates, formatted, without the team\'s instructions; the team\'s "Resolve" steps are left out', () => {
+    const r = K.build({ customer: 'Acme', project: 'P', risks: ['The plan cannot fit before the end date 2027-03-30: even with the shortest phases it ends on 2027-04-01. Move the end date or reduce what the plan covers.', 'The commitment "Go-live" (2027-03-31) falls after the project end date 2027-03-30.'],
+      nextSteps: [{ action: 'Resolve: No exclusions were read from the contract.', owner: 'Facilio' }] }, { fmt: x => x.split('-').reverse().join('/') }).html;
+    assert.ok(r.includes('before the MSA contract end date 30/03/2027') && r.includes('The MSA commitment &quot;Go-live&quot; (31/03/2027) falls after the MSA contract end date 30/03/2027'));
+    assert.ok(!/Move the end date|2027-03-30|Resolve: /.test(r)); });
 }
