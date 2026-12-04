@@ -1374,3 +1374,29 @@ html body #asst .as-us span:not(#DS) { display: flex !important; align-items: ba
 html body #asst .as-us strong:not(#DS) { font-weight: 500 !important; color: #283648 !important; min-width: 34px !important; text-align: right !important; }
 html body #asst .as-us em:not(#DS) { font-style: normal !important; font-size: 12px !important; color: #607796 !important; }
 html body #asst .as-us-x:not(#DS), html body #asst .as-us-n:not(#DS) { font: 400 12px/16px Roboto, Arial, sans-serif !important; color: #607796 !important; }
+
+/* Facilio shell (user, 4 Dec 2026, with a Facilio Work Order screen: "reflect this as the same one in our delivery studio ... exactly like a Facilio
+   theme"). The top bar is a 64 px white bar; the module tabs are 36 px with the open one on the grey square; on the right quiet icon buttons (Updates
+   shows only its bell and the red count, its name stays in the aria-label), a hairline, then the account as a filled violet circle with white initials.
+   The rail flyout is a Facilio menu card: a 240 px white card, the module name as its heading over a hairline, one row per page, the grey hover row;
+   the short hint of each page moves into the row's tooltip. */
+html body header.navbar:not(#DS):not(#DS2) { height: 64px !important; min-height: 64px !important; }
+html body header.navbar .nb-tabs nav.mt-bar .mt-t:not(#DS):not(#DS2) { height: 36px !important; min-height: 36px !important; padding: 0 14px !important; border-radius: 6px !important; font: 500 15px/20px var(--ds-head) !important; }
+html body header.navbar .bell:not(#DS):not(#DS2) { position: relative !important; width: 36px !important; min-width: 36px !important; height: 36px !important; padding: 0 !important; gap: 0 !important; justify-content: center !important; border-radius: var(--ds-r-btn) !important; color: var(--ds-text2) !important; }
+html body header.navbar .bell:hover:not(#DS):not(#DS2) { color: var(--ds-ink) !important; }
+html body header.navbar .bell > svg:not(#DS):not(#DS2) { width: 20px !important; height: 20px !important; }
+html body header.navbar .bell .bell-t:not(#DS):not(#DS2) { display: none !important; }
+html body header.navbar .bell .bell-n:not(#DS):not(#DS2) { position: absolute !important; top: 2px !important; right: 1px !important; margin: 0 !important; min-width: 16px !important; height: 16px !important; padding: 0 4px !important; border-radius: 8px !important; font: 600 10px/16px var(--ds-body) !important; }
+html body header.navbar .avatar:not(#DS):not(#DS2) { position: relative !important; overflow: visible !important; margin-left: 13px !important; background: #7D63DC !important; color: #fff !important; box-shadow: none !important; font: 500 12px/1 var(--ds-head) !important; }
+html body header.navbar .avatar:not(#DS):not(#DS2)::before { content: ""; position: absolute; left: -13px; top: 6px; width: 1px; height: 20px; background: var(--ds-border-strong); pointer-events: none; }
+html body header.navbar .avatar > img:not(#DS):not(#DS2) { border-radius: 50% !important; }
+html body .rl-fly:not(#DS):not(#DS2) { width: 240px !important; min-width: 0 !important; max-width: 240px !important; padding: 4px 0 6px !important; background: #fff !important; border-radius: 8px !important; box-shadow: 0 0 0 1px var(--ds-border), 0 8px 24px rgba(40, 54, 72, .12) !important; }
+html body .rl-fly .rl-fh:not(#DS):not(#DS2) { padding: 10px 16px 10px !important; margin: 0 0 4px !important; border-bottom: 1px solid #EAE9E9 !important; color: var(--ds-ink) !important; font: 600 15px/20px var(--ds-head) !important; letter-spacing: 0 !important; text-transform: none !important; }
+html body .rl-fly .rl-fs:not(#DS):not(#DS2) { padding: 8px 16px 2px !important; color: var(--ds-muted) !important; font: 500 12px/16px var(--ds-body) !important; letter-spacing: 0 !important; }
+html body .rl-fly .rl-fi:not(#DS):not(#DS2) { display: flex !important; align-items: center !important; min-height: 36px !important; padding: 0 16px !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+html body .rl-fly .rl-fi b:not(#DS):not(#DS2) { color: var(--ds-ink) !important; font: 400 14px/20px var(--ds-body) !important; }
+html body .rl-fly .rl-fi small:not(#DS):not(#DS2) { display: none !important; }
+html body .rl-fly .rl-fi:hover:not(#DS):not(#DS2), html body .rl-fly .rl-fi:focus-visible:not(#DS):not(#DS2) { background: #F5F5F5 !important; outline: none !important; }
+html body .rl-fly .rl-fi:hover:not(#DS):not(#DS2)::after { content: none !important; }
+html body .rl-fly .rl-fi.active:not(#DS):not(#DS2) { background: #EAE9E9 !important; }
+html body .rl-fly .rl-fi.active b:not(#DS):not(#DS2) { font-weight: 500 !important; }
