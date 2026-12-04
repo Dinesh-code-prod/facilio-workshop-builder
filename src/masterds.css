@@ -1349,3 +1349,28 @@ html body .page-body.ko .sp table :is(td, th):first-child:not(#DS):not(#DS2) { w
 html body .page-body.ko .sp table td:not(#DS):not(#DS2) { text-align: left !important; white-space: normal !important; overflow-wrap: anywhere !important; }
 html body .page-body.ko .sp .who:not(#DS):not(#DS2) { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
 @media (max-width: 1100px) { html body .page-body.ko .sp .sb:not(#DS):not(#DS2) { grid-template-columns: minmax(0, 1fr) !important; } }
+
+/* Claude usage above the assistant chat (user, 4 Dec 2026: "more in of a UI manner", a refresh symbol instead of Update now): one white card, title, plan chip, updated time, refresh arrow; 8 px bars */
+html body #asst .as-usage:not(#DS):not(#DS2) { background: #FFFFFF !important; padding: 12px 16px !important; border-bottom: 1px solid #EAE9E9 !important; color: #283648 !important; font-size: 14px !important; }
+html body #asst .as-us-a:not(#DS) { display: grid !important; gap: 10px !important; }
+html body #asst .as-us-h:not(#DS) { display: flex !important; align-items: center !important; gap: 8px !important; font: 500 14px/20px Roboto, "Segoe UI", Arial, sans-serif !important; color: #283648 !important; }
+html body #asst .as-us-h b:not(#DS) { font-weight: 500 !important; color: #283648 !important; }
+html body #asst .as-us-p:not(#DS) { padding: 2px 8px !important; border-radius: 4px !important; background: #EEF1FF !important; color: #0024D6 !important; font: 500 12px/16px Roboto, Arial, sans-serif !important; white-space: nowrap !important; }
+html body #asst .as-us-t:not(#DS) { margin-left: auto !important; font: 400 12px/16px Roboto, Arial, sans-serif !important; color: #607796 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+html body #asst .as-us-rf:not(#DS) { flex: none !important; width: 28px !important; height: 28px !important; display: inline-grid !important; place-items: center !important; padding: 0 !important; border: 1px solid #DBDBDB !important; border-radius: 8px !important; background: #FFFFFF !important; color: #607796 !important; cursor: pointer !important; }
+html body #asst .as-us-rf:not(#DS):hover { color: #0024D6 !important; border-color: #0024D6 !important; }
+html body #asst .as-us-rf:not(#DS):focus-visible { outline: 2px solid #0024D6 !important; outline-offset: 2px !important; }
+html body #asst .as-us-rf.on:not(#DS) { color: #0024D6 !important; border-color: #0024D6 !important; cursor: default !important; }
+html body #asst .as-us-rf.on:not(#DS) svg { animation: asUsSpin .9s linear infinite !important; }
+@keyframes asUsSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { html body #asst .as-us-rf.on:not(#DS) svg { animation: none !important; } }
+html body #asst .as-us:not(#DS) { display: grid !important; grid-template-columns: 56px minmax(0, 1fr) auto !important; align-items: center !important; gap: 10px !important; font: 400 13px/18px Roboto, Arial, sans-serif !important; color: #283648 !important; }
+html body #asst .as-us b:not(#DS) { font-weight: 500 !important; color: #607796 !important; }
+html body #asst .as-us i:not(#DS) { display: block !important; height: 8px !important; border-radius: 4px !important; background: #EAE9E9 !important; overflow: hidden !important; }
+html body #asst .as-us u:not(#DS) { display: block !important; height: 100% !important; border-radius: 4px !important; background: #0024D6 !important; transition: width .4s ease !important; }
+html body #asst .as-us u.mid:not(#DS) { background: #FF6700 !important; }
+html body #asst .as-us u.hi:not(#DS) { background: #C93D3D !important; }
+html body #asst .as-us span:not(#DS) { display: flex !important; align-items: baseline !important; gap: 6px !important; white-space: nowrap !important; }
+html body #asst .as-us strong:not(#DS) { font-weight: 500 !important; color: #283648 !important; min-width: 34px !important; text-align: right !important; }
+html body #asst .as-us em:not(#DS) { font-style: normal !important; font-size: 12px !important; color: #607796 !important; }
+html body #asst .as-us-x:not(#DS), html body #asst .as-us-n:not(#DS) { font: 400 12px/16px Roboto, Arial, sans-serif !important; color: #607796 !important; }
