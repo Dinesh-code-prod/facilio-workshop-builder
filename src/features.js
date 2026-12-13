@@ -4,11 +4,12 @@
    1 Dec 2026 (user): the Studio is for the Facilio team only for now, so the customer side, the showcase pages and the opening animations are off; Tasks, Tickets,
    Support Desk and Customer mail are off (Jira and Support Desk do that work); Tabs & Layouts is off; the admin Dashboard and Discover more are off.
    2 Dec 2026 (user): Tasks are back, for whoever wants them, with Excel and Jira CSV import, export and an Open in Jira button; Tickets, Support Desk and Customer mail stay off,
-   and Otto tells the assignee when a task is assigned, due soon or overdue; the daily stage task run stays off (TOOLS_PAUSED in work/server/_missed.mjs). */
+   and Otto tells the assignee when a task is assigned, due soon or overdue; the daily stage task run stays off (TOOLS_PAUSED in work/server/_missed.mjs).
+   13 Dec 2026 (user): Tabs & Layouts is back on, so the team can change the menu and tabs; the default stays NAV in src/shell.js (the order the team works in). */
 (function (root) {
   'use strict';
   const V = root.FWBViews = root.FWBViews || {};
-  V.FEATURES = Object.assign({ orgPackage: false, customerSide: false, showcase: false, intros: false, taskTools: false, layouts: false, adminPortfolio: false }, V.FEATURES);
+  V.FEATURES = Object.assign({ orgPackage: false, customerSide: false, showcase: false, intros: false, taskTools: false, layouts: true, adminPortfolio: false }, V.FEATURES);
   const HIDDEN_WITH = {
     orgPackage: ['cfginputs', 'pkgan', 'orgpkg'],
     customerSide: ['custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'custpreview'],

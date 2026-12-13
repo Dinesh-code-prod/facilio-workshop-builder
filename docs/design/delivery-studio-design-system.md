@@ -1,5 +1,7 @@
 # Delivery Studio design system (Facilio reference-led, 27 Nov 2026)
 
+> 13 Dec 2026: the Facilio UI kit rules in [FACILIO-UI-KIT-2026-12-13.md](FACILIO-UI-KIT-2026-12-13.md) come first; where this file differs, that file wins.
+
 **Status:** pilot on branch `feat/facilio-reference-ds`, waiting for the user's sign-off. Once signed off, this replaces the look rules of `docs/design/master-design-system/` (24 Nov). That older spec keeps its page compositions: Contract intake as the model page, the review-table rule, the Calendar and Stateflow add-ons.
 
 **2 Dec 2026:** the Facilio design-system source values in `docs/design/facilio-dsm-reference.md` win where this page differs (buttons, fields, tags, table headers, tabs, segmented controls, toasts, dialogs).

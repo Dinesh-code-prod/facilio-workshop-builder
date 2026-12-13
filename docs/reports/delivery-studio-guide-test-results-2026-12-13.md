@@ -50,3 +50,12 @@ All four films were re-taken from the deploy 564 screens with `tools/film-captur
 - **The films in VideoHub:** the project rule asks for a VideoHub review before a render. These films are drawn as code and play in the Studio, so nothing was rendered. They were checked with the frame renders above. The user has not reviewed them in VideoHub.
 - Every film was not watched end to end in real time. Each click moment was checked.
 - 1920 px and 1100 px widths: only the design-system check covers those.
+
+## After merging main (deploys 565 and 566)
+`main` moved on while this work was open (the Facilio UI kit, a Setup home, Tabs & Layouts back on, Tasks changes). It was merged into this branch. The only conflict was `EXPOSED` in `src/shell.js`, where both `uatguide` and main's `setup` were kept. `tests/guide_routes.mjs` caught that the new Setup page had no menu tooltip, so one was added. Results after the merge:
+- `npm test`: passes (1,329 checks);
+- `claude-handoff-check`: 9 of 9;
+- Guide me: Icons format 58 of 58 steps on target, Text format 59 of 59;
+- the projects-home Team guide: 2 films and 49 clips, no page errors.
+
+The design-system check was not run again after the merge. **Setup and Tabs & Layouts have no Team Guide clip yet:** both reached the menu after the films were taken.

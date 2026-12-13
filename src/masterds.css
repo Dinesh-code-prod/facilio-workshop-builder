@@ -8,13 +8,18 @@
 /* Tokens re-based on the Facilio product design system (27 Nov 2026; measured values and their Facilio token names:
    docs/reports/facilio-reference-ui-audit.md, the rules: docs/design/delivery-studio-design-system.md). The names stay --ds-* so every rule below follows. */
 html body:not(#DS) {
-  --ds-page: #FFFFFF; --ds-canvas: #FAFAFA; --ds-subtle: #F5F5F5; --ds-muted-fill: #EAE9E9; --ds-selected: #F3F7FF; --ds-border: #EAE9E9; --ds-border-strong: #DBDBDB;
-  --ds-ink: #283648; --ds-text2: #384A62; --ds-muted: #607796; --ds-deep: #001DAE; --ds-icon: #607796; --ds-violet: #5E3ED3; --ds-blue: #0024D6; --ds-blue-h: #2E65FF;
-  --ds-ok: #0F6F06; --ds-warn: #8D7500; --ds-bad: #B61919;
-  --ds-ok-bg: #F1FFF0; --ds-ok-bd: #CBF3C7; --ds-warn-bg: #FFFAE0; --ds-warn-bd: #FFED94; --ds-bad-bg: #FFF2F2; --ds-bad-bd: #F7CCCC; --ds-info-bg: #F3F7FF; --ds-info-bd: #DBE9FF;
-  --ds-r-badge: 4px; --ds-r-ctl: 8px; --ds-r-btn: 8px; --ds-r-card: 12px; --ds-r-panel: 12px;
-  --ds-sh: none; --ds-sh-low: 0 2px 4px rgba(5, 16, 30, .10), 0 1px 2px rgba(5, 16, 30, .25);
-  --ds-sh-float: 0 8px 8px rgba(5, 16, 30, .08), 0 0 2px rgba(5, 16, 30, .05); --ds-sh-high: 0 16px 16px rgba(5, 16, 30, .14), 0 2px 4px rgba(5, 16, 30, .14);
+  /* since 13 Dec 2026 each token reads Facilio's own token (src/facilio-tokens.css, from @facilio/dsm-core; tools/facilio-tokens.mjs); the value after the comma is the same colour, kept for safety */
+  --ds-page: var(--colors-background-canvas, #FFFFFF); --ds-canvas: var(--colors-background-midground-subtle, #FAFAFA); --ds-subtle: var(--colors-background-midground-medium, #F5F5F5);
+  --ds-muted-fill: var(--colors-background-midground-dark, #EAE9E9); --ds-selected: var(--colors-background-selection, #F3F7FF);
+  --ds-border: var(--colors-border-neutral-base-subtler, #EAE9E9); --ds-border-strong: var(--colors-border-neutral-base-subtle, #DBDBDB);
+  --ds-ink: var(--colors-text-main, #283648); --ds-text2: var(--colors-text-description, #384A62); --ds-muted: var(--colors-text-caption, #607796); --ds-icon: var(--colors-text-caption, #607796);
+  --ds-deep: var(--colors-background-primary-pressed, #001DAE); --ds-violet: var(--color-violet-50, #5E3ED3); --ds-blue: var(--colors-background-primary-default, #0024D6); --ds-blue-h: var(--colors-background-primary-hovered, #2E65FF);
+  --ds-ok: var(--color-green-60, #0F6F06); --ds-warn: var(--color-yellow-60, #8D7500); --ds-bad: var(--colors-text-semantic-red, #B61919);
+  --ds-ok-bg: var(--color-green-05, #F1FFF0); --ds-ok-bd: var(--color-green-10, #CBF3C7); --ds-warn-bg: var(--color-yellow-05, #FFFAE0); --ds-warn-bd: var(--color-yellow-10, #FFED94);
+  --ds-bad-bg: var(--color-red-05, #FFF2F2); --ds-bad-bd: var(--color-red-10, #F7CCCC); --ds-info-bg: var(--color-blue-05, #F3F7FF); --ds-info-bd: var(--color-blue-10, #DBE9FF);
+  --ds-r-badge: var(--border-small, 4px); --ds-r-ctl: var(--border-medium, 8px); --ds-r-btn: var(--border-medium, 8px); --ds-r-card: var(--border-large, 12px); --ds-r-panel: var(--border-large, 12px); --ds-r-pill: var(--border-round, 40px);
+  --ds-sh: none; --ds-sh-low: var(--elevation-light-low-02, 0 2px 4px rgba(5, 16, 30, .10), 0 1px 2px rgba(5, 16, 30, .25));
+  --ds-sh-float: var(--elevation-light-med, 0 8px 8px rgba(5, 16, 30, .2), 0 0 2px rgba(5, 16, 30, .1)); --ds-sh-high: var(--elevation-light-high, 0 16px 16px rgba(5, 16, 30, .14), 0 2px 4px rgba(5, 16, 30, .14));
   --ds-head: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; --ds-body: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
   /* font-unify.css gives every element var(--th-font) (code, the BRD and Excel previews and print excepted), so this one line moves the app to the product font */
   --th-font: var(--ds-body); --th-display: var(--ds-body); --font: var(--ds-body);
@@ -153,7 +158,7 @@ html body .adm-main .stepper > *:not(#DS) { border-radius: var(--ds-r-badge) !im
    a 56 px white rail with one hairline; each module a 32 x 32 icon square with 4 px corners, 44 px per item, grey icons with no tile;
    hover a light grey square; the open module a violet square (Facilio's selection colour #3C229D) with a white icon. Names are not shown:
    each entry keeps its aria-label and the hover flyout (.rl-fly) gives the name and pages. ---------- */
-html body:not(#DS) { --ds-nav-sel: #3C229D; }
+html body:not(#DS) { --ds-nav-sel: var(--colors-background-accent-violet-selection, #3C229D); }
 html body.nav-top .shell:not(#DS) { grid-template-columns: 56px 1fr !important; }
 html body.nav-top .shell > nav.sidebar:not(#DS) { width: 56px !important; min-width: 56px !important; padding: 8px 0 !important; }
 html body.in-proj nav.sidebar:not(#DS) { background: #fff !important; border-right: 1px solid var(--ds-border) !important; }
@@ -662,7 +667,7 @@ html body *:not(code):not(pre):not(kbd):not(samp):not(.paper):not(.paper *):not(
 
 /* ---------- Values measured in a signed-in Facilio org (27 Nov 2026, docs/reports/facilio-org-ui-study-2026-11-27.md); where they differ from the demo
    tenant measured first, the live product wins. ---------- */
-html body:not(#DS) { --ds-r-card: 8px; --ds-r-panel: 8px; --ds-req: #DE3500; --ds-kpi-bar: #0074D1; --ds-pop-ring: 0 0 0 .5px var(--ds-border); }
+html body:not(#DS) { --ds-r-card: var(--border-medium, 8px); --ds-r-panel: var(--border-medium, 8px); --ds-req: #DE3500; --ds-kpi-bar: #0074D1; --ds-pop-ring: 0 0 0 .5px var(--ds-border); }
 /* top bar: translucent white with a 16 px blur, no hairline or shadow */
 html body header.navbar:not(#DS) { background: rgba(255, 255, 255, .5) !important; -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; border-bottom: 0 !important; box-shadow: none !important; }
 /* the project chip is Facilio's site switcher: #FAFAFA, 8 px corners */
@@ -956,7 +961,7 @@ html body #asst .as-comp:not(#DS) { box-shadow: none !important; background: tra
    Measured in the live org at 1440 px (Assets and Work Orders: list, record, create form, dialog, filter and column panels):
    page buttons 32 px (8 px corners, 14/500, padding 8), small buttons 24 px (12/500); list header controls 32 px; cards and table cards 8 px corners;
    card titles 14/500; status a #F3F7FF pill with a #DBE9FF hairline, 4 px, 12/400 and a dot; the required mark before the label; form section headings 14/500. ---------- */
-html body:not(#DS) { --ds-r-card: 8px; --ds-r-panel: 8px; }
+html body:not(#DS) { --ds-r-card: var(--border-medium, 8px); --ds-r-panel: var(--border-medium, 8px); }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn:not(.icon):not(.sm):not(.link):not(.rc-back):not(.tg2-tile):not(#DS) { min-height: 32px !important; height: auto !important; padding: 5px 12px !important; line-height: 20px !important; font-size: 14px !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.sm:not(.icon):not(.link):not(.rc-back):not(#DS) { min-height: 24px !important; height: auto !important; padding: 2px 8px !important; line-height: 18px !important; font-size: 12px !important; }
 html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], .projects-page) .btn.icon:not(#DS) { width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; }
@@ -1400,3 +1405,113 @@ html body .rl-fly .rl-fi:hover:not(#DS):not(#DS2), html body .rl-fly .rl-fi:focu
 html body .rl-fly .rl-fi:hover:not(#DS):not(#DS2)::after { content: none !important; }
 html body .rl-fly .rl-fi.active:not(#DS):not(#DS2) { background: #EAE9E9 !important; }
 html body .rl-fly .rl-fi.active b:not(#DS):not(#DS2) { font-weight: 500 !important; }
+
+/* Facilio component shapes (user, 13 Dec 2026: "align them", after the Facilio design system packages were compared): chips and pills are round
+   (Facilio f-chip, --border-round; the session cards named ws-chip stay cards) while tags, badges and status words stay 4 px squares (f-tag, f-badge); table body rows are 40 px as in the live org
+   40 px with 8 px 12 px cells, centred, as the live org list (Assets, 13 Dec 2026); floating panels take Facilio's medium elevation through --ds-sh-float. */
+html body :is(.main, .adm-main, .drawer, .dialog, [role="dialog"], #asst) :is(button, a, span, label):is([class*="chip"], [class*="pill"]):not(.btn):not([class*="dot"]):not([class*="badge"]):not([class*="tag"]):not(.ws-chip):not(.ws-chip-t):not(#DS):not(#DS2) { border-radius: var(--ds-r-pill) !important; }
+html body table.rv-table tbody td:not(#DS):not(#DS2) { box-sizing: border-box; height: 40px; padding-top: 8px; padding-bottom: 8px; vertical-align: middle; }
+html body .main .tbl-wrap[data-lt] tbody td:not(.empty):not(#DS):not(#DS2) { box-sizing: border-box; height: 40px; }
+
+/* Facilio UI kit: tabs, side lists and segments (user, 13 Dec 2026: "in terms of tab getting selecting and section and everything has to be facilio
+   ui kit"; values from @facilio/dsm-core f-tab, f-menu-item and f-segmented-control). Page tabs: 32 px items, 8/12 padding, 2 px apart, body 14 in ink;
+   hover only turns the text blue; the open tab is heading 14 in blue with a 2 px blue line and no fill. Side lists (stage pages, the rail flyout):
+   8 px rows, hover grey #F5F5F5, the open one on selection blue #F3F7FF in ink. Segments: #FAFAFA track, 12 px medium labels, 8 px corners,
+   hover #EAE9E9, the chosen one white. */
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(.st-page *):not(#DS):not(#DS2) { gap: 2px !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(.st-page *) > :is(.tab, button, a):not(.row-more):not(#DS):not(#DS2) { min-height: 32px !important; height: auto !important; padding: 8px 12px !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--ds-ink) !important; font: var(--text-body-reg-14, 400 14px/21px var(--ds-body)) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(.st-page *) > :is(.tab, button, a):hover:not(.active):not(.on):not([aria-selected="true"]):not(#DS):not(#DS2) { color: var(--colors-text-primary-hovered, #2E65FF) !important; background: transparent !important; }
+html body :is(.main, .adm-main, .drawer, .dialog) .tabs:not(.brd-tabs):not(.st-page *) > :is(.tab.active, .tab.on, [aria-selected="true"], [aria-current="page"]):not(#DS):not(#DS2) { background: transparent !important; color: var(--ds-blue) !important; font: var(--text-heading-med-14, 500 14px/21px var(--ds-head)) !important; box-shadow: inset 0 -2px 0 var(--ds-blue) !important; }
+html body .main nav.tabs.tp-tabs .tab.tp-tab:not(#DS):not(#DS2) { height: auto !important; min-height: 32px !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab:not(#DS):not(#DS2) { border-radius: var(--ds-r-btn) !important; color: var(--ds-ink) !important; font: var(--text-body-reg-14, 400 14px/21px var(--ds-body)) !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab:hover:not(.active):not(#DS):not(#DS2) { background: var(--ds-subtle) !important; }
+html body .main .page:has(> .tabs):has(> .page-body.st-page) > .tabs > .tab.active:not(#DS):not(#DS2) { background: var(--ds-selected) !important; color: var(--ds-ink) !important; box-shadow: none !important; }
+html body .rl-fly .rl-fi:not(#DS):not(#DS2) { width: calc(100% - 8px) !important; margin: 0 4px !important; border-radius: var(--ds-r-btn) !important; }
+html body .rl-fly .rl-fi.active:not(#DS):not(#DS2) { background: var(--ds-selected) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(button, a, label):not(#DS):not(#DS2) { border-radius: var(--ds-r-btn) !important; padding: 4px 8px !important; color: var(--ds-text2) !important; font: var(--text-caption-med-l-12, 500 12px/18px var(--ds-head)) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(button, a, label):hover:not(.on):not(.active):not(#DS):not(#DS2) { background: var(--ds-muted-fill) !important; }
+html body :is(.main, .adm-main, .drawer, .dialog, #userPop, .projects-page) :is(.seg, .kb-seg, .cal-seg, .plan-tabs, .fb-segs, .rm-seg, .tp-segs, .ws-segs, .pj-view, .ob-tabs) > :is(.on, .active, [aria-pressed="true"], [aria-selected="true"]):not(#DS):not(#DS2) { color: var(--ds-ink) !important; }
+
+/* Chat assistant on the Facilio UI kit (user, 13 Dec 2026: "ui standardization in chat bot assistant as well"): the panel title is heading 16, buttons
+   are f-button (heading 14, 32 px, 8 px corners), status and suggestion chips are f-chip (24 px pill, caption 12 medium, #DBDBDB hairline), the message
+   field is body 14 in ink with a caption-grey placeholder. */
+html body #asst :is(button.btn, a.btn, .btn):not(.icon):not(#DS):not(#DS2) { min-height: 32px !important; height: 32px !important; padding: 0 12px !important; border-radius: var(--ds-r-btn) !important; font: var(--text-heading-med-14, 500 14px/21px var(--ds-head)) !important; letter-spacing: 0 !important; }
+html body #asst :is(.hp-chip, .as-chip):not(#DS):not(#DS2) { min-height: 24px !important; height: 24px !important; padding: 0 8px !important; gap: 4px !important; border-radius: var(--ds-r-pill) !important; border: 1px solid var(--ds-border-strong) !important; background: #fff !important; box-shadow: none !important; color: var(--ds-ink) !important; font: var(--text-caption-med-l-12, 500 12px/18px var(--ds-head)) !important; letter-spacing: 0 !important; word-spacing: 0 !important; }
+html body #asst :is(.hp-chip, .as-chip) *:not(#DS):not(#DS2) { word-spacing: 0 !important; letter-spacing: 0 !important; }
+html body #asst textarea:not(#DS):not(#DS2) { color: var(--ds-ink) !important; font: var(--text-body-reg-14, 400 14px/21px var(--ds-body)) !important; }
+html body #asst textarea::placeholder { color: var(--ds-muted) !important; opacity: 1 !important; }
+html body #asst .as-tt > span:not(#DS):not(#DS2), html body #asst .as-tt small:not(#DS):not(#DS2) { color: var(--ds-muted) !important; font: var(--text-caption-reg-12, 400 12px/18px var(--ds-body)) !important; }
+
+/* Facilio Setup home (user, 13 Dec 2026; measured on Facilio's Setup page): the grey canvas #F7F8F9, a white 52 px search with 3 px corners and no
+   border, the cards in a 4-column grid 20 px apart, each card white with 8 px corners, 20/48 px padding and Facilio's soft 0 2px 4px shadow, a bold
+   16 px title with its icon hanging left of it, the pages as 14 px links on 35 px rows. */
+html body .main:has(.sh-page):not(#DS):not(#DS2) { background: #F7F8F9 !important; }
+html body .main .page:has(> .sh-page):not(#DS):not(#DS2) { max-width: none !important; width: 100% !important; background: transparent !important; }
+html body .main .sh-page:not(#DS):not(#DS2) { flex: 1 1 auto; width: 100%; min-width: 0; max-width: none; margin: 0; padding: 20px 24px 32px; box-sizing: border-box; }
+html body .main .sh-page .sh-h:not(#DS):not(#DS2) { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; }
+html body .main .sh-page .tl-search:not(#DS):not(#DS2) { position: relative; display: flex !important; align-items: center !important; width: 100% !important; max-width: none !important; height: 52px !important; margin: 0 0 20px !important; padding: 0 16px !important; gap: 14px !important; background: #fff !important; border: 0 !important; border-radius: 3px !important; box-shadow: none !important; }
+html body .main .sh-page .tl-search input:not(#DS):not(#DS2) { flex: 1 !important; height: 50px !important; border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; font: var(--text-body-reg-14, 400 14px/21px var(--ds-body)) !important; color: var(--ds-ink) !important; outline: none !important; }
+html body .main .sh-page .tl-search svg:not(#DS):not(#DS2) { position: static !important; transform: none !important; width: 16px !important; height: 16px !important; color: var(--ds-muted) !important; flex: none; }
+html body .main .sh-page .tl-search:focus-within:not(#DS):not(#DS2) { box-shadow: 0 0 0 1px var(--ds-blue), 0 0 0 3px var(--ds-info-bd) !important; }
+html body .main .sh-grid:not(#DS):not(#DS2) { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px !important; }
+@media (max-width: 1365px) { html body .main .sh-grid:not(#DS):not(#DS2) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 1099px) { html body .main .sh-grid:not(#DS):not(#DS2) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+html body .main .sh-card:not(#DS):not(#DS2) { display: flex !important; flex-direction: column !important; align-items: flex-start !important; padding: 20px 48px !important; background: #fff !important; border: 0 !important; border-radius: var(--ds-r-btn) !important; box-shadow: 0 2px 4px rgba(232, 232, 232, .5) !important; }
+html body .main .sh-card .sh-t:not(#DS):not(#DS2) { position: relative; display: flex !important; align-items: center !important; margin: 0 0 0 -30px !important; padding: 0 0 10px !important; gap: 10px !important; color: var(--ds-ink) !important; font: 700 16px/20px var(--ds-head) !important; letter-spacing: 0 !important; }
+html body .main .sh-card .sh-t svg:not(#DS):not(#DS2) { width: 20px !important; height: 20px !important; flex: none; color: var(--ds-ink) !important; }
+html body .main .sh-card .sh-l:not(#DS):not(#DS2) { display: block !important; width: auto !important; min-height: 0 !important; height: 35px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--ds-ink) !important; font: 400 14px/35px var(--ds-body) !important; text-align: left !important; cursor: pointer; }
+html body .main .sh-card .sh-l:hover:not(#DS):not(#DS2) { color: var(--ds-blue) !important; text-decoration: none !important; }
+html body .main .sh-none:not(#DS):not(#DS2) { grid-column: 1 / -1; color: var(--ds-muted); }
+
+/* Facilio inner Setup page (user, 13 Dec 2026: "take all the references from this browser tab ... and try to replicate"; measured on the org's Setup >
+   Users page): a flush left panel on #FAFCFF with a hairline on its right (20 % of the window, 240-384 px), the search on top, group titles 14 medium
+   (the one holding the open page bold), pages as 41 px rows indented 40 px, the open page on #F3F5FB with a 2 px blue bar on its left; the page title
+   18 medium over a 12 px grey description. */
+html body .main .su-wrap:not(#DS):not(#DS2) { grid-template-columns: clamp(240px, 20vw, 384px) minmax(0, 1fr) !important; gap: 20px !important; }
+html body .main .su-nav:not(#DS):not(#DS2) { top: var(--nb-h, 64px) !important; min-height: calc(100vh - var(--nb-h, 64px) - 24px); gap: 0 !important; padding: 12px 10px !important; background: #FAFCFF !important; border: 0 !important; border-right: 1px solid #F0F0F0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html body .main .su-nav .tl-search:not(#DS):not(#DS2) { margin: 0 0 10px !important; }
+html body .main .su-nav .tl-search input:not(#DS):not(#DS2) { height: 40px !important; }
+html body .main .su-g > summary:not(#DS):not(#DS2) { min-height: 41px !important; padding: 10px 0 !important; border-radius: 0 !important; color: var(--ds-ink) !important; font: 500 14px/21px var(--ds-head) !important; }
+html body .main .su-g:has(.su-i.on) > summary:not(#DS):not(#DS2) { font-weight: 700 !important; }
+html body .main .su-g > summary:hover:not(#DS):not(#DS2) { background: transparent !important; color: var(--ds-blue) !important; }
+html body .main .su-i:not(#DS):not(#DS2) { min-height: 41px !important; padding: 10px 15px 10px 40px !important; border-radius: 0 !important; color: var(--ds-ink) !important; font: 400 14px/21px var(--ds-body) !important; box-shadow: none !important; }
+html body .main .su-i:hover:not(.on):not(#DS):not(#DS2) { background: #F3F5FB !important; }
+html body .main .su-i.on:not(#DS):not(#DS2) { background: #F3F5FB !important; color: var(--ds-ink) !important; font-weight: 500 !important; box-shadow: inset 2px 0 0 var(--ds-blue) !important; }
+html body .main .su-main > .page-header h1:not(#DS):not(#DS2) { font: 500 18px/30px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body .main .su-main > .page-header .t > p:not(#DS):not(#DS2) { margin-top: 0 !important; color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-body) !important; }
+
+/* Facilio top bar as measured on the live org (user, 13 Dec 2026: "check the top bar and see what can be changed to reflect facilio UI"): 56 px, white
+   at half opacity with a 16 px blur and no line under it; the module tabs and the Projects / Admin switch are 32 px with 4 px corners, 14 px text, the
+   open one on the #EAE9E9 square in medium weight; on the right the project chip is the site picker (32 px, #FAFAFA, 8 px corners), the search, Guide
+   me, the bell and the avatar are 32 px. */
+html body header.navbar:not(#DS):not(#DS2) { height: 56px !important; min-height: 56px !important; background: rgba(255, 255, 255, .5) !important; -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important; border-bottom: 0 !important; box-shadow: none !important; }
+html body header.navbar :is(.nb-tabs nav.mt-bar .mt-t, .ws-switch > a):not(#DS):not(#DS2) { height: 32px !important; min-height: 32px !important; padding: 0 12px !important; border-radius: 4px !important; font: 400 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body header.navbar :is(.nb-tabs nav.mt-bar .mt-t:is(.on, .active, [aria-current="page"], [aria-selected="true"]), .ws-switch > a[aria-current="page"]):not(#DS):not(#DS2) { background: #EAE9E9 !important; font-weight: 500 !important; }
+html body header.navbar button.nb-proj:not(#DS):not(#DS2) { height: 32px !important; padding: 0 8px !important; background: #FAFAFA !important; border-radius: 8px !important; }
+html body header.navbar :is(.gs-btn, .co-pill):not(#DS):not(#DS2) { height: 32px !important; min-height: 32px !important; }
+html body header.navbar :is(.bell, .avatar):not(#DS):not(#DS2) { width: 32px !important; min-width: 32px !important; height: 32px !important; }
+
+/* Facilio tools (user, 13 Dec 2026: every Facilio work app neatly laid out, how it opens, a short brief, none hidden): All tools is a grid of cards
+   like the Setup home (white, 8 px corners, one hairline), each with its name 16/500, what it does, where it opens and its buttons; the sites are tabs. */
+html body .main .wf .wf-tabs:not(#DS):not(#DS2) { margin: 0 0 12px !important; }
+html body .main .wf-apps:not(#DS):not(#DS2) { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-items: stretch; }
+html body .main .wf-app:not(#DS):not(#DS2) { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #fff; border: 1px solid var(--ds-border); border-radius: var(--ds-r-card, 8px); }
+html body .main .wf-app h2:not(#DS):not(#DS2) { margin: 0 !important; color: var(--ds-ink) !important; font: 500 16px/24px var(--ds-head) !important; }
+html body .main .wf-app p:not(#DS):not(#DS2) { margin: 0 !important; color: var(--ds-text2) !important; font: 400 14px/21px var(--ds-body) !important; }
+html body .main .wf-app p.wf-where:not(#DS):not(#DS2) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-body) !important; }
+html body .main .wf-app-acts:not(#DS):not(#DS2) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+/* Full sweep against the kit (13 Dec 2026, 113 screens): one solid button per page. Where a page header already has its solid action, a second solid
+   button in the body (the empty state's own "New ..." or "Add the first ...") shows as secondary; so do the helpers next to a page's main action
+   (Fill from the contract, Write with Claude, Ask Claude to write, Log issue as a task, Download backup, the Word and HTML exports). */
+html body .main .page:has(.page-header .btn.primary) .page-body .btn.primary:not(#DS):not(#DS2),
+html body .main .btn.primary:is([data-act="slkContract"], [data-act="sdClaude"], [data-act="wpPrepAsk"], [data-act="hcLog"], [data-act="bkDownload"], [data-act="brdDocx"], [data-act="ftrHtml"]):not(#DS):not(#DS2) { background: #fff !important; color: var(--ds-ink) !important; border: 1px solid var(--ds-border-strong) !important; box-shadow: none !important; }
+html body .main .page:has(.page-header .btn.primary) .page-body .btn.primary:hover:not(#DS):not(#DS2),
+html body .main .btn.primary:is([data-act="slkContract"], [data-act="sdClaude"], [data-act="wpPrepAsk"], [data-act="hcLog"], [data-act="bkDownload"], [data-act="brdDocx"], [data-act="ftrHtml"]):hover:not(#DS):not(#DS2) { background: var(--ds-subtle) !important; }
+/* cards are flat with one hairline and 8 px corners, Admin included (the sweep found 16-20 px corners and soft shadows) */
+html body :is(.main, .adm-main) :is(.adm-card, .ig-card, .ki-tile, .card-b.empty):not(#DS):not(#DS2) { box-shadow: none !important; border-radius: var(--ds-r-card, 8px) !important; }
+/* Admin > Integrations: a group with two or three cards stretches them across the row instead of leaving empty columns (sweep, 13 Dec 2026) */
+html body .adm-main .ig-grid:not(#DS):not(#DS2) { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important; }
+/* Dashboard widgets (V.sd: PMO, stage dashboards, Tasks > Charts) sit on their 12-column grid; the Solution document's own .sd-grid rule (wide + 320 px) must not reach them (13 Dec 2026) */
+html body .sd-admin > .sd-grid:not(#DS):not(#DS2) { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 16px !important; }
+@media (max-width: 1100px) { html body .sd-admin > .sd-grid:not(#DS):not(#DS2) > * { grid-column: 1 / -1 !important; } }

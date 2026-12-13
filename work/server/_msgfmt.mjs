@@ -44,6 +44,7 @@ export function taskButtons(t, today) {
 export const MY_TASKS_BUTTON = { title: 'My tasks', fn: 'api', data: { tool: 'my_tasks' } };
 /** the "what to do" sentence per kind of message, so no message leaves the reader guessing */
 export const NEXT = {
+  task_reassigned: 'Nothing to do unless you still hold work for it: hand your notes to the new owner.',
   task_assigned: 'Open the task, read the description, set the status as you go, and press Done when it is finished. If the date cannot hold, change it and say why.',
   task_new: 'Someone on the team should take it: open Tasks and set an owner.',
   task_due: 'Open each task and update its status, or move the date and say why it slipped.',

@@ -54,7 +54,7 @@ These pages are hidden by a switch in `src/features.js`, not taken out of the me
 | `taskTools` | Tickets, Support Desk tab, Customer mail (Tasks came back on 2 Dec 2026, see below) | Team | Jira and Support Desk do this work | The server pauses ticket reminders, the daily stage task run and the hourly mail search (`TOOLS_PAUSED` in `work/server/_missed.mjs`, `MAIL_OFF` in `work/server/_jobsapi.mjs`); set both back with the switch. |
 
 **Tasks are back (user, 2 Dec 2026)** as an optional quick list next to Jira: import from Excel or a Jira CSV, export to Excel, Open in Jira (the project keeps one Jira link; a task imported from Jira keeps its issue key). Otto tells the assignee when a task is assigned, due soon or overdue, with a morning list; standard stage tasks are not made by themselves. The Team Guide clip `tg-tasks` is still archived (its screens show the earlier page). Check: `tests/ui/tasks-jira-check.mjs`.
-| `layouts` | Tabs & Layouts and its custom pages | Team | One standard menu for everyone | Saved layouts are kept and apply again when the switch is on |
+| `layouts` | Tabs & Layouts and its custom pages (**back on 13 Dec 2026**, user) | Team | One standard menu for everyone | Saved layouts are kept and apply again when the switch is on |
 | `adminPortfolio` | Admin > Dashboard (Command center and its tabs) | Admin | One real project so far; portfolio views come back with more projects | Admin Assistant and Otto's nudges (plan timeline only) |
 
 ## Team Guide film clips of switched-off pages (2 Dec 2026)

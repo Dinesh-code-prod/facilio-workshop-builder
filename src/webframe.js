@@ -7,15 +7,20 @@
   const F = root.FWB; const { S, esc } = F; const V = root.FWBViews; const ACT = V.ACT; const W = root.FWBWebFrame;
   const HELP_MS = 6000; let timer = 0;
   const current = view => (view === 'supportdesk' ? W.siteById('support-desk') : W.siteById(S.ui.wfSite)) || W.SITES[0];
+  // every tool stays in view (user, 13 Dec 2026: "make sure they don't be hidden"): All tools is a card per site with what it does and where it opens; an open site keeps every site as a tab
+  const overview = view => view === 'webframe' && !W.siteById(S.ui.wfSite);
+  const newTab = s => `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab</a>`;
+  const card = s => `<section class="wf-app"><h2>${esc(s.title)}</h2><p>${esc(s.brief || s.note)}</p><p class="wf-where">${s.framed === false ? 'Opens in a new tab (it does not open inside the Studio)' : 'Opens here, inside the Studio, or in a new tab'}</p><div class="wf-app-acts">${s.framed === false ? '' : `<button type="button" class="btn" data-act="wfTab" data-v="${esc(s.id)}">Open here</button>`}${newTab(s)}</div></section>`;
+  const siteTabs = (on, view) => `<div class="tabs wf-tabs" role="tablist" aria-label="Facilio tools">${view === 'supportdesk' ? '' : `<button type="button" role="tab" class="tab${on ? '' : ' active'}" aria-selected="${!on}" data-act="wfTab" data-v="all">All tools</button>`}${W.SITES.map(s => `<button type="button" role="tab" class="tab${on && s.id === on.id ? ' active' : ''}" aria-selected="${!!on && s.id === on.id}" data-act="wfTab" data-v="${esc(s.id)}" title="${esc(s.brief || s.note)}">${esc(s.title)}${s.framed === false ? ' ↗' : ''}</button>`).join('')}</div>`;
 
   function page(view) {
+    if (overview(view)) return `<div class="page-header"><div class="t"><h1>Facilio tools</h1><p>The Facilio work apps the team uses, each with what it is for. Support Desk, Meteor and Comet open here or in a new tab; the others open in a new tab. Nothing from your project is sent to them.</p></div></div><div class="page-body wf">${siteTabs(null, view)}<div class="wf-apps">${W.SITES.map(card).join('')}</div></div>`;
     const site = current(view);
     // a Facilio list page (stage F, 27 Nov 2026): Open in a new tab and Open in a window in the header, the sites as the view selector, the site as the page's one card
-    const tabs = V.viewMenu(site.title, null, W.SITES.map(s => ({ act: 'wfTab', v: s.id, l: s.title + (s.framed === false ? ' ↗' : ''), on: s.id === site.id })), 'Facilio tools');
     const ok = W.isAllowed(site.url);
     const open = `<a class="btn primary" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab</a><button type="button" class="btn" data-act="wfWin" data-v="${esc(site.id)}" title="Opens ${esc(site.title)} in its own window beside Delivery Studio, where sign-in works">Open in a window</button>`;
     const unframed = site.framed === false;
-    const bar = `<div class="pt-bar ls-bar wf-bar">${tabs}<span class="wf-note small muted">${esc(site.note)}</span>${unframed ? '' : `<span class="spacer"></span><button type="button" class="btn sm" data-act="wfBig" id="wfBigBtn" aria-pressed="false">Bigger view</button><button type="button" class="btn sm" data-act="wfReload">Reload</button>`}</div>`;
+    const bar = `${siteTabs(site, view)}<div class="pt-bar ls-bar wf-bar"><span class="wf-note small muted">${esc(site.brief || site.note)}</span>${unframed ? '' : `<span class="spacer"></span><button type="button" class="btn sm" data-act="wfBig" id="wfBigBtn" aria-pressed="false">Bigger view</button><button type="button" class="btn sm" data-act="wfReload">Reload</button>`}</div>`;
     const frame = unframed ? `<div class="wf-refuse" id="wfFrame" data-view="${esc(view)}" data-site="${esc(site.id)}"><span>This site does not open inside Delivery Studio. Click here to open it in a new tab, or in a window beside this one.</span><span class="wf-actions">${open}</span></div>` : ok
       ? `<iframe id="wfFrame" class="wf-frame" title="${esc(site.title)}" src="${esc(site.url)}" data-site="${esc(site.id)}" data-view="${esc(view)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads" allow=""></iframe>`
       : '<div class="notice err">This address is not on the allowed list, so it is not shown here.</div>';
@@ -28,7 +33,7 @@
 
   // the shell rebuilds the whole page on every render, which would reload the frame; the shell skips that while the same site is open (see render in shell.js)
   V.wfKeep = () => { const f = document.getElementById('wfFrame'); return !!f && f.getAttribute('data-view') === S.ui.view && f.getAttribute('data-site') === current(S.ui.view).id; };
-  ACT.wfTab = a => { const id = a.getAttribute('data-v'); if (S.ui.view === 'supportdesk') V.go('webframe', { wfSite: id }); else { S.ui.wfSite = id; V.render(); } };
+  ACT.wfTab = a => { const id = a.getAttribute('data-v'); if (S.ui.view === 'supportdesk') V.go('webframe', { wfSite: id === 'all' ? '' : id }); else { S.ui.wfSite = id === 'all' ? '' : id; V.render(); } };
   // bigger view: the page area covers the whole window (a class only, so the frame is not reloaded); Esc or the same button goes back
   const big = on => { const w = document.querySelector('.wf'); if (!w) return; const x = on === undefined ? !w.classList.contains('wf-big') : on; w.classList.toggle('wf-big', x); document.body.classList.toggle('wf-lock', x); const b = document.getElementById('wfBigBtn'); if (b) { b.textContent = x ? 'Back to normal size' : 'Bigger view'; b.setAttribute('aria-pressed', String(x)); } };
   ACT.wfBig = () => big();

@@ -85,6 +85,18 @@ export function assignmentNotice(prev, next, actorEmail, projectName, ref) {
     actions: taskButtons({ project: r.project, id: r.id, n: next.n, title: next.title }, today).concat([MY_TASKS_BUTTON]).concat(r.project ? [{ title: 'Open the task', url: BASE_URL + '#/p/' + r.project + '/tasks' }] : []) });
   return Object.assign({ to }, m);
 }
+/** DM for the person a task was taken from (user, 13 Dec 2026: "every assignment ... or assignee changes"); null when nobody needs telling
+    (no earlier owner, same owner, done task, or the earlier owner made the change themselves). */
+export function reassignedNotice(prev, next, actorEmail, projectName, ref) {
+  const from = String((prev && prev.owner) || '').trim().toLowerCase(); if (!from) return null;
+  const to = String((next && next.owner) || '').trim().toLowerCase(); if (to === from || from === String(actorEmail || '').trim().toLowerCase()) return null;
+  if (DONE.test(String((next && next.status) || '').trim())) return null;
+  const r = ref || {}; const by = personOf(r.actorName || actorEmail) || 'the team', today = r.today || new Date().toISOString().slice(0, 10);
+  const m = card({ cat: 'TASK', project: { name: projectName, customer: r.customer }, heading: (to ? 'Task moved to ' + (personOf(to) || to) : 'Task no longer has an owner') + ': ' + (next.n ? 'T-' + next.n + ' · ' : '') + oneLine(next.title, 160),
+    intro: ['Changed by ' + by + ' · it was yours until now.'], todo: NEXT.task_reassigned, today, facts: [{ title: 'Changed by', value: by }, { title: 'New owner', value: to || '—' }],
+    why: 'You were the owner of this task', actions: r.project ? [{ title: 'Open the task', url: BASE_URL + '#/p/' + r.project + '/tasks' }] : [] });
+  return Object.assign({ to: from }, m);
+}
 /** The answer to "my tasks" (Otto's reply and the My tasks button): a heading, then overdue, due today, this week and later, then the milestones due in the next 7 days.
     Ready to send as it is; Otto adds nothing. pending = pendingFor(...), ms = milestonesDue(..., 7). */
 export function myTasksMessage(pending, ms, today, name = '') {
