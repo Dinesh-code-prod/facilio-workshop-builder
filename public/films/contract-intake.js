@@ -6,9 +6,9 @@
   const K = root.FWBFilmKit, { C, fin, lerp, rr, tx, tick, cursor, fade, callout, title } = K;
   const DUR = 80, FILES = ['empty', 'docs', 'analysed', 'disagree', 'asked'];
   const { load, walk } = K.screens('contract-intake', FILES);
-  // where the film points, in screen pixels [x, y, w, h] (tools/film-shots/contract-intake.pos.json, checked on the screens)
-  const POS = { upload: [1103, 136, 132, 32], emptySteps: [347, 415, 886, 70], table: [347, 338, 886, 170], verified: [860, 398, 120, 24], mark: [1008, 461, 92, 28],
-    analyse: [1091, 136, 144, 32], notYet: [347, 639, 886, 60], steps: [347, 540, 886, 66], done: [347, 636, 886, 52], conflict: [347, 140, 886, 170], gaps: [347, 388, 886, 110],
+  // where the film points, in screen pixels [x, y, w, h] (tools/film-shots/contract-intake.pos.json, re-measured 13 Dec 2026 and checked on the screens)
+  const POS = { upload: [1099, 155, 136, 36], emptySteps: [347, 433, 886, 110], table: [348, 372, 884, 167], verified: [817, 432, 118, 20], mark: [963, 490, 112, 32],
+    analyse: [1087, 155, 148, 36], notYet: [347, 682, 886, 36], steps: [347, 514, 886, 110], done: [347, 640, 886, 49], conflict: [347, 140, 886, 170], gaps: [347, 388, 886, 110],
     list: [334, 232, 307, 104], upNext: [683, 178, 560, 130] };
   const F = [260, 180, 760];
   const SCENES = [{ name: 'Why the contract comes first', t0: 0, t1: 10 }, { name: 'Add every document', t0: 10, t1: 24 }, { name: 'Analyse contracts', t0: 24, t1: 38 },

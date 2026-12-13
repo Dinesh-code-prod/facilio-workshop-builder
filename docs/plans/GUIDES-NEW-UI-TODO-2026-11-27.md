@@ -1,5 +1,7 @@
 # Guides in the new UI: to-do list (27 Nov 2026)
 
+> **Superseded on 13 Dec 2026** by `delivery-studio-guide-modernization-plan-2026-12-13.md` (in this folder) and the remediation report in docs/reports.
+
 The UI moved to the Facilio reference-led design system on branch `feat/facilio-reference-ds`. See `docs/design/delivery-studio-design-system.md` and `docs/plans/delivery-studio-ui-migration-plan.md`.
 
 Every guide that shows or describes a screen now shows the **old** look, and in places the old layout. This list is the work to bring the guides in line. Tick an item when it is done and checked; write the commit next to it.

@@ -6,6 +6,13 @@
   const F = root.FWB; const { esc } = F; const V = root.FWBViews; const ACT = V.ACT;
   // kind: UPDATE (a new capability) or FIXES (something that was wrong now works)
   const RELEASES = [
+    { v: '3.5.0', date: '2026-12-13', kind: 'UPDATE', title: 'The Facilio top bar, a Claude usage card, and every guide brought up to date', notes: [
+      'The top bar looks like Facilio\'s in both menu formats: one search field, Guide me labelled, the Updates bell with its count and your account circle. Page tabs that do not fit sit under ⋯ at the end of the tabs.',
+      'The Assistant chat shows your Claude plan limits in a usage card, with a refresh arrow that asks your Claude for fresh figures.',
+      'The Team Guide follows the menu stage by stage again (1. Contract & plan to 7. Go-live & handover), with an Open button on every step. Guide me walks every group in both menu formats and points at ⋯ when a page tab is folded away.',
+      'Claude setup, the helper light and the skills guide now say what really happens: the setup message makes both scheduled tasks (watcher every 15 minutes, job queue every 30), and Install the skills is on the Facilio skills tab. The UAT guide has its menu tab under 5. UAT & FTR.',
+      'Otto helps only with Studio work: tasks assigned to you, and plan steps that slip. The Jira nudges are parked.'
+    ] },
     { v: '3.4.0', date: '2026-12-02', kind: 'UPDATE', title: 'Tasks are back, as an optional quick list next to Jira', notes: [
       'Tasks is in the menu again, for whoever wants it. The team\'s main work stays in Jira; use Tasks like a spreadsheet for small internal jobs: import, tick off, export.',
       'Import from Excel or a Jira CSV (Jira > Export > Export Excel CSV). A Jira issue keeps its key, so a newer export does not add it twice, and Open in Jira opens it in Jira.',

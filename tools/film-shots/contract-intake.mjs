@@ -19,8 +19,8 @@ const QUESTIONS = { items: [
 const analysed = async (p, h) => { const d = await p.evaluate(([docs, check]) => { const M = FWBMsaDocs; return M.setAnalysis(M.setCheck({ docs }, check, 'Claude', '2026-11-24T09:00:00Z'), 'Priya R', '2026-11-24T09:05:00Z'); }, [DOCS, CHECK]);
   await h.putDoc('msa_text', d); await h.putDoc('rs_questions', QUESTIONS); await h.reload(); };
 export default { id: 'contract-intake', quality: 38, shots: [
-  { key: 'empty', view: 'msaintake', prep: async (p, h) => { await h.putDoc('msa_text', { docs: [] }); await h.putDoc('rs_questions', { items: [], summaries: [] }); await h.reload(); }, pos: { upload: '[data-act="uploadMsa"]', steps: '.md-steps' } },
-  { key: 'docs', view: 'msaintake', prep: async (p, h) => { await h.putDoc('msa_text', { docs: DOCS }); await h.reload(); }, pos: { analyse: '[data-act="mdAnalyse"]', add: '[data-act="mdAdd"]', bar: '.md-an', steps: '.md-steps', list: ['text', 'Contract documents', '.main'] } },
-  { key: 'analysed', view: 'msaintake', prep: analysed, pos: { bar: '.md-an', steps: '.md-steps', check: ['text', 'Check the documents together', '.main'] } },
+  { key: 'empty', view: 'msaintake', prep: async (p, h) => { await h.putDoc('msa_text', { docs: [] }); await h.putDoc('rs_questions', { items: [], summaries: [] }); await h.reload(); }, pos: { upload: '[data-act="uploadMsa"]', emptySteps: '.md-steps' } },
+  { key: 'docs', view: 'msaintake', prep: async (p, h) => { await h.putDoc('msa_text', { docs: DOCS }); await h.reload(); }, top: ['.md-an', 630], pos: { analyse: '[data-act="mdAnalyse"]', add: '[data-act="mdAdd"]', notYet: '.md-an', table: '.md-tbl', mark: '[data-act="mdVerify"]', verified: ['text', 'Verified by Priya R', '.main'] } },
+  { key: 'analysed', view: 'msaintake', prep: analysed, top: ['.md-an', 640], pos: { done: '.md-an', steps: '.md-steps', check: ['text', 'Check the documents together', '.main'] } },
   { key: 'disagree', view: 'msaintake', top: ['.md-c', 160], pos: { conflict: '.md-c', heading: ['text', 'Where the documents disagree', '.main'] } },
   { key: 'asked', view: 'rsquestions', top: [['text', 'Work Order', '.main'], 60], pos: { list: ['text', 'Which of the fourteen towers', '.main'], must: ['text', 'Must', '.main'] } }] };

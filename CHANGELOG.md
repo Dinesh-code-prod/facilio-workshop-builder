@@ -6,7 +6,17 @@ This file is written from the app's own **What's new** list ([src/whatsnew.js](s
 
 Looking for something else? Every deploy to the live site is in [docs/operations/DEPLOYS.md](docs/operations/DEPLOYS.md), what is planned next is in [docs/ROADMAP-REQUIREMENTS.md](docs/ROADMAP-REQUIREMENTS.md), and every single change is in the commit history on GitHub.
 
-**Versions:** 28, from 1 November 2026 to 2 December 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+**Versions:** 29, from 1 November 2026 to 13 December 2026. *New* marks something added; *Fix* marks something that was wrong and now works.
+
+## 3.5.0 · 13 December 2026 · New
+
+**The Facilio top bar, a Claude usage card, and every guide brought up to date**
+
+- The top bar looks like Facilio's in both menu formats: one search field, Guide me labelled, the Updates bell with its count and your account circle. Page tabs that do not fit sit under ⋯ at the end of the tabs.
+- The Assistant chat shows your Claude plan limits in a usage card, with a refresh arrow that asks your Claude for fresh figures.
+- The Team Guide follows the menu stage by stage again (1. Contract & plan to 7. Go-live & handover), with an Open button on every step. Guide me walks every group in both menu formats and points at ⋯ when a page tab is folded away.
+- Claude setup, the helper light and the skills guide now say what really happens: the setup message makes both scheduled tasks (watcher every 15 minutes, job queue every 30), and Install the skills is on the Facilio skills tab. The UAT guide has its menu tab under 5. UAT & FTR.
+- Otto helps only with Studio work: tasks assigned to you, and plan steps that slip. The Jira nudges are parked.
 
 ## 3.4.0 · 2 December 2026 · New
 
