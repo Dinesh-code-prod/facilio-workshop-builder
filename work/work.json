@@ -239,7 +239,7 @@
       },
       "task": {
        "type": "string",
-       "description": "brd, uat, guide, ftr, gaps, workshop, golive, hypercare, handover, wsr, monthly, config, pkg, training, vidscript (a video script) or closure"
+       "description": "brd, uat, guide, ftr, gaps, workshop, golive, hypercare, handover, wsr, monthly, govupdate, dashsummary, config, pkg, training, vidscript (a video script) or closure"
       },
       "instruction": {
        "type": "string",
@@ -337,7 +337,7 @@
        "items": {
         "type": "string"
        },
-       "description": "The ids of the Studio skills your Claude has installed, from: video-to-user-guide, guidebook-builder, facilio-solution-document-builder, excel-analysis, ftr-generator, ftr-executor, uat-guide-generator"
+       "description": "Studio skill ids installed in your Claude: video-to-user-guide, guidebook-builder, facilio-uat-guide, facilio-solution-document-builder, excel-analysis, ftr-generator, ftr-executor, uat-guide-generator"
       },
       "delegate": {
        "type": "object",

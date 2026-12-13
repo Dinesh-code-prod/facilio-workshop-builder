@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const K = root.FWBFilmKit, { C, fin, rr, tx, tick, cursor, fade, pulse, label, track } = K;
-  const TAB = { connect: [685, 179, 144, 40], jobs: [834, 179, 121, 40], skills: [959, 179, 120, 40], how: [1083, 179, 126, 40] };
+  const TAB = { connect: [685, 202, 144, 44], jobs: [834, 202, 121, 44], skills: [959, 202, 120, 44], how: [1083, 208, 76, 32] };   // 4. How it works sits under More at 1280 px (claude-setup.pos.json, 13 Dec 2026)
 
   // ---- the Claude app, drawn plainly: the Code tab, a new chat, the pasted setup message, Claude checking piece by piece ----
   const CHECKS = [['Windows', 'which computer this is'], ['Python, Node.js, Git', 'the programs the skills need'], ['Facilio Delivery Studio connector', 'https://mcp.facilio.work/facilio-delivery-studio'],
@@ -52,7 +52,7 @@
   const beats = [{ card: ['Claude setup', 'Set up Claude for Delivery Studio', 'Once, on your own computer. The mouse shows where to click.'], d: 3.2 },
     { scr: TG('brd'), d: 8, clip: 'cs-why', clipTitle: 'Why Claude', clicks: [{ at: [881, 473, 120, 24], t: 1, look: true, say: ['Claude drafts the heavy parts', 'The BRD, from requirements and transcripts'], cam: [800, 420, 1080] },
       { at: [353, 85, 200, 24], t: 4.2, look: true, say: ['You review and approve', 'Claude cannot approve anything'], cam: [760, 200, 1080] }] },
-    { scr: TG('claudesetup'), d: 6.4, clip: 'cs-where', clipTitle: 'Where to find it', clicks: [{ at: [8, 513, 273, 36], t: 1, say: ['Claude & tools > Claude setup', 'Start with Start here'] }, { at: [596, 179, 80, 40], t: 3.6, look: true, say: ['Start here', 'Four steps, top to bottom'] }] },
+    { scr: TG('claudesetup'), d: 6.4, clip: 'cs-where', clipTitle: 'Where to find it', clicks: [{ at: [8, 513, 273, 36], t: 1, say: ['Claude & tools > Claude setup', 'Start with Start here'] }, { at: [596, 202, 80, 44], t: 3.6, look: true, say: ['Start here', 'Four steps, top to bottom'] }] },
     { card: ['Step 1 and 2', 'Install, then ask for access', 'Windows or Mac'], d: 2.2 },
     { scr: 'install', d: 16, clip: 'cs-install', clipTitle: 'Install these first', clicks: [{ at: [616, 156, 284, 74], t: 1, look: true, say: ['Claude app', 'Sign in with your Facilio account'], cam: [760, 300, 1000] },
       { at: [616, 244, 284, 146], t: 3.8, look: true, say: ['Python 3', 'In the installer, tick Add python.exe to PATH'] }, { at: [616, 406, 284, 94], t: 6.6, look: true, say: ['Node.js (LTS)', 'Instant answers run on it'] },
@@ -70,7 +70,7 @@
     { scr: 'connect', d: 6.4, clip: 'cs-tabs', clipTitle: 'The setup tabs', clicks: [{ at: [614, 588, 620, 50], t: 1, look: true, say: ['1. Connect Claude', 'The connector address, with Copy'], cam: [920, 540, 1000] }] },
     { scr: 'connect', d: 7.4, clicks: [{ at: TAB.jobs, t: 1, then: 'jobs', say: ['2. Waiting jobs', 'Buttons only write a job; your Claude does it'] }, { at: [614, 546, 380, 22], t: 4, look: true, say: ['Do the waiting jobs', 'Say: Do the waiting Delivery Studio jobs'], cam: [900, 520, 1000] }] },
     { scr: 'jobs', d: 5, clicks: [{ at: TAB.skills, t: 1, then: 'skills', say: ['3. Facilio skills', 'FTR, UAT guide and configuration'] }] },
-    { scr: 'skills', d: 5, clicks: [{ at: TAB.how, t: 1, then: 'how', say: ['4. How it works', 'What runs where; the safety rules'] }] },
+    { scr: 'skills', d: 5, clicks: [{ at: TAB.how, t: 1, then: 'how', say: ['More > 4. How it works', 'What runs where; the safety rules'] }] },
     { scr: 'stuck', d: 8, clip: 'cs-stuck', clipTitle: 'If something does not work', clicks: [{ at: [617, 310, 610, 20], t: 1, look: true, say: ['Stuck?', 'Each problem, with its fix'], cam: [900, 340, 1000] },
       { at: [688, 420, 200, 20], t: 4.4, look: true, say: ['A job stays waiting', 'Say: Do the waiting Delivery Studio jobs'], cam: [900, 440, 1000] }] },
     { scr: TG('assistant'), d: 5.6, clip: 'cs-daily', clipTitle: 'Every day', clicks: [{ at: [581, 521, 654, 44], t: 1, look: true, say: ['Every day: the Assistant', 'Ask, or hand work to Claude'], cam: [900, 380, 1040] }] },

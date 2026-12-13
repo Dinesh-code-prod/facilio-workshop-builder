@@ -1,5 +1,11 @@
 # Handoff
 
+**GUIDES AND HELP MODERNISED (13 Dec 2026, branch `feat/guide-modernization` from main, PR open, NOT merged, NOT deployed):**
+- **Docs:** inventory, source audit, schedule audit, Claude setup audit, traceability register, test results and remediation report in docs/reports (`delivery-studio-guide-*-2026-12-13.md`), plan in docs/plans. The remediation report lists what changed and what is open.
+- **Fixed:** Team Guide rebuilt to the 7 stages of the 1 Dec menu (every Open button lands on its page), Claude texts (paths, 15/30-minute tasks, no self-pause, about 10 minutes), connector side kept in step, Guide me covers every group in both formats and points at ⋯ for folded tabs, tooltips for every page, UAT guide tab shown (`EXPOSED`), Jira and Otto-Jira guidance removed (Settings card and server code kept), all four films re-taken (in the Text menu format), What's new 3.5.0. New check `tests/guide_routes.mjs` in `npm test`.
+- **Checked:** npm test, claude_launch, connector_skills, claude-handoff-check, feature_switches, master-ds-check (staff and admin; the customer step clicks the switched-off Preview as customer and crashes), Guide me walks, every Team Guide Open button, film frames at every click.
+- **Open:** who grants Bitbucket access (C21: "your lead" vs "the implementation platform team"); the films not reviewed in VideoHub; product defects D1 to D5, the 8-stage Project cycle names, the active Jira server nudges (remediation report). The connector tool list is 6 characters under its 36,000 cap.
+
 **TOP BAR, KICK-OFF, PLAN AND SCHEDULE TIDIED (2 Dec 2026, commits 78930b2 and aab56c9 on main and feat/simpler-studio, deploy 561):**
 - **Top bar:** one search field (the panel opens over the bar, `src/gsearch.js`), "Guide me" labelled, brand, tabs, project chip and bell tidied in `src/masterds.css`. Signed-out page: the "See you soon" heading no longer overlaps. Sign-in tiles show the current four stages.
 - **Requirement schedule is one page:** its mini tabs (they repeated the plan) and Publish to the customer show only with `customerSide` on (`src/requirements.js`); **Edit Excel** on the bar opens the spreadsheet editor of the old Export tab on the same page. The kick-off page's share-with-customer buttons follow the same switch.

@@ -77,3 +77,27 @@ The **UI verified**, **Shot updated** and **Steps tested** columns show the stat
 - **No clear owner:** Bitbucket access (C21).
 - **Features with no guide:** Calendar and reminders, Import a reference, the Claude usage card, Project AI vs DeepSeek vs Claude, the eight connector tools listed in the Claude audit.
 - **Authoring surfaces with legacy UI:** A3 (old `.brd-top` ribbon); A9 (`guidestyle.css`, switched off).
+
+## Status after the fixes (13 Dec 2026, branch `feat/guide-modernization`)
+Checked on a copy of the local data in headless Edge. Results: `delivery-studio-guide-test-results-2026-12-13.md`. What changed, and why: `delivery-studio-guide-remediation-report-2026-12-13.md`.
+
+| Guide ID | Status after | What made it current |
+|---|---|---|
+| G01-a, F01 to F04 | Current | Every screen re-taken from the deploy 564 UI; mouse positions re-measured; frames rendered and checked |
+| G01-b | Current | `tg-jira` and the Otto Jira messages removed; `tg-uatguide` added; 49 clips |
+| G01-c | Current | rm-9 skills path, rm-10 (no self-pause, watcher 15 min, queue 30 min, usage card), rm-14 watcher rule |
+| G01-d | Current | Requirement schedule path added |
+| G01-e | Current | Guide me in the top bar; the ⋯ hint; customer sentence removed |
+| G01-g, G01-h | Current, except one line | Jira tile and Jira job row removed; Otto tile covers tasks and plan slips; paths fixed. **Still open:** who grants Bitbucket access (C21, Q3) |
+| G01-i to G01-n | Current | Seven stages named as the menu; every step has an Open button that lands on its page (45 checked) |
+| G01-o to G01-r, G01-f | Current | No change needed |
+| G02 | Current | Back button spacing fixed |
+| G03 | Current | Icons: 56 steps, all with a target; Text: 57 steps, project-wide groups included; PMO and Files & links texts |
+| G05 | Current | Tooltips for `intro`, `uatguide`, `golivehc`, `soldoc`, `docs`; `tests/guide_routes.mjs` guards it |
+| G06 | Current | What's new 3.5.0 (and CHANGELOG.md) |
+| G10, G11, A3 | Current | C16, H2, H5, H6 fixed |
+| C01, C02, C04, C05, C08 | Current, except C21 | C2 to C20, C22, C23 fixed; C21 left as written and flagged |
+| C06 | Partly current | The usage card is now named in the Team Guide and What's new; the Assistant modes text (C18) is unchanged |
+| A5 | Current | `uatguide` added to `EXPOSED` (Q4): the UAT guide tab shows under 5. UAT & FTR |
+| P01, P02 | Guide text current | SG fixes in the stage 1 text. Product defects D1 to D5 are not fixed (out of scope) |
+| G12, G13, A9, A10 | Unchanged | Dead or switched off |

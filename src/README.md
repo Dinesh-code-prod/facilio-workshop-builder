@@ -57,7 +57,7 @@ The shell that draws the menu and top bar, loads the project, and the helpers ev
 | [shell.js](shell.js) | Shell: authentication, project list & creation, workspace navigation, shared UI utilities, event delegation. |
 | [showcase.js](showcase.js) | Explore Facilio (Customer Showcase): Facilio modules and updates the implementation team chooses to show a customer, and the customer's "I'm interested" requests. |
 | [teamguide.js](teamguide.js) | Team guide: a roadmap-style walkthrough of what a teammate can do at each delivery stage, with a button that opens the right page. |
-| [teamhelp.js](teamhelp.js) | Team Guide: a page (not a drawer) that walks a Facilio teammate through a project in the same order as the menu, from kick-off to hypercare and closure. |
+| [teamhelp.js](teamhelp.js) | Team Guide: a page (not a drawer) that walks a Facilio teammate through a project in the same order as the menu, from contract and plan to go-live and handover. tests/guide_routes.mjs checks that every page it names is in the menu. |
 | [templates.js](templates.js) | Templates (organisation-wide and per project, versioned, publish / retire) and the configurable workspace (rename, reorder, hide, move menu items, add custom pages, layout presets). |
 | [textgen.js](textgen.js) | Business-language text generation shared by the UI previews and the BRD. |
 | [tourplayer.js](tourplayer.js) | Product Tour player: a guided, full-screen walk through the real Facilio screens, chapter by chapter, with a short explanation for each one. |

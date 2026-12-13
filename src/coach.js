@@ -21,9 +21,9 @@
   };
   // groups without a stage number (the team's project-wide groups, and the customer's menu)
   const GROUP = {
-    'Home': ['Where the project stands today and what needs you.', ''], 'Tasks': ['Tasks for whoever wants them: import from Excel or a Jira CSV, export, and Open in Jira.', ''], 'Files & quality': ['Notes, links and files kept with the project, and the traceability check.', ''], 'Claude & tools': ['Set up Claude, check what it sent back, and open the Facilio tools.', ''],
+    'Home': ['Where the project stands today and what needs you.', ''], 'PMO': ['Where the project stands for the PMO: status, risks, sign-offs, change requests, status reports and traceability.', ''], 'Files & links': ['Notes, links and the project SharePoint folder, any file size.', ''], 'Tasks': ['Tasks for whoever wants them: import from Excel or a Jira CSV, export, and Open in Jira.', ''], 'Files & quality': ['Notes, links and files kept with the project, and the traceability check.', ''], 'Claude & tools': ['Set up Claude, check what it sent back, and open the Facilio tools.', ''],
     'Reports': ['Status reports and what the AI drafted.', ''], 'Notes & Links': ['Notes, links and files kept with the project.', ''],
-    'Customer View': ['The pages the customer sees. Switch on only what they need.', ''], 'Help': ['Set up Claude, the Team Guide and what changed lately.', ''], 'Settings': ['People, access and the menu itself.', ''],
+    'Customer View': ['The pages the customer sees. Switch on only what they need.', ''], 'Help': ['The Team Guide, what changed lately, feedback and privacy.', ''], 'Settings': ['People, access and the menu itself.', ''],
     'Your project': ['Where your project stands: the dashboard, the contract, the scope and the plan.', 'You know the plan and what is due next.'],
     'Prepare for sessions': ['Get ready for the workshops: the schedule, what to read and the data we need from you.', 'You arrive at each session prepared.'],
     'Learn Facilio': ['See what Facilio can do and read the guides for your modules.', 'You know the product before it is built.'],
@@ -50,7 +50,7 @@
     });
   }
   function sideStages() {
-    return [...doc.querySelectorAll('.sidebar .sb-title')].filter(b => isCust() || b.querySelector('.sb-no')).map(b => {
+    return [...doc.querySelectorAll('.sidebar .sb-title')].filter(b => (b.getAttribute('data-views') || '').length).map(b => {
       const no = b.querySelector('.sb-no'); const g = b.getAttribute('data-g');
       const ids = (b.getAttribute('data-views') || '').split(',').filter(Boolean);
       return { g, n: no ? +no.textContent : 0, name: g.replace(/^\d\.\s*/, ''), first: ids[0], pages: ids.map(id => [id, '', '']) };
@@ -71,8 +71,10 @@
   const sideBtn = g => [...doc.querySelectorAll('.sidebar .sb-title')].find(b => b.getAttribute('data-g') === g);
   function tgt(s) {
     if (s.kind === 'stage') return how === 'rail' ? railBtn(s.g) : sideBtn(s.g);
-    return how === 'rail' ? doc.querySelector('.mt-bar .mt-t[data-view="' + s.id + '"]') : doc.querySelector('.sidebar .sb-item[data-view="' + s.id + '"]');
+    if (how !== 'rail') return doc.querySelector('.sidebar .sb-item[data-view="' + s.id + '"]');
+    const t = railTab(s.id); return t && t.hidden ? doc.querySelector('.mt-bar .mt-more > summary') || t : t;
   }
+  const railTab = id => doc.querySelector('.mt-bar .mt-t[data-view="' + id + '"]');
   // a page step needs its stage open: the rail shows a stage's tabs only while you are in it, the side menu only while its group is open
   function ensureOpen(s) {
     if (s.kind !== 'page' || tgt(s) || s.tried) return;
@@ -106,8 +108,9 @@
       const d = (s.n && s.lead ? STAGE[s.n] : GROUP[s.name]) || (s.n ? ['More of stage ' + s.n + ': ' + s.name + '.', ''] : ['', '']);
       return [s.n ? `Stage ${s.n}: ${s.name}` : s.name, d[0], d[1] ? 'You finish with: ' + d[1] : '', how === 'rail' ? 'Click the glowing icon to open it, or press Next.' : 'Click the stage to open it, or press Next.'];
     }
-    ensureOpen(s); const t = tgt(s); const lab = s.label || (t ? t.textContent.trim() : s.id);
-    return [lab, s.hint || pageOf(s.id), '', how === 'rail' ? 'Click the glowing tab at the top, or press Next.' : 'Click the glowing page to open it, or press Next.'];
+    ensureOpen(s); const t = railTab(s.id) || tgt(s); const lab = s.label || (t ? t.textContent.trim() : s.id);
+    const folded = how === 'rail' && railTab(s.id) && railTab(s.id).hidden;
+    return [lab, s.hint || pageOf(s.id), '', folded ? 'It does not fit in the top bar: click the glowing ⋯ at the end of the tabs, then ' + lab + ', or press Next.' : how === 'rail' ? 'Click the glowing tab at the top, or press Next.' : 'Click the glowing page to open it, or press Next.'];
   }
   function show(i) {
     at = Math.max(0, Math.min(i, list.length - 1)); const s = list[at]; const [h, p1, p2, hint] = text(s);

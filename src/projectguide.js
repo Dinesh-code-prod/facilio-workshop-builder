@@ -26,7 +26,7 @@
       [ucs == null ? false : ucs > 0, 'Use cases written', ucs == null ? 'Open Use cases to load them' : ucs + ' use case(s)', 'transcripts'],
       [cfg.source === 'imported', 'Customer configuration loaded', cfg.source === 'imported' ? 'Configuration imported' : 'Reference configuration only. Load the customer export in Configuration source', 'settings'],
       [!!(logos.facilio && logos.customer), 'BRD logos added', 'Both logos set', 'brd'],
-      [connected, 'Claude connector added', connected ? 'Open in Claude sends the short connector prompt' : 'Add the connector in Claude (Claude connection tab) and tick the box', 'settings']
+      [connected, 'Claude connector added', connected ? 'Open in Claude sends the short connector prompt' : 'Add the connector in Claude (Claude setup > 1. Connect Claude) and tick the box', 'claudesetup']
     ];
   }
   const ROWS = [

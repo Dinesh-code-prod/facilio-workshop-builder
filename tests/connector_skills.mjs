@@ -33,7 +33,7 @@ await t('using a tool leaves a note that the connector works', async () => { con
 await t('get_impl_skills lists the toolbox and tells Claude how to start one', async () => {
   const r = await tool('get_impl_skills', {}); assert.equal(r.status, 200); const names = r.data.skills.map(s => s.name);
   assert.ok(names.includes('FTR Generator') && names.includes('UAT Guide Generator') && names.includes('Configuration Builder')); assert.ok(!names.includes('Connected App Deep Review (L2)'), 'hidden skills stay off the list');
-  assert.match(r.data.howToUse, /facilio-impl-toolbox/); assert.match(r.data.howToUse, /Claude setup > Facilio skills/);
+  assert.match(r.data.howToUse, /facilio-impl-toolbox/); assert.match(r.data.howToUse, /Claude setup > 3\. Facilio skills/);
   assert.ok(r.data.skills.every(s => s.name && s.does && s.runsIn && Array.isArray(s.needs)));
 });
 await t('get_impl_skills narrows by deliverable and by words', async () => {

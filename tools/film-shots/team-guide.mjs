@@ -4,7 +4,7 @@
 // src/features.js are not taken (their old screens are in archive/hidden-tabs/films/). Boxes per page: <id>:nav (its sidebar entry), <id>:h (the title),
 // <id>:act (the page's main button). The film moves the mouse to these boxes and clicks them. Run with tools/film-capture.mjs team-guide on a copy of the local data.
 const PAGES = ['projdash', 'lifecycle', 'pmo', 'governance', 'changes', 'statusrep', 'trace', 'msaintake', 'intro', 'onboarding', 'workshop', 'rstrans', 'rschecks', 'whiteboard', 'solmap',
-  'mockup', 'slakpi', 'flow', 'modules', 'roles', 'notifications', 'brd', 'ftr', 'delivery', 'kpi', 'guides', 'golivehc', 'handover', 'soldoc', 'resources', 'docs', 'claudesetup', 'transfers',
+  'mockup', 'slakpi', 'flow', 'modules', 'roles', 'notifications', 'brd', 'ftr', 'uatguide', 'delivery', 'kpi', 'guides', 'golivehc', 'handover', 'soldoc', 'resources', 'docs', 'claudesetup', 'transfers',
   'webframe', 'teamhelp', 'whatsnew', 'feedback', 'privacy', 'settings', 'templates'];
 // pages whose main button opens something worth showing: the film clicks it and cuts to this screen
 const OPENS = ['changes'];
@@ -23,15 +23,13 @@ const home = async (p, h) => { await p.click('header.navbar >> text=Projects'); 
 // screens taken right after a page's own screen: [after page, shot]
 const EXTRA = {
   intro: [{ key: 'introplan', view: 'intro', prep: tab('Project plan'), pos: { 'intro:plan': ['text', 'Project plan', '.main'], 'introplan:rs': ['text', 'Requirement schedule', '.main'] } },
-    { key: 'prepguide', view: 'rsplan', prep: menuTo, top: ['.card.wp-prep', 170], pos: { 'prepguide:card': '.card.wp-prep', 'prepguide:ask': ['text', 'Ask Claude to write it', '.wp-prep'], 'prepguide:html': ['text', 'Pre-session guide', '.wp-bar'] } }],
-  settings: [{ key: 'jira', view: 'settings', prep: tab('People & access'), top: [['text', 'Link this project to its Jira project', '.main'], 110],
-    pos: { 'jira:sec': ['text', 'Link this project to its Jira project', '.main'], 'jira:key': '#jr_key', 'jira:save': '[data-act="jrSave"]' } }] };
+    { key: 'prepguide', view: 'rsplan', prep: menuTo, top: ['.card.wp-prep', 170], pos: { 'prepguide:card': '.card.wp-prep', 'prepguide:ask': ['text', 'Ask Claude to write it', '.wp-prep'], 'prepguide:html': ['text', 'Pre-session guide', '.wp-bar'] } }] };
 export default { id: 'team-guide', format: 'webp', quality: 30, shots: [
   { key: 'projects', view: 'projdash', prep: home, pos: { 'projects:new': '[data-act="newProject"]', 'projects:guide': ['text', 'Team guide'], 'projects:demo': ['text', 'Demo: Riverside Towers'] } },
   { key: 'newproj', view: 'projdash', prep: async (p, h) => { await home(p, h); await p.click('[data-act="newProject"]'); await h.settle(1500); },
     pos: { 'newproj:drawer': '.drawer', 'newproj:name': ['text', 'Project name', '.drawer'], 'newproj:what': ['text', 'What are you delivering', '.drawer'] } },
   { key: 'newproj2', view: 'projdash', prep: async (p, h) => { await home(p, h); await p.click('[data-act="newProject"]'); await h.settle(1500);
-      await p.evaluate(() => { const e = [...document.querySelectorAll('.drawer *')].find(x => /^Contract/.test((x.textContent || '').trim()) && x.children.length < 3); if (e) e.scrollIntoView({ block: 'start' }); }); await h.settle(800); },
-    pos: { 'newproj2:msa': ['text', 'Contract', '.drawer'], 'newproj2:create': ['text', 'Create project', '.drawer'] } },
+      await p.evaluate(() => { const e = [...document.querySelectorAll('.drawer *')].find(x => /^Contract/.test((x.textContent || '').trim()) && x.children.length < 3); if (!e) return; e.scrollIntoView({ block: 'start' }); let sc = e.parentElement; while (sc && sc.scrollHeight <= sc.clientHeight + 4) sc = sc.parentElement; if (sc) sc.scrollTop -= 110; }); await h.settle(800); },   // the Contract heading and the whole drop box below the drawer's header
+    pos: { 'newproj2:msa': ['text', 'Drop your MSA here', '.drawer'], 'newproj2:od': ['text', 'Load the OneDrive project folders with Claude', '.drawer'], 'newproj2:create': ['text', 'Create project', '.drawer'] } },
   ...PAGES.flatMap(id => [page(id), ...(OPENS.includes(id) ? [opened(id)] : []), ...(EXTRA[id] || [])]),
   { key: 'assistant', view: 'webframe', prep: fab, pos: { 'assistant:fab': '.as-fab-i', 'assistant:msg': 'textarea[placeholder="Message Claude"]' } }] };
