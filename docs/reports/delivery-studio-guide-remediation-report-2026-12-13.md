@@ -7,7 +7,7 @@ What was fixed in the guides, Help and the Claude setup texts, and what is still
 - **Q2:** the Jira and Otto-Jira guidance was removed: the Team Guide's Jira tile and Jira job row, the `tg-jira` clip and its screen, and the Otto Jira messages in the film. The Jira card in Settings and the server code are unchanged.
 - **Q4:** `uatguide` was added to `EXPOSED`, so the UAT guide tab shows under 5. UAT & FTR.
 - **Q5:** Guide me in the Text format now walks the project-wide groups too.
-- **Q3 (who grants Bitbucket access): not answered.** The two texts are left as they are (C21).
+- **Q3 (who grants Bitbucket access): your lead** (user, 13 Dec 2026). The skills guide (`src/implskills.js`) now says to ask your lead for read access, as Claude setup and the setup message already did (C21 closed). Mentions of the platform team as the owner of the repositories are unchanged.
 
 ## What changed
 
@@ -15,7 +15,7 @@ What was fixed in the guides, Help and the Claude setup texts, and what is still
 |---|---|---|
 | Team Guide stages rebuilt to the 7 stages of the 1 Dec menu. Each step names a menu page, and its Open button goes to the right page and tab. Chips renamed. | `src/teamhelp.js` | SG1–SG5, SG7, C26, register G01-i to G01-n |
 | Team Guide walk text: Guide me is in the top bar, folded tabs are under ⋯, the customer-walk sentence is removed. A "Last checked" line was added. Spacing of Back on the projects home was fixed. | `src/teamhelp.js` | G01-e, G02 |
-| Claude texts: paths now say "Claude & tools > Claude setup", "3. Facilio skills > Install the skills", "7. Go-live & handover > Solution document"; the watcher runs every 15 minutes and the queue every 30; no self-pause; the setup message creates both tasks; set-up takes about 10 minutes everywhere; the mail search is marked switched off; the stage labels on the job table are renumbered; the hand-off placeholder is reworded; the usage card is named. | `src/teamhelp.js`, `src/claudesetup.js`, `src/helper.js`, `src/implskills.js`, `src/claudehand.js`, `src/projectguide.js` | C2–C10, C12–C16, C18–C20, C22 |
+| Claude texts: paths now say "Claude & tools > Claude setup", "3. Facilio skills > Install the skills", "7. Go-live & handover > Solution document"; the watcher runs every 15 minutes and the queue every 30; no self-pause; the setup message creates both tasks; set-up takes about 10 minutes everywhere; the mail search is marked switched off; the stage labels on the job table are renumbered; the hand-off placeholder is reworded; the usage card is named. | `src/teamhelp.js`, `src/claudesetup.js`, `src/helper.js`, `src/implskills.js`, `src/claudehand.js`, `src/projectguide.js` | C2–C10, C12–C16, C18–C22 |
 | Connector side kept in step: the hand-off tools are described as current; the task-pack list adds `govupdate` and `dashsummary`; the skill ids add `facilio-uat-guide`; the skills path is fixed; the mail recipe is marked switched off. | `work/server/api.mjs`, `work/work.json` | C9, C15, C23 |
 | Guide me: texts for the PMO and Files & links groups; the Text format includes every group; a tab folded under ⋯ rings ⋯ and the card says so. | `src/coach.js` | G03 |
 | Menu tooltips for `intro`, `uatguide`, `golivehc`, `soldoc` and `docs`; `uatguide` in `EXPOSED`. | `src/shell.js` | G05, A5 |
@@ -31,8 +31,7 @@ No business logic or date logic changed. The only behaviour changes are the UAT 
 The films are taken in the **Text** (side menu) format, not the default Icons format. At 1280 px the Icons top bar folds most tabs under ⋯, and the capture tool and film geometry are built for the side menu. Guide me covers the Icons format.
 
 ## Still open: decisions for the user
-1. **Q3, Bitbucket access (C21):** Claude setup says "your lead", the skills guide says "the implementation platform team". One owner is needed.
-2. **The films' VideoHub review:** the films have not been watched in VideoHub. Nothing was rendered.
+1. **The films' VideoHub review:** the films have not been watched in VideoHub. Nothing was rendered.
 
 ## Still open: product defects, not fixed (out of scope; they need product changes)
 - **D1:** the UAT "demos and training" card cannot be reached, and UAT dates never reach the calendar.

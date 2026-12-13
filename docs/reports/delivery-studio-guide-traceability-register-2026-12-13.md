@@ -88,7 +88,7 @@ Checked on a copy of the local data in headless Edge. Results: `delivery-studio-
 | G01-c | Current | rm-9 skills path, rm-10 (no self-pause, watcher 15 min, queue 30 min, usage card), rm-14 watcher rule |
 | G01-d | Current | Requirement schedule path added |
 | G01-e | Current | Guide me in the top bar; the ⋯ hint; customer sentence removed |
-| G01-g, G01-h | Current, except one line | Jira tile and Jira job row removed; Otto tile covers tasks and plan slips; paths fixed. **Still open:** who grants Bitbucket access (C21, Q3) |
+| G01-g, G01-h | Current | Jira tile and Jira job row removed; Otto tile covers tasks and plan slips; paths fixed. Bitbucket access: your lead (C21, Q3 answered 13 Dec) |
 | G01-i to G01-n | Current | Seven stages named as the menu; every step has an Open button that lands on its page (45 checked) |
 | G01-o to G01-r, G01-f | Current | No change needed |
 | G02 | Current | Back button spacing fixed |
@@ -96,7 +96,7 @@ Checked on a copy of the local data in headless Edge. Results: `delivery-studio-
 | G05 | Current | Tooltips for `intro`, `uatguide`, `golivehc`, `soldoc`, `docs`; `tests/guide_routes.mjs` guards it |
 | G06 | Current | What's new 3.5.0 (and CHANGELOG.md) |
 | G10, G11, A3 | Current | C16, H2, H5, H6 fixed |
-| C01, C02, C04, C05, C08 | Current, except C21 | C2 to C20, C22, C23 fixed; C21 left as written and flagged |
+| C01, C02, C04, C05, C08 | Current | C2 to C23 fixed; C21 by the user's answer to Q3 (your lead) |
 | C06 | Partly current | The usage card is now named in the Team Guide and What's new; the Assistant modes text (C18) is unchanged |
 | A5 | Current | `uatguide` added to `EXPOSED` (Q4): the UAT guide tab shows under 5. UAT & FTR |
 | P01, P02 | Guide text current | SG fixes in the stage 1 text. Product defects D1 to D5 are not fixed (out of scope) |
