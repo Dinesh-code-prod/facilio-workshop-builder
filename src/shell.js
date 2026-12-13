@@ -154,6 +154,7 @@
   // (contract and plan > requirement sessions > solution design > BRD > UAT > training > go-live and handover), then the project's files and the tools.
   // No main tab holds more than four pages; a busy stage is two main tabs that share its number (3). Groups whose pages are switched off in src/features.js
   // (Tasks & mail, the customer pages, Show Facilio) stay listed here so a switch brings them back; they do not show while every page in them is off.
+  // default order = the order the implementation team works in (user, 13 Dec 2026): sessions before data onboarding, build and test before the FTR report, handover last
   const NAV = [
     // Home is the first tab (user, 19 Nov 2026); a project created with a contract still opens on Contract intake (ACT.createProject)
     { g: 'Home', sec: 'Project', icon: 'home', fi: 'g_dash', items: [['projdash', 'Dashboard'], ['lifecycle', 'Project cycle']] },
@@ -161,13 +162,13 @@
     // place, a sub-admin view; the pages that were spread over BRD & sign-off and Reports live here now (kept as it is in the 1 Dec 2026 sidebar)
     { g: 'PMO', sec: 'Project', icon: 'shield', fi: 'governance', items: [['pmo', 'PMO overview'], ['governance', 'Governance & RAID'], ['changes', 'Change Requests'], ['statusrep', 'Status reports'], ['trace', 'Traceability & quality'], ['aiwork', 'Deliverables & AI']] },
     { g: '1. Contract & plan', sec: 'Discover and define', icon: 'flag', fi: 'kickoff', items: [['msaintake', 'Contract intake'], ['intro', 'Kick-off, plan and schedule']] },
-    { g: '2. Requirement sessions', sec: 'Discover and define', icon: 'mic', fi: 'transcripts', items: [['onboarding', 'Data onboarding'], ['workshop', 'Workshop room (live call)'], ['rstrans', 'Transcripts & requirements'], ['rschecks', 'Checks & validations']] },   // Transcripts, the requirements register, use cases and questions are tabs inside Transcripts (src/workshubs.js)
+    { g: '2. Requirement sessions', sec: 'Discover and define', icon: 'mic', fi: 'transcripts', items: [['workshop', 'Workshop room (live call)'], ['rstrans', 'Transcripts & requirements'], ['rschecks', 'Checks & validations'], ['onboarding', 'Data onboarding']] },   // Transcripts, the requirements register, use cases and questions are tabs inside Transcripts (src/workshubs.js)
     { g: '3. Solution design', sec: 'Design and build', icon: 'flow', fi: 'g_config', items: [['whiteboard', 'Process whiteboard'], ['solmap', 'Solution'], ['mockup', 'Mockup (Meteor)'], ['slakpi', 'KPIs & SLA']] },
     { g: '3. Module design', sec: 'Design and build', icon: 'modules', items: [['flow', 'State flow builder'], ['modules', 'Forms & templates'], ['roles', 'Roles & access'], ['notifications', 'Notifications']] },
     { g: '4. BRD & sign-off', sec: 'Design and build', icon: 'doc', items: [['brd', 'BRD Draft']] },   // Governance & RAID and Change Requests live in PMO (user, 27 Nov 2026)
-    { g: '5. UAT & FTR', sec: 'Design and build', icon: 'check', fi: 'ftr', items: [['ftr', 'FTR Report'], ['uatguide', 'UAT guide'], ['delivery', 'Build & test tracker'], ['kpi', 'KPI Workbooks']] },
+    { g: '5. UAT & FTR', sec: 'Design and build', icon: 'check', fi: 'ftr', items: [['delivery', 'Build & test tracker'], ['uatguide', 'UAT guide'], ['ftr', 'FTR Report'], ['kpi', 'KPI Workbooks']] },
     { g: '6. Training guides', sec: 'Launch and support', icon: 'book', fi: 'guide', items: [['guides', 'Guides & Videos']] },
-    { g: '7. Go-live & handover', sec: 'Launch and support', icon: 'book', fi: 'g_delivery', items: [['golivehc', 'Go-live & hypercare'], ['handover', 'Handover & Closure'], ['soldoc', 'Solution document']] },   // soldoc: user, 15 Nov 2026
+    { g: '7. Go-live & handover', sec: 'Launch and support', icon: 'book', fi: 'g_delivery', items: [['golivehc', 'Go-live & hypercare'], ['soldoc', 'Solution document'], ['handover', 'Handover & Closure']] },   // soldoc: user, 15 Nov 2026
     { g: 'Files & links', sec: 'Project', icon: 'clip', items: [['resources', 'Notes & Links'], ['docs', 'Documents & Files']] },   // docs: the project SharePoint folder, any file size (src/documents.js, 25 Nov 2026)
     { g: 'Tasks', sec: 'Launch and support', icon: 'check', items: [['tasks', 'Tasks'], ['mailtab', 'Customer mail'], ['supportdesk', 'Support Desk']] },   // Tasks back for whoever wants them (user, 2 Dec 2026); Customer mail and Support Desk stay off (src/features.js taskTools)
     { g: 'Customer View', sec: 'Share with the customer', icon: 'spark', items: [['custintro', 'Customer Introduction'], ['prepare', 'Learn & Prepare'], ['learnlib', 'Module guides']] },
@@ -175,7 +176,7 @@
     { g: 'Customer portal', sec: 'Share with the customer', icon: 'lock', items: [['integguide', 'Connecting Your Systems'], ['guide', 'Customer User Guide'], ['portal', 'Customer Portal']] },
     { g: 'Claude & tools', sec: 'Integrations & admin', icon: 'spark', items: [['claudesetup', 'Claude setup'], ['transfers', 'Transfers'], ['webframe', 'Facilio tools']] },   // Transfers: Claude's results waiting for a person to check them
     { g: 'Help', sec: 'Integrations & admin', icon: 'search', items: [['teamhelp', 'Team Guide'], ['whatsnew', "What's new"], ['feedback', 'Feedback'], ['privacy', 'Privacy & data']] },
-    { g: 'Settings', sec: 'Integrations & admin', icon: 'gear', fi: 'g_admin', items: [['settings', 'Project Settings'], ['templates', 'Templates'], ['workspace', 'Tabs & Layouts']] }
+    { g: 'Settings', sec: 'Integrations & admin', icon: 'gear', fi: 'g_admin', items: [['setup', 'Setup'], ['settings', 'Project Settings'], ['templates', 'Templates'], ['workspace', 'Tabs & Layouts']] }
   ];
   // group names used before 28 Oct 2026, so layouts saved against them land in the matching group of the menu above
   // the names on main before the regrouping, and the interim names from the unmerged #20, both point at the menu above
@@ -200,7 +201,7 @@
   V.isAgentProject = () => !!(S.project && S.project.type === 'agents');
   // REVAMP: the team menu shows only the tabs that have been built or rebuilt in the Part E revamp; every other tab stays hidden (its code, routes and data are untouched)
   // until it is rebuilt. To show a tab, add its view id to EXPOSED. Adding `alltabs=1` to the address (before the #) shows every tab again for this browser tab (for developers).
-  const EXPOSED = new Set(['pmo', 'docs', 'supportdesk', 'golivehc', 'trace', 'projdash', 'feedback', 'mailtab', 'lifecycle', 'msaintake', 'intro', 'onboarding', 'workshop', 'flow', 'modules', 'roles', 'notifications', 'rstrans', 'whiteboard', 'solmap', 'rschecks', 'mockup', 'brd', 'delivery', 'ftr', 'guides', 'handover', 'soldoc', 'slakpi', 'workspace', 'templates', 'webframe', 'privacy', 'demokit', 'tasks', 'transfers', 'governance', 'changes', 'statusrep', 'kpi', 'custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'claudesetup', 'teamhelp', 'settings', 'resources', 'seefacilio', 'dashboards', 'explore', 'whatsnew']);
+  const EXPOSED = new Set(['pmo', 'docs', 'supportdesk', 'golivehc', 'trace', 'projdash', 'feedback', 'mailtab', 'lifecycle', 'msaintake', 'intro', 'onboarding', 'workshop', 'flow', 'modules', 'roles', 'notifications', 'rstrans', 'whiteboard', 'solmap', 'rschecks', 'mockup', 'brd', 'delivery', 'ftr', 'guides', 'handover', 'soldoc', 'slakpi', 'setup', 'workspace', 'templates', 'webframe', 'privacy', 'demokit', 'tasks', 'transfers', 'governance', 'changes', 'statusrep', 'kpi', 'custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'claudesetup', 'teamhelp', 'settings', 'resources', 'seefacilio', 'dashboards', 'explore', 'whatsnew']);
   const showAllTabs = () => { try { if (/[?&]alltabs=1\b/.test(location.search)) sessionStorage.setItem('fwb_alltabs', '1'); else if (/[?&]alltabs=0\b/.test(location.search)) sessionStorage.removeItem('fwb_alltabs'); return sessionStorage.getItem('fwb_alltabs') === '1'; } catch (e) { return /[?&]alltabs=1\b/.test(location.search); } };
   const HIDE_UNBUILT_TABS = true;   // 6 Nov 2026: the earlier show-all was a demo for the developer; only the built tabs show again (Stage 1: Kick-off and Project Plan, plus Transfers where the extraction is approved and Contract for a manual upload)
   const tabOn = id => !HIDE_UNBUILT_TABS || EXPOSED.has(id) || showAllTabs();
@@ -341,6 +342,15 @@
     const groups = SETUP.map(([g, items]) => { const it = items.filter(([id, l]) => V[id] && inMenu(id) && (!q || (g + ' ' + l).toLowerCase().includes(q))); return it.length ? `<details class="su-g" open><summary>${esc(g)}</summary>${it.map(([id, l]) => `<button type="button" class="su-i${id === key ? ' on' : ''}" data-act="nav" data-view="${id}"${id === key ? ' aria-current="page"' : ''}>${esc(l)}</button>`).join('')}</details>` : ''; }).join('');
     return `<div class="su-wrap"><aside class="su-nav" aria-label="Settings">${listSearch('setupQ', 'Search settings')}${groups || '<p class="su-none">No setting matches.</p>'}</aside><div class="su-main">${body}</div></div>`;
   }
+  // Facilio Setup home (user, 13 Dec 2026, with Facilio's Setup screen: "Facilio setup has to be like this"): every settings page as a card in a 4-column
+  // grid on the grey canvas, one search over them; a card is an icon, a bold title and its pages. A Project Settings section opens on its own tab.
+  const SETUP_HOME = [['Project', 'l:gear', [['settings', 'Project details', 'project'], ['settings', 'People & access', 'access'], ['settings', 'History', 'audit']]], ['Workspace', 'l:modules', [['templates', 'Templates'], ['workspace', 'Tabs & Layouts']]], ['Integrations', 'l:spark', [['claudesetup', 'Claude setup'], ['webframe', 'Facilio tools']]]];
+  V.setup = { html() {
+    const inMenu = id => navFor().some(g => g.items.some(i => i[0] === id)); const q = String(S.ui.setupHomeQ || '').trim().toLowerCase();
+    const cards = SETUP_HOME.map(([g, ic, items]) => { const it = items.filter(([id, l]) => V[id] && inMenu(id) && (!q || (g + ' ' + l).toLowerCase().includes(q))); return it.length ? `<section class="sh-card"><h2 class="sh-t">${V.navIcon(ic)}<span>${esc(g)}</span></h2>${it.map(([id, l, t]) => `<button type="button" class="sh-l" data-act="setupGo" data-view="${id}"${t ? ` data-tab="${t}"` : ''}>${esc(l)}</button>`).join('')}</section>` : ''; }).join('');
+    return `<div class="sh-page"><h1 class="sh-h">Setup</h1>${listSearch('setupHomeQ', 'Search settings')}<div class="sh-grid">${cards || '<p class="sh-none">No setting matches.</p>'}</div></div>`;
+  } };
+  ACT.setupGo = a => { const t = a.getAttribute('data-tab'); if (t) S.ui.setTab = t; ACT.nav(a); };
   // the module tabs that do not fit the top bar move into a ⋯ menu at the end (the open tab always stays); measured again when the window is resized
   function fitTabs(tb) {
     const list = tb.querySelector('.mt-list'); if (!list) return; const old = list.querySelector('.mt-more'); if (old) old.remove(); const ts = [...list.querySelectorAll('.mt-t')]; ts.forEach(t => { t.hidden = false; });

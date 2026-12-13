@@ -1,4 +1,6 @@
 # FACILIO DELIVERY STUDIO — MASTER DESIGN SYSTEM
+
+> **13 Dec 2026: the Facilio UI kit rules come first.** Tokens, component sizes, the shell and the page patterns are in [../FACILIO-UI-KIT-2026-12-13.md](../FACILIO-UI-KIT-2026-12-13.md) (measured on a live Facilio org and taken from Facilio's DSM). Where this file disagrees with it, that file wins.
 Version 2.0 | Master visual and UX specification | Applies to Staff, Admin and Customer POV
 
 > This is the master design source for the entire Facilio Delivery Studio application. It is not a design suggestion for one page. Every POV, module, page, nested tab, modal, builder, table and workflow must use this shared visual language. Differences between POVs are permitted only where navigation, permissions, data visibility or workflow responsibilities genuinely differ.

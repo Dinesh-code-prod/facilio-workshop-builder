@@ -44,7 +44,7 @@ for (const W of WIDTHS) {
     if (lay === 'side') {
       const list = await p.evaluate(() => [...new Map(FWBViews.navFor().flatMap(g => g.items.map(i => [i[0], i[1]]))).entries()].filter(([v]) => FWBViews[v]));
       for (const [v, label] of list) {
-        if (!await p.$(`nav.sidebar .sb-item[data-view="${v}"]`)) { const t = await p.$(`nav.sidebar .sb-title[data-views*="${v}"]`); if (t) { await t.click(); await settle(400); } }
+        if (!await p.$(`nav.sidebar .sb-item[data-view="${v}"]`)) { const t = (await p.$$('nav.sidebar .sb-title[data-views]')).length && await p.evaluateHandle(v => [...document.querySelectorAll('nav.sidebar .sb-title[data-views]')].find(b => b.dataset.views.split(',').includes(v)) || null, v); const te = t && t.asElement(); if (te) { await te.click(); await settle(400); } }
         const it = await p.$(`nav.sidebar .sb-item[data-view="${v}"]`); if (!it) { if (!await p.$(`nav.sidebar .sb-title[data-views="${v}"]`)) fail(tag, `no menu entry for ${label} (${v})`); continue; }
         await it.click(); await settle(700);
         const ok = await p.evaluate(v => { const a = [...document.querySelectorAll('nav.sidebar .sb-item.active')]; return a.length === 1 && a[0].getAttribute('data-view') === v; }, v);

@@ -54,4 +54,9 @@ t('Meteor and Comet can be docked beside a page; sites that refuse framing canno
   ['ACT.wfDock =', 'ACT.wfDockClose', 'class="wf-dock-frame" title="${esc(x.title)}" src="${esc(x.url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads" allow=""', 'This site does not open inside Delivery Studio', 'data-act="wfWin"', "'popup=yes,width=' + w + ',height=' + sh + ',left=' + (sw - w) + ',top=0,noopener,noreferrer'", "'fds_tool_' + x.id", 'if (!x || !W.isAllowed(x.url)) return;', 'ACT.wfBig'].forEach(x => assert.ok(js.includes(x), x));
   const mk = read('src/mockup.js'); assert.ok(mk.includes("V.wfDockButton('meteor'") && !mk.includes("V.wfDockButton('comet')"), 'Mockup has Open Meteor here and no Comet'); const tr = read('src/guideslist.js'); assert.ok(tr.includes("V.wfDockButton('comet')") && tr.includes('data-act="mkComet"'), 'Training has Open Comet and Open Comet here');
 });
+t('every tool is in view with a short brief: All tools cards, then every site as a tab', () => {
+  W.SITES.forEach(s => assert.ok(String(s.brief || '').length > 30, s.id + ' has a brief'));
+  const js = read('src/webframe.js'); ['class="wf-apps"', 'data-v="all"', 'Open here', 'Opens in a new tab'].forEach(x => assert.ok(js.includes(x), x));
+  assert.ok(!js.includes('V.viewMenu('), 'the sites are not hidden in a dropdown');
+});
 console.log(n + ' checks passed');
