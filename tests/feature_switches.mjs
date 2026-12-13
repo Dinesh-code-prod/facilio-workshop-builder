@@ -7,8 +7,9 @@ const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log('  ok  ' + name); };
 globalThis.FWBViews = {}; await import('../src/features.js'); const V = globalThis.FWBViews;
 
-await t('the customer side, the showcase, the intros, Tickets, Support Desk, Customer mail, Tabs & Layouts and the admin Dashboard are off by default (Tasks are back, 2 Dec 2026)', () => {
-  for (const id of ['custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'custpreview', 'seefacilio', 'dashboards', 'explore', 'demokit', 'adm_discover', 'openingintro', 'roadmap', 'discoverlogin', 'loginflow', 'mailtab', 'supportdesk', 'tickets', 'workspace', 'adm_dashboard', 'cx_abc']) assert.ok(V.featureHidden(id), id + ' is hidden');
+await t('the customer side, the showcase, the intros, Tickets, Support Desk, Customer mail and the admin Dashboard are off by default (Tasks are back, 2 Dec 2026; Tabs & Layouts and its custom pages are back, 13 Dec 2026)', () => {
+  for (const id of ['custintro', 'prepare', 'learnlib', 'integguide', 'guide', 'portal', 'custpreview', 'seefacilio', 'dashboards', 'explore', 'demokit', 'adm_discover', 'openingintro', 'roadmap', 'discoverlogin', 'loginflow', 'mailtab', 'supportdesk', 'tickets', 'adm_dashboard']) assert.ok(V.featureHidden(id), id + ' is hidden');
+  for (const id of ['workspace', 'cx_abc']) assert.ok(!V.featureHidden(id), id + ' is shown');
 });
 await t('the delivery pages stay on (the switch ids never clash with a page that stays)', () => {
   for (const id of ['projdash', 'lifecycle', 'statusrep', 'msaintake', 'intro', 'onboarding', 'workshop', 'rstrans', 'rschecks', 'whiteboard', 'solmap', 'mockup', 'slakpi', 'flow', 'modules', 'roles', 'notifications', 'brd', 'governance', 'changes', 'ftr', 'uatguide', 'delivery', 'kpi', 'guides', 'golivehc', 'handover', 'soldoc', 'resources', 'docs', 'trace', 'claudesetup', 'transfers', 'webframe', 'teamhelp', 'whatsnew', 'feedback', 'privacy', 'settings', 'templates', 'welcome', 'adm_projects', 'adm_assistant']) assert.ok(!V.featureHidden(id), id + ' stays');
