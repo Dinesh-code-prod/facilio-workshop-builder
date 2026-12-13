@@ -939,3 +939,132 @@ html body .dsh-h small:not(#DS) { margin-left: 6px; font: 400 12px/18px var(--ds
   html body .iso-m.sel .iso-lift:not(#DS) { transform: translateY(-5px); }
 }
 @media (prefers-reduced-motion: reduce) { html body .iso-halo:not(#DS) { display: none; } }
+
+/* Facilio dashboard widgets (user, 13 Dec 2026: "Facilio styled dashboard", "PMO overview neat UI widgets, not clunky"). Scope .fdash: the team Dashboard
+   (src/stagedash.js teamDash) and the PMO overview (src/pmo.js). Facilio dashboard geometry: white widget cards with one hairline, a 48 px header row
+   (title 14/500, a quiet caption, the one link at the right) over a hairline, flat KPI cards (sentence-case 13 px label, 28/500 figure, 4 px bar, no icon),
+   and the seven stages as the DSM steps strip (24 px indicator, 2 px connector, blue when done). */
+html body .fdash .sd-w:not(#DS), html body .fdash .dsh-stage:not(#DS), html body .fdash .sd-life:not(#DS), html body .fdash .pm-rag:not(#DS) { background: var(--ds-page) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: none !important; }
+html body .fdash .sd-w:not(#DS) { padding: 0 !important; overflow: hidden; }
+html body .fdash .sd-w:not(#DS)::before, html body .fdash .sd-w:not(#DS)::after { display: none !important; }
+html body .fdash .sd-w > header:not(#DS) { display: flex !important; align-items: center !important; gap: 8px !important; min-height: 48px; padding: 0 16px !important; margin: 0 !important; border-bottom: 1px solid var(--ds-border) !important; background: transparent !important; }
+html body .fdash .sd-w > header h3:not(#DS) { margin: 0 !important; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; letter-spacing: 0 !important; white-space: nowrap; }
+html body .fdash .sd-w > header > span:not(#DS) { flex: 1; min-width: 0; font: 400 12px/18px var(--ds-body) !important; color: var(--ds-muted) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left !important; }
+html body .fdash .sd-w > header .sd-go:not(#DS) { margin-left: auto; padding: 4px 0 !important; border: 0 !important; background: none !important; font: 500 13px/20px var(--ds-head) !important; color: var(--ds-blue) !important; white-space: nowrap; box-shadow: none !important; outline: 0; border-radius: 0 !important; }
+html body .fdash .sd-w > .sd-b:not(#DS) { padding: 16px !important; }
+html body .fdash .sd-w > .sd-b > .tbl-wrap:not(#DS) { margin: -16px !important; border: 0 !important; border-radius: 0 !important; }
+html body .fdash .sd-w .tbl:not(#DS) th { background: var(--ds-canvas) !important; font: 500 13px/18px var(--ds-head) !important; color: var(--ds-muted) !important; text-transform: none !important; letter-spacing: 0 !important; height: 40px; }
+html body .fdash .sd-w .tbl:not(#DS) td { font: 400 13px/20px var(--ds-body) !important; color: var(--ds-ink) !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+html body .fdash .sd-w .tbl td:first-child:not(#DS) { white-space: nowrap; }
+html body .fdash .sd-grid:not(#DS) { gap: 16px !important; margin-top: 16px !important; }
+/* KPI cards */
+html body .fdash .sd-kpis:not(#DS) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; gap: 16px !important; margin: 16px 0 !important; }
+html body .fdash .sd-kpi:not(#DS) { display: flex !important; flex-direction: column !important; gap: 4px !important; padding: 16px !important; min-height: 0 !important; background: var(--ds-page) !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: none !important; text-align: left !important; }
+html body .fdash .sd-kpi .sd-ki:not(#DS) { display: none !important; }
+html body .fdash .sd-kpi .sd-kl:not(#DS) { order: 0; font: 400 13px/18px var(--ds-body) !important; color: var(--ds-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body .fdash .sd-kpi .sd-kv:not(#DS) { order: 1; font: 500 28px/36px var(--ds-head) !important; color: var(--ds-ink) !important; letter-spacing: 0 !important; }
+html body .fdash .sd-kpi .sd-ks:not(#DS) { order: 2; font: 400 12px/18px var(--ds-body) !important; color: var(--ds-muted) !important; }
+html body .fdash .sd-kpi .sd-kb:not(#DS) { order: 3; display: block !important; height: 4px !important; margin-top: 8px !important; border-radius: 2px !important; background: var(--ds-muted-fill) !important; overflow: hidden; }
+html body .fdash .sd-kpi .sd-kb u:not(#DS) { display: block !important; height: 100% !important; border-radius: 2px !important; background: var(--ds-blue) !important; }
+/* the seven stages: DSM steps strip */
+html body .fst-list:not(#DS) { display: flex; margin: 0; padding: 20px 16px 16px; list-style: none; }
+html body .fst:not(#DS) { position: relative; flex: 1 1 0; min-width: 0; }
+html body .fst + .fst:not(#DS)::before { content: ""; position: absolute; top: 15px; right: calc(50% + 18px); left: calc(-50% + 18px); height: 2px; border-radius: 1px; background: var(--ds-border-strong); }
+html body .fst.done + .fst:not(#DS)::before, html body .fst.done + .fst.now:not(#DS)::before { background: var(--ds-blue); }
+html body .fst > button:not(#DS) { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 4px 4px 8px; border: 0; border-radius: var(--ds-r-ctl); background: none; cursor: pointer; text-align: center; }
+html body .fst > button:hover:not(#DS) { background: var(--ds-subtle); }
+html body .fst > button:focus-visible:not(#DS) { outline: 2px solid var(--ds-blue); outline-offset: 2px; }
+html body .fst.sel > button:not(#DS) { background: var(--ds-selected); }
+html body .fst-i:not(#DS) { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--ds-border-strong); background: var(--ds-page); font: 500 12px/1 var(--ds-head); color: var(--ds-muted); }
+html body .fst.done .fst-i:not(#DS) { border-color: var(--ds-blue); background: var(--ds-blue); color: #fff; }
+html body .fst.now .fst-i:not(#DS) { border: 2px solid var(--ds-blue); color: var(--ds-blue); box-shadow: 0 0 0 4px var(--ds-info-bg); }
+html body .fst.blocked .fst-i:not(#DS) { border-color: var(--ds-bad); color: var(--ds-bad); }
+html body .fst-t:not(#DS) { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+html body .fst-t b:not(#DS) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: 500 13px/18px var(--ds-head) !important; color: var(--ds-ink); max-width: 100%; overflow: hidden; }
+html body .fst-t small:not(#DS) { font: 400 12px/16px var(--ds-body); color: var(--ds-muted); white-space: nowrap; }
+html body .fst-t em:not(#DS) { margin-top: 2px; padding: 0 6px; border-radius: var(--ds-r-badge); background: var(--ds-blue); color: #fff; font: 500 11.5px/18px var(--ds-head); font-style: normal; }
+html body .fst.now .fst-t b:not(#DS), html body .fst.sel .fst-t b:not(#DS) { color: var(--ds-blue); }
+/* the stage panel and the 12-step lifecycle as widgets */
+html body .fdash .dsh-stage:not(#DS) { padding: 0 0 16px !important; }
+html body .fdash .dsh-stage > header:not(#DS) { align-items: center !important; min-height: 56px; padding: 8px 16px !important; margin: 0 0 16px !important; border-bottom: 1px solid var(--ds-border); }
+html body .fdash .dsh-stage > :not(header):not(#DS) { margin-left: 16px !important; margin-right: 16px !important; }
+html body .fdash .dsh-stage .sd-kpis:not(#DS) { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important; }
+html body .fdash .dsh-stage .sd-kpi:not(#DS) { background: var(--ds-canvas) !important; border-color: transparent !important; }
+html body .fdash .sd-life:not(#DS) { padding: 0 0 16px !important; margin: 0 0 16px !important; }
+html body .fdash .sd-life > header:not(#DS) { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; margin: 0 0 8px; border-bottom: 1px solid var(--ds-border); }
+html body .fdash .sd-life > header h3:not(#DS) { margin: 0; font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body .fdash .sd-life .sd-steps:not(#DS), html body .fdash .sd-life .sd-prog:not(#DS) { margin-left: 16px !important; margin-right: 16px !important; }
+html body .fdash .sd-step b:not(#DS) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; min-height: 32px; overflow: hidden; white-space: normal; font: 500 12px/16px var(--ds-head) !important; }
+html body .fdash .btn.ghost:not(#DS) { color: var(--ds-blue) !important; }
+html body .fdash .sd-step small:not(#DS) { white-space: nowrap; font: 400 11.5px/16px var(--ds-body) !important; color: var(--ds-muted) !important; }
+/* PMO status widget: a status chip and the reasons, no coloured side bar */
+html body .fdash .pm-rag:not(#DS) { padding: 16px !important; margin: 0 0 16px !important; border-left-width: 1px !important; gap: 12px 24px !important; }
+html body .fdash .pm-rag > div:first-child:not(#DS) { flex-direction: column; align-items: flex-start !important; gap: 4px !important; }
+html body .fdash .pm-rag > div:first-child b:not(#DS) { display: inline-flex; align-items: center; gap: 6px; order: 1; padding: 2px 8px; border-radius: var(--ds-r-badge); font: 500 13px/20px var(--ds-head) !important; }
+html body .fdash .pm-rag > div:first-child small:not(#DS) { order: 0; font: 400 12px/18px var(--ds-body); color: var(--ds-muted); }
+html body .fdash .pm-rag .pm-dot:not(#DS) { display: none; }
+html body .fdash .pm-rag.pm-bad > div:first-child b:not(#DS) { background: var(--ds-bad-bg); color: var(--ds-bad); }
+html body .fdash .pm-rag.pm-warn > div:first-child b:not(#DS) { background: var(--ds-warn-bg); color: var(--ds-warn); }
+html body .fdash .pm-rag.pm-ok > div:first-child b:not(#DS) { background: var(--ds-ok-bg); color: var(--ds-ok); }
+html body .fdash .pm-why:not(#DS) { font: 400 13px/20px var(--ds-body) !important; color: var(--ds-text2) !important; }
+html body .fdash .pm-why ul:not(#DS) { margin: 6px 0 0 !important; }
+html body .fdash .pm-heat i:not(#DS) { border-radius: var(--ds-r-badge) !important; font: 500 14px/20px var(--ds-head) !important; padding: 8px 0 !important; }
+html body .fdash .dsh-date:not(#DS) { margin-bottom: 28px !important; }
+
+/* Assistant voice recording bar (user, 13 Dec 2026: "let us know the system is capturing our voice", chat-app style; src/assistant.js recBar): one row above
+   the message box while the mic is on: clear (trash), a pulsing red dot and the time, the live sound level, what it is doing in words, the language and Done. */
+html body #asst .as-rec:not(#DS) { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 6px 6px 4px; border: 1px solid var(--ds-bad-bd); border-radius: 22px; background: var(--ds-bad-bg); }
+html body #asst .as-rec-x:not(#DS) { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-muted); cursor: pointer; }
+html body #asst .as-rec-x:hover:not(#DS) { background: #fff; color: var(--ds-bad); }
+html body #asst .as-rec-dot:not(#DS) { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #DD3B3B; }
+html body #asst .as-rec-t:not(#DS) { min-width: 34px; font: 500 13px/20px var(--ds-head); font-variant-numeric: tabular-nums; color: var(--ds-bad); }
+html body #asst .as-rec-w:not(#DS) { display: flex; align-items: center; gap: 2px; height: 22px; flex: 0 1 96px; min-width: 40px; }
+html body #asst .as-rec-w i:not(#DS) { flex: 1; height: 100%; border-radius: 2px; background: #DD3B3B; opacity: .75; transform: scaleY(.15); transform-origin: center; transition: transform 90ms linear; }
+html body #asst .as-rec-l:not(#DS) { flex: 1 1 auto; min-width: 0; font: 400 12px/18px var(--ds-body); color: var(--ds-text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #asst .as-rec-lang:not(#DS) { flex: none; height: 28px; width: auto; max-width: 150px; padding: 0 6px; border: 1px solid var(--ds-border-strong); border-radius: var(--ds-r-ctl); background: #fff; font: 400 12px/1 var(--ds-body); color: var(--ds-ink); }
+html body #asst .as-rec-ok:not(#DS) { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--ds-blue); color: #fff; font: 500 13px/1 var(--ds-head); cursor: pointer; }
+html body #asst .as-rec-ok:hover:not(#DS) { background: var(--ds-deep); }
+html body #asst .as-rec-tip:not(#DS) { margin: -2px 0 6px 12px; font: 400 12px/16px var(--ds-body); color: var(--ds-muted); }
+@keyframes asRecDot { 50% { opacity: .25; } }
+@keyframes asRecIdle { 0%, 100% { transform: scaleY(.15); } 50% { transform: scaleY(.55); } }
+@media (prefers-reduced-motion: no-preference) {
+  html body #asst .as-rec-dot:not(#DS) { animation: asRecDot 1.2s ease-in-out infinite; }
+  html body #asst .as-rec:not(.live) .as-rec-w i:not(#DS) { animation: asRecIdle 1.1s ease-in-out infinite; }
+  html body #asst .as-rec:not(.live) .as-rec-w i:nth-child(3n+1):not(#DS) { animation-delay: .15s; }
+  html body #asst .as-rec:not(.live) .as-rec-w i:nth-child(3n+2):not(#DS) { animation-delay: .35s; }
+}
+
+/* Account menu (user, 13 Dec 2026, "fix this ui section"): one header with the photo, name, mail and role; photo actions as quiet blue links; the menu format
+   as a label and a small switch on one row; plain 36 px items; Sign out at the foot. */
+html body #userPop:not(#DS) { width: 288px !important; padding: 6px !important; border: 1px solid var(--ds-border) !important; border-radius: var(--ds-r-card) !important; box-shadow: var(--ds-sh-float) !important; }
+html body #userPop .um-card:not(#DS) { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 12px; padding: 10px 10px 12px !important; margin: 0 0 4px !important; border-bottom: 1px solid var(--ds-border) !important; }
+html body #userPop .um-card .avatar:not(#DS) { flex: none; width: 40px !important; height: 40px !important; font: 500 14px/40px var(--ds-head) !important; }
+html body #userPop .um-who:not(#DS) { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+html body #userPop .um-who b:not(#DS) { font: 500 14px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
+html body #userPop .um-who > span:not(#DS) { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/18px var(--ds-body) !important; color: var(--ds-muted) !important; }
+html body #userPop .um-who em:not(#DS) { margin-top: 4px; padding: 0 6px; border-radius: var(--ds-r-badge); background: var(--ds-info-bg); color: var(--ds-blue); font: 500 12px/20px var(--ds-head); font-style: normal; }
+html body #userPop .um-pl:not(#DS) { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; }
+html body #userPop .um-link:not(#DS) { padding: 0; border: 0; background: none; font: 500 12px/18px var(--ds-head); color: var(--ds-blue); cursor: pointer; }
+html body #userPop .um-link:hover:not(#DS) { text-decoration: underline; }
+html body #userPop .um-i:not(#DS) { display: flex !important; align-items: center; width: 100% !important; height: 36px !important; padding: 0 10px !important; border: 0 !important; border-radius: var(--ds-r-ctl) !important; background: none !important; font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; text-align: left !important; }
+html body #userPop .um-i:hover:not(#DS), html body #userPop .um-i:focus-visible:not(#DS) { background: var(--ds-subtle) !important; }
+html body #userPop .um-out:not(#DS) { color: var(--ds-bad) !important; }
+html body #userPop .um-lay:not(#DS) { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px !important; margin: 4px 0 !important; border-top: 1px solid var(--ds-border) !important; border-bottom: 0 !important; }
+html body #userPop .um-lay > span:not(#DS) { font: 400 14px/20px var(--ds-body) !important; color: var(--ds-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #userPop .um-sep:not(#DS) { height: 1px; margin: 4px 0 !important; background: var(--ds-border) !important; }
+
+/* Side menus (user, 13 Dec 2026: "side panel getting crushed", "both sidebars"): the icon rail is the flat Facilio rail again: 56 px, full height, one hairline,
+   no floating card inside it (an older layer drew a 50 px rounded card that clipped the 56 px buttons and their counts); counts sit at the top right of the
+   32 px square. The text menu: the search field fits the column, items 14/400 (the open one 500), section titles 12/500 grey. */
+html body.nav-top .shell > nav.sidebar:not(#DS) { box-sizing: border-box !important; width: 56px !important; min-width: 56px !important; max-width: 56px !important; overflow-x: hidden !important; }
+html body.in-proj nav.sidebar .rl:not(#DS) { display: flex !important; flex-direction: column !important; align-items: center !important; width: 100% !important; height: auto !important; gap: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+html body.in-proj nav.sidebar .rl-b:not(#DS) { position: relative !important; flex: none; }
+html body.in-proj nav.sidebar .rl-b .rl-n:not(#DS) { top: 1px !important; right: 6px !important; bottom: auto !important; min-width: 16px !important; height: 16px !important; padding: 0 4px !important; border: 2px solid #fff !important; border-radius: 8px !important; font: 500 10px/12px var(--ds-head) !important; box-sizing: border-box !important; }
+html body.in-proj nav.sidebar .rl-sep:not(#DS) { width: 24px !important; height: 1px !important; margin: 6px auto !important; background: var(--ds-border) !important; }
+html body:not(.nav-top) nav.sidebar .search:not(#DS) { box-sizing: border-box !important; width: 100% !important; }
+html body:not(.nav-top) nav.sidebar .search input:not(#DS) { box-sizing: border-box !important; width: 100% !important; max-width: 100% !important; }
+html body:not(.nav-top) nav.sidebar .sb-item:not(#DS) { font: 400 13px/20px var(--ds-body) !important; color: var(--ds-ink) !important; }
+html body:not(.nav-top) nav.sidebar .sb-item.active:not(#DS) { font-weight: 500 !important; color: var(--ds-deep) !important; }
+html body:not(.nav-top) nav.sidebar .sb-sec:not(#DS) { font: 500 12px/16px var(--ds-head) !important; color: var(--ds-muted) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html body #userPop .um-card .avatar:not(#DS) { border-radius: 50% !important; overflow: hidden; }
+html body:not(.nav-top) nav.sidebar .sb-title:not(#DS), html body:not(.nav-top) nav.sidebar .sb-title span:not(#DS) { font: 500 13px/20px var(--ds-head) !important; color: var(--ds-ink) !important; }
