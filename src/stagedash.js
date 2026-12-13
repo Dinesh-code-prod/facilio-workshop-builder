@@ -95,7 +95,7 @@
       const done = x.i < p.cur, cur = x.i === p.cur, late = cur && x.end && x.end < today;
       const state = done ? 'done' : cur ? (late ? 'late' : 'now') : 'next';
       const tab = cust() ? '' : ({ 1: 'kickoff', 2: 'req', 3: 'brd', 4: 'build', 5: 'build', 7: 'live', 8: 'handover' })[V.stageOfStep ? V.stageOfStep(x.i) : 0];   // a step opens the dashboard tab of its stage
-      return `<li class="sd-step ${state}" style="--i:${x.i}"${tab ? ` data-act="sdTab" data-v="${tab}" role="button" tabindex="0" title="Open the dashboard of this stage"` : ''}>${cur ? `<em class="sd-here">${late ? 'Behind' : 'You are here'}</em>` : ''}<span class="sd-n">${done ? '✓' : x.i + 1}</span><b>${esc(x.title)}</b><small>${x.start ? esc(fd(x.start)) + (x.end ? ' – ' + esc(fd(x.end)) : '') : 'No dates yet'}</small></li>`;
+      return `<li class="sd-step ${state}" style="--i:${x.i}"${tab ? ` data-act="sdTab" data-v="${tab}" role="button" tabindex="0" title="Open the dashboard of this stage"` : ''}>${cur ? `<em class="sd-here">${late ? 'Behind' : 'You are here'}</em>` : ''}<span class="sd-n">${done ? '✓' : x.i + 1}</span><b title="${esc(x.title + (x.start ? ': ' + fd(x.start) + (x.end ? ' – ' + fd(x.end) : '') : ''))}">${esc(x.title)}</b><small>${x.start ? esc(fd(x.start)) : 'No dates'}</small></li>`;   // one short date per step keeps 12 steps on one line; the full range is in the tooltip
     }).join('');
     return `<section class="sd-life" aria-label="Project health lifecycle"><header><h3>Project health lifecycle</h3><span class="sd-chip ${tn}">${!st.n ? 'No dated plan yet' : gv >= 0 ? (gv ? gv + ' points ahead of plan' : 'On plan') : -gv + ' points behind plan'}</span><span class="sd-sub">${p.cur >= 0 ? 'Step ' + (p.cur + 1) + ' of 12 · ' + esc(p.info[p.cur].title) : 'Plan not started'}</span></header><ol class="sd-steps" style="--cur:${Math.max(p.cur, 0)}">${cells}</ol>${st.n ? `<div class="sd-prog"><span>Done ${st.actual}%</span><i><u style="width:${st.planned}%"></u><em style="width:${st.actual}%"></em></i><span>Planned ${st.planned}%</span></div>` : ''}</section>`;
   }
@@ -233,7 +233,17 @@
     const head = `<div class="page-header"><div class="t"><h1>Project dashboard</h1><p>${esc([p.customer, p.name].filter(Boolean).join(' · '))}</p></div></div>`;
     // motion plays on arriving at the page and when the stage picked or the loaded records change; an ordinary re-render (a save, a poll) keeps the page still
     const key = p.id + '|' + sel + '|' + !!(V.lifeStages && V.lifeStages()), anim = S.ui.dshKey !== key || !(root.document && root.document.querySelector('.page-body.dsh')); S.ui.dshKey = key; if (anim) setTimeout(dshCount, 40);
-    return head + `<div class="page-body dsh${anim ? ' dsh-anim' : ''}"><section class="card jr-static" aria-label="Delivery journey"><div class="card-b">${V.isoJourney({ mode: 'team', select: true, sel })}</div></section><div class="sd-kpis dsh-kpis">${kp(tiles, '#0024D6')}</div>${stagePanel(sel, c)}</div>`;
+    return head + `<div class="page-body dsh fdash${anim ? ' dsh-anim' : ''}">${stageSteps(st7, sel)}<div class="sd-kpis dsh-kpis">${kp(tiles, '#0024D6')}</div>${stagePanel(sel, c)}${taskRisk()}</div>`;
+  }
+  // the seven stages as a Facilio steps strip (dsm f-steps geometry: 24 px indicator, 2 px connector, blue when done); a step picks the stage panel below
+  // Tasks & risks (deploy 566) under the stage panel, so the one-page Dashboard keeps the task and risk charts the tabbed page had
+  function taskRisk() { if (!V.taskCharts) return ''; try { return '<h2 class="dsh-h dsh-tk">Tasks &amp; risks</h2>' + V.taskCharts(); } catch (e) { console.error(e); return ''; } }
+  function stageSteps(st7, sel) {
+    if (!st7.length) return '';
+    const done = st7.filter(s => s.status && s.status.state === 'done').length, nw = st7.find(s => s.now);
+    const li = st7.map((s, i) => { const state = s.status ? s.status.state : 'none', d = state === 'done';
+      return `<li class="fst${d ? ' done' : ''}${s.now ? ' now' : ''}${state === 'blocked' ? ' blocked' : ''}${i === sel ? ' sel' : ''}"><button type="button" data-act="dashStage" data-i="${i}" aria-pressed="${i === sel}" title="${esc(s.status ? s.status.detail : 'Show this stage below')}"><span class="fst-i" aria-hidden="true">${d ? '✓' : s.n}</span><span class="fst-t"><b>${esc(s.name)}</b><small>${s.when ? esc(fd(s.when.start)) : 'No dates yet'}</small>${s.now ? '<em>Now</em>' : ''}</span></button></li>`; }).join('');
+    return `<section class="sd-w fst-w" aria-label="Delivery stages"><header><h3>Delivery stages</h3><span>${done} of ${st7.length} complete${nw ? ' · now in stage ' + nw.n + ', ' + esc(nw.name) : ''}</span><button type="button" class="sd-go" data-act="nav" data-view="lifecycle">Project cycle <i aria-hidden="true">→</i></button></header><ol class="fst-list">${li}</ol></section>`;
   }
   // the figures count up from 0 (700 ms, easing out); the real figure is always written last, also when frames never ran (a hidden tab)
   function dshCount() {

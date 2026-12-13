@@ -328,22 +328,48 @@
   // voice (user, 16 Nov 2026): the mic turns speech into text in the message box with the browser's own speech service (Chrome or Edge); the person reads it and sends.
   // Windows + H (Windows dictation) works in the box too, in any browser.
   const SRec = () => (typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null);
-  let rec = null;
-  const micOff = () => { if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) { } } const b = document.getElementById('asMic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.title = 'Speak'; } };
+  // recording (user, 13 Dec 2026, "let us know the system is capturing our voice, like a chat app"): while the mic is on, a bar above the box shows a
+  // red dot, the time, a live sound level from the microphone and Done; the trash clears what was heard and keeps listening, and so does saying "clear that".
+  // Accuracy: the language is chosen in the bar (kept on this computer), delivery terms are fixed after hearing and given to the browser as hints where it takes them (src/micwords.js).
+  let rec = null, meter = null, micT = null, t0 = 0, base = '', kept = '', fin = '', cut = 0, nRes = 0;
+  const MW = () => root.FWBMicWords || { TERMS: [], fix: t => t, isClear: () => false };
+  const LANGS = [['en-IN', 'English (India)'], ['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['ar-SA', 'Arabic']];
+  const micLang = () => { let v = ''; try { v = localStorage.getItem('fwb_mic_lang') || ''; } catch (e) { } if (v) return v; const nl = navigator.language || 'en-US'; let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { } return /^en/i.test(nl) && /Calcutta|Kolkata/.test(tz) ? 'en-IN' : nl; };
+  const names = () => [S.project && S.project.name, S.project && S.project.customer].filter(Boolean);
+  const TRASH = '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M8 6V4.5h4V6M6 6l.7 10h6.6L14 6M8.5 9v4.5M11.5 9v4.5"/></svg>';
+  const recBar = () => { const L = micLang(), opts = LANGS.some(x => x[0] === L) ? LANGS : LANGS.concat([[L, L]]);
+    return '<div class="as-rec" id="asRec" role="status" aria-live="polite"><button type="button" class="as-rec-x" data-act="asstMicClear" title="Clear what was heard and keep listening" aria-label="Clear what was heard">' + TRASH + '</button><span class="as-rec-dot" aria-hidden="true"></span><span class="as-rec-t" id="asRecT">0:00</span><span class="as-rec-w" id="asRecW" aria-hidden="true">' + '<i></i>'.repeat(16) + '</span><span class="as-rec-l" id="asRecL">Listening, speak now</span><select class="as-rec-lang" id="asRecLang" data-change="asstMicLang" aria-label="Speech language">' + opts.map(x => '<option value="' + esc(x[0]) + '"' + (x[0] === L ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select><button type="button" class="as-rec-ok" data-act="asstMic">Done</button></div><p class="as-rec-tip" id="asRecTip">Say "clear that" to start again. Check the words, then press Send.</p>'; };
+  const recEl = id => document.getElementById(id);
+  const micTick = () => { if (!rec) return;
+    if (!recEl('asRec')) { const row = document.querySelector('#asst .as-crow'); if (row) row.insertAdjacentHTML('beforebegin', recBar()); }   // a repaint of the panel puts the bar back
+    const sec = Math.floor((Date.now() - t0) / 1000), T = recEl('asRecT'); if (T) T.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    const W = recEl('asRecW'); if (W && meter) { meter.a.getByteFrequencyData(meter.d); const bars = W.children; for (let i = 0; i < bars.length; i++) bars[i].style.transform = 'scaleY(' + (0.12 + meter.d[(i + 1) % meter.d.length] / 255 * 0.88).toFixed(2) + ')'; } };
+  const meterOn = () => { const md = navigator.mediaDevices; if (!md || !md.getUserMedia || !(root.AudioContext || root.webkitAudioContext)) return;   // no meter: the bars keep their gentle idle motion
+    md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(stream => { if (!rec) { stream.getTracks().forEach(t => t.stop()); return; }
+      const C = new (root.AudioContext || root.webkitAudioContext)(), an = C.createAnalyser(); an.fftSize = 64; C.createMediaStreamSource(stream).connect(an); meter = { stream, C, a: an, d: new Uint8Array(an.frequencyBinCount) }; const el = recEl('asRec'); if (el) el.classList.add('live'); }).catch(() => { }); };
+  const showTake = interim => { const box = recEl('asM'); if (!box) return; const t = MW().fix((base + kept + fin + (interim || '')).replace(/\s+/g, ' ').replace(/^\s+/, ''), names()); box.value = (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 4000); box.scrollTop = box.scrollHeight;
+    const l = recEl('asRecL'); if (l) l.textContent = interim ? 'Hearing you' : 'Listening, speak now'; };
+  const micOff = () => { if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) { } } clearInterval(micT); micT = null;
+    if (meter) { try { meter.stream.getTracks().forEach(t => t.stop()); meter.C.close(); } catch (e) { } meter = null; }
+    ['asRec', 'asRecTip'].forEach(id => { const el = recEl(id); if (el) el.remove(); });
+    const b = recEl('asMic'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.title = 'Speak'; } };
+  V.ACT.asstMicClear = () => { kept = ''; fin = ''; cut = nRes; showTake(''); const l = recEl('asRecL'); if (l) l.textContent = 'Cleared, speak again'; const box = recEl('asM'); if (box) box.focus(); };
+  V.ACT.asstMicLang = el => { try { localStorage.setItem('fwb_mic_lang', el.value); } catch (e) { } if (rec) { micOff(); V.ACT.asstMic(); } };
   V.ACT.asstMic = () => {
     if (rec) { micOff(); return; }
-    const R = SRec(), box = document.getElementById('asM'); if (!R || !box) { V.toast('This browser cannot turn speech into text. Use Chrome or Edge, or press Windows + H.', 6000, true); return; }
-    const r = new R(), nl = navigator.language || 'en-US';
-    // accuracy (user, 18 Nov 2026): Indian English model for an English browser on India time; best of 3 guesses; keeps listening through pauses
-    let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
-    r.lang = /^en/i.test(nl) && /Calcutta|Kolkata/.test(tz) ? 'en-IN' : nl; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
-    let start = box.value ? box.value.replace(/\s*$/, ' ') : '';
+    const R = SRec(), box = recEl('asM'); if (!R || !box) { V.toast('This browser cannot turn speech into text. Use Chrome or Edge, or press Windows + H.', 6000, true); return; }
+    const r = new R(); r.lang = micLang(); r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    try { if (root.SpeechRecognitionPhrase && 'phrases' in r) r.phrases = MW().TERMS.concat(names()).map(t => new root.SpeechRecognitionPhrase(t, 5)); } catch (e) { }   // contextual hints, only in browsers that have them
+    base = box.value ? box.value.replace(/\s*$/, ' ') : ''; kept = ''; fin = ''; cut = 0; nRes = 0;
     const best = x => x.isFinal ? Array.from(x).reduce((a, b) => (b.confidence || 0) > (a.confidence || 0) ? b : a, x[0]).transcript : x[0].transcript;
-    r.onresult = e => { const t = (start + Array.from(e.results).map(best).join('')).replace(/\s+/g, ' ').replace(/^\s+/, ''); box.value = (t.charAt(0).toUpperCase() + t.slice(1)).slice(0, 4000); };
-    r.onerror = e => { if (e.error === 'no-speech' && box.value.trim()) return; micOff(); V.toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it with the icon in the address bar, then press the mic again. Windows + H also types what you say.' : e.error === 'no-speech' ? 'No speech heard. Press the mic and speak.' : 'Speech to text stopped (' + e.error + '). Windows + H also types what you say.', 7000, e.error !== 'no-speech'); };
-    r.onend = () => { if (rec !== r) return; start = box.value ? box.value.replace(/\s*$/, ' ') : ''; try { r.start(); } catch (e) { micOff(); } };   // the browser stops after a pause; carry on until the person presses Stop or Send
+    r.onresult = e => { const res = Array.from(e.results); nRes = res.length; let f = '', interim = '';
+      for (let i = cut; i < res.length; i++) { const w = best(res[i]); if (res[i].isFinal) { if (MW().isClear(w)) { kept = ''; f = ''; cut = i + 1; continue; } f += w; } else interim += w; }
+      fin = f; showTake(interim); };
+    r.onerror = e => { if (e.error === 'no-speech' && rec === r) return; micOff(); V.toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'The microphone is blocked. Allow it with the icon in the address bar, then press the mic again. Windows + H also types what you say.' : 'Speech to text stopped (' + e.error + '). Windows + H also types what you say.', 7000, true); };
+    r.onend = () => { if (rec !== r) return; kept += fin; fin = ''; cut = 0; nRes = 0; try { r.start(); } catch (e) { micOff(); } };   // the browser stops after a pause; carry on until Done or Send
     try { r.start(); } catch (e) { V.toast('Could not start the microphone. Windows + H also types what you say.', 6000, true); return; }
-    rec = r; spoke = true; const b = document.getElementById('asMic'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.title = 'Stop'; } box.focus();   // spoken words are read back before a change is sent
+    rec = r; spoke = true; t0 = Date.now(); const b = recEl('asMic'); if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); b.title = 'Stop'; }
+    micTick(); micT = setInterval(micTick, 90); meterOn(); box.focus();   // spoken words are read back before a change is sent
   };
   V.ACT.asstSend = a => V.busy(a, async () => {
     micOff();
