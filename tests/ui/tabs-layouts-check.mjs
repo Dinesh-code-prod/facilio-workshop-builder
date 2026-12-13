@@ -14,6 +14,7 @@ await p.goto(BASE + '/'); await p.waitForSelector('[data-act]');
 const newProject = name => p.evaluate(async name => { const r = await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, customer: 'Acme' }) }); return (await r.json()).project.id; }, name);
 const pid = await newProject('Layouts test');
 await p.evaluate(async pid => { await fetch(`/api/fn/api/projects/${pid}/members`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'viewer.person@facilio.com', role: 'viewer' }) }); }, pid);
+const navWas = await p.evaluate(() => window.FWBViews.navPref('staff')); await p.evaluate(() => window.FWBViews.setNavPref('side', 'staff'));   // the Text format draws the side menu these checks read (fwb_navpos alone no longer picks it); put back at the end
 await p.goto(BASE + `/#/p/${pid}/workspace`); await p.reload(); await p.waitForSelector('.tl-grid'); await p.waitForTimeout(600);
 const menu = () => p.evaluate(() => window.FWBViews.navFor().flatMap(g => g.items.map(i => i[0])));   // the side menu draws only the open group's pages, so read the menu it draws from
 const groups = () => p.evaluate(() => window.FWBViews.navFor().map(g => [g.g, g.items.map(i => i[0])]));
@@ -110,4 +111,5 @@ check('old layout: labels, hidden tabs and an extra (empty) group are kept', !(a
 const pp = await b.newPage({ viewport: { width: 390, height: 844 } }); await pp.goto(BASE + `/#/p/${pid}/workspace`); await pp.reload(); await pp.waitForSelector('.tl-grid', { timeout: 15000 }).catch(() => { });
 check('phone: no sideways scrolling on Tabs & Layouts', await pp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth <= 1)); await pp.screenshot({ path: `${OUT}/tabs-layouts-phone.png` }); await pp.close();
 check('no page errors', !errs.length, errs.slice(0, 2).join(' | '));
+await p.evaluate(v => window.FWBViews.setNavPref(v, 'staff'), navWas).catch(() => { });
 console.log(`${res.filter(Boolean).length}/${res.length} checks passed`); await b.close();

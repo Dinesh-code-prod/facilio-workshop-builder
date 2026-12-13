@@ -266,6 +266,7 @@
     if ((S.ui.view === 'onboarding' || (S.ui.view === 'transcripts' && S.ui.reqTab === 'onboarding')) && S.ui.onbTab === 'excel' && document.getElementById('onbFrame')) return; // keep the embedded tool alive: re-rendering would reload it
     if (V.wfKeep && V.wfKeep()) { const sb = document.querySelector('.sidebar'); if (sb) { sb.innerHTML = navHtml(); render._sb = null; } return; } // a Facilio tools frame is open on the same site: re-rendering would reload it
     const main = document.querySelector('.main'); const scroll = main ? main.scrollTop : 0;
+    const se = document.scrollingElement; const winY = se ? se.scrollTop : 0, docH = se ? se.scrollHeight : 0;   // the window is what scrolls (masterds.css): keep its place too
     const active = document.activeElement; const activeBind = active && active.getAttribute && active.getAttribute('data-bind'); const caret = active && active.selectionStart;
     // typing in a box that saves itself on blur (the BRD paper, guide documents): a redraw removes it and Chromium fires no blur, so the words were lost (QA 1 Dec 2026).
     // Save it now, before the page is drawn from the data, and put the caret back at its end after the redraw.
@@ -290,6 +291,9 @@
     render._pk = pk; render._mainH = mainH; render._nb = nbH; render._sb = sbH; { const tb = document.getElementById('nbTabs'); if (tb) { const h = modTabsHtml(); if (render._tb !== h || !tb.firstChild) { tb.innerHTML = h; render._tb = h; } fitTabs(tb); } }   // Facilio: the module tabs sit in the top bar (Icons format)
     { const nb = document.querySelector('header.navbar'); if (nb) document.documentElement.style.setProperty('--nb-h', nb.offsetHeight + 'px'); }   // the shell and the menu fill the window under the real top bar (masterds.css); a fixed 56 px left every page 4 px taller than the window
     const m = document.querySelector('.main'); if (m) m.scrollTop = scroll; const sbNew = document.querySelector('.sidebar'); if (sbNew) sbNew.scrollTop = sbTop;
+    // jump (user, 13 Dec 2026: "clicking button making the pages go up and down"): a redraw of the same page is briefly shorter while its data loads, so the
+    // browser pulled the window up and let it fall back when the data came. Hold the old height and the old place until the redraws settle; a new page starts at the top.
+    if (se) { if (same) { app.style.minHeight = docH + 'px'; se.scrollTop = winY; clearTimeout(render._mh); render._mh = setTimeout(() => { app.style.minHeight = ''; }, 700); } else { clearTimeout(render._mh); app.style.minHeight = ''; se.scrollTop = 0; } }
     if (view.mount) try { view.mount(); } catch (e) { console.error(e); }
     ceBack();
     if (V.listTools) try { V.listTools.apply(); } catch (e) { console.error(e); }   // count, column settings and column search on list tables (src/listtools.js)
