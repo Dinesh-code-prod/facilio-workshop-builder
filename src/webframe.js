@@ -9,8 +9,8 @@
   const current = view => (view === 'supportdesk' ? W.siteById('support-desk') : W.siteById(S.ui.wfSite)) || W.SITES[0];
   // every tool stays in view (user, 13 Dec 2026: "make sure they don't be hidden"): All tools is a card per site with what it does and where it opens; an open site keeps every site as a tab
   const overview = view => view === 'webframe' && !W.siteById(S.ui.wfSite);
-  const newTab = s => `<a class="btn${s.framed === false ? ' primary' : ''}" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab</a>`;
-  const card = s => `<section class="wf-app"><h2>${esc(s.title)}</h2><p>${esc(s.brief || s.note)}</p><p class="wf-where">${s.framed === false ? 'Opens in a new tab (it does not open inside the Studio)' : 'Opens here, inside the Studio, or in a new tab'}</p><div class="wf-app-acts">${s.framed === false ? '' : `<button type="button" class="btn primary" data-act="wfTab" data-v="${esc(s.id)}">Open here</button>`}${newTab(s)}</div></section>`;
+  const newTab = s => `<a class="btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open in a new tab</a>`;
+  const card = s => `<section class="wf-app"><h2>${esc(s.title)}</h2><p>${esc(s.brief || s.note)}</p><p class="wf-where">${s.framed === false ? 'Opens in a new tab (it does not open inside the Studio)' : 'Opens here, inside the Studio, or in a new tab'}</p><div class="wf-app-acts">${s.framed === false ? '' : `<button type="button" class="btn" data-act="wfTab" data-v="${esc(s.id)}">Open here</button>`}${newTab(s)}</div></section>`;
   const siteTabs = (on, view) => `<div class="tabs wf-tabs" role="tablist" aria-label="Facilio tools">${view === 'supportdesk' ? '' : `<button type="button" role="tab" class="tab${on ? '' : ' active'}" aria-selected="${!on}" data-act="wfTab" data-v="all">All tools</button>`}${W.SITES.map(s => `<button type="button" role="tab" class="tab${on && s.id === on.id ? ' active' : ''}" aria-selected="${!!on && s.id === on.id}" data-act="wfTab" data-v="${esc(s.id)}" title="${esc(s.brief || s.note)}">${esc(s.title)}${s.framed === false ? ' ↗' : ''}</button>`).join('')}</div>`;
 
   function page(view) {

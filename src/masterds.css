@@ -1500,3 +1500,15 @@ html body .main .wf-app h2:not(#DS):not(#DS2) { margin: 0 !important; color: var
 html body .main .wf-app p:not(#DS):not(#DS2) { margin: 0 !important; color: var(--ds-text2) !important; font: 400 14px/21px var(--ds-body) !important; }
 html body .main .wf-app p.wf-where:not(#DS):not(#DS2) { color: var(--ds-muted) !important; font: 400 12px/18px var(--ds-body) !important; }
 html body .main .wf-app-acts:not(#DS):not(#DS2) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+/* Full sweep against the kit (13 Dec 2026, 113 screens): one solid button per page. Where a page header already has its solid action, a second solid
+   button in the body (the empty state's own "New ..." or "Add the first ...") shows as secondary; so do the helpers next to a page's main action
+   (Fill from the contract, Write with Claude, Ask Claude to write, Log issue as a task, Download backup, the Word and HTML exports). */
+html body .main .page:has(.page-header .btn.primary) .page-body .btn.primary:not(#DS):not(#DS2),
+html body .main .btn.primary:is([data-act="slkContract"], [data-act="sdClaude"], [data-act="wpPrepAsk"], [data-act="hcLog"], [data-act="bkDownload"], [data-act="brdDocx"], [data-act="ftrHtml"]):not(#DS):not(#DS2) { background: #fff !important; color: var(--ds-ink) !important; border: 1px solid var(--ds-border-strong) !important; box-shadow: none !important; }
+html body .main .page:has(.page-header .btn.primary) .page-body .btn.primary:hover:not(#DS):not(#DS2),
+html body .main .btn.primary:is([data-act="slkContract"], [data-act="sdClaude"], [data-act="wpPrepAsk"], [data-act="hcLog"], [data-act="bkDownload"], [data-act="brdDocx"], [data-act="ftrHtml"]):hover:not(#DS):not(#DS2) { background: var(--ds-subtle) !important; }
+/* cards are flat with one hairline and 8 px corners, Admin included (the sweep found 16-20 px corners and soft shadows) */
+html body :is(.main, .adm-main) :is(.adm-card, .ig-card, .ki-tile, .card-b.empty):not(#DS):not(#DS2) { box-shadow: none !important; border-radius: var(--ds-r-card, 8px) !important; }
+/* Admin > Integrations: a group with two or three cards stretches them across the row instead of leaving empty columns (sweep, 13 Dec 2026) */
+html body .adm-main .ig-grid:not(#DS):not(#DS2) { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)) !important; }
