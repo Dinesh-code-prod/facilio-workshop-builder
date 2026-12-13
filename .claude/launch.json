@@ -11,6 +11,15 @@
       "port": 4181
     },
     {
+      "name": "studio-copilot",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tests/ui/devserver.mjs",
+        "4190"
+      ],
+      "port": 4190
+    },
+    {
       "name": "studio-live",
       "runtimeExecutable": "node",
       "runtimeArgs": [
@@ -19,6 +28,125 @@
         "tests/ui/.devdata-live.json"
       ],
       "port": 4182
+    },
+    {
+      "name": "studio-onbwork",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-skill-plans/tests/ui/devserver.mjs",
+        "4186"
+      ],
+      "port": 4186
+    },
+    {
+      "name": "studio-journey",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-skill-plans/tests/ui/devserver.mjs",
+        "4187"
+      ],
+      "port": 4187
+    },
+    {
+      "name": "studio-makevideo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/_wt-make-video/tests/ui/devserver.mjs",
+        "4188"
+      ],
+      "port": 4188
+    },
+    {
+      "name": "studio-chat",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-chat/tests/ui/devserver.mjs",
+        "4189"
+      ],
+      "port": 4189
+    },
+    {
+      "name": "studio-qa",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-qa/tests/ui/devserver.mjs",
+        "4173",
+        "C:/Users/Dell/AppData/Local/Temp/claude/2c15d905fe8c03c8/d5cd8131-70b0-44c3-853b-e67f1ae8b171/scratchpad/qa-devdata.json"
+      ],
+      "port": 4173,
+      "env": {
+        "FAKE_GRAPH": "1",
+        "FAKE_CLAUDE": "1"
+      }
+    },
+    {
+      "name": "studio-qa-clean",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-qa/tests/ui/devserver.mjs",
+        "4176",
+        "C:/Users/Dell/AppData/Local/Temp/claude/2c15d905fe8c03c8/d5cd8131-70b0-44c3-853b-e67f1ae8b171/scratchpad/qa-clean-devdata.json"
+      ],
+      "port": 4176,
+      "env": {
+        "FAKE_GRAPH": "1",
+        "FAKE_CLAUDE": "1"
+      }
+    },
+    {
+      "name": "studio-qa-empty",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-qa/tests/ui/devserver.mjs",
+        "4174"
+      ],
+      "port": 4174,
+      "env": {
+        "NO_PERSIST": "1",
+        "FAKE_GRAPH": "1",
+        "FAKE_CLAUDE": "1"
+      }
+    },
+    {
+      "name": "studio-integrate",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-integrate/tests/ui/devserver.mjs",
+        "4232"
+      ],
+      "port": 4232
+    },
+    {
+      "name": "studio-admin-step1",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-admin-step1/tests/ui/devserver.mjs",
+        "4233"
+      ],
+      "port": 4233
+    },
+    {
+      "name": "studio-dsm",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-dsm/tests/ui/devserver.mjs",
+        "4234"
+      ],
+      "port": 4234
+    },
+    {
+      "name": "studio-dsm-data",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/facilio/fwb-dsm/tests/ui/devserver.mjs",
+        "4235",
+        "C:/Users/Dell/AppData/Local/Temp/claude/e6e6ba2ce322ab1a/b37885b6-30c2-41e9-8c7f-9d9eb926cf15/scratchpad/kick-devdata.json"
+      ],
+      "port": 4235,
+      "env": {
+        "FAKE_GRAPH": "1",
+        "FAKE_CLAUDE": "1"
+      }
     }
   ]
 }

@@ -6,6 +6,7 @@ const errs = []; p.on('pageerror', e => errs.push(e.message)); const res = []; c
 await p.goto(BASE + '/?nointro'); await p.waitForSelector('[data-act]');
 const pid = await p.evaluate(async () => (await (await fetch('/api/fn/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Conn settings', customer: 'C' }) })).json()).project.id);
 await p.goto(BASE + `/?nointro#/p/${pid}/claudesetup`); await p.reload(); await p.waitForSelector('main.main', { state: 'attached' }); await p.waitForTimeout(1500);
+await p.click('[data-act="clTab"][data-v="connect"]'); await p.waitForTimeout(500);   // the page opens on "Start here" now (src/claudesetup.js TABS); the project id and copy buttons are on "1. Connect Claude"
 const txt = await p.locator('main').innerText();
 check('shows the project id and the connector address', txt.includes(pid) && txt.includes('https://mcp.facilio.work/facilio-delivery-studio'));
 check('shows the Claude Code line', txt.includes('claude mcp add --transport http facilio-delivery-studio'));

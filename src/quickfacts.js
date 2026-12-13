@@ -32,7 +32,8 @@
   function followUp(m) {
     if (!STATUS_Q.test(m)) return null; const J = V.studioJobs, Lg = root.FWBKickoffLogic; if (!J || !J.K || !Lg || !Lg.jobRows || !S.project) return null;
     const k = J.K(); if (!k || k.pid !== S.project.id || !Array.isArray(k.jobs)) return null;
-    const topic = TOPICS.find(t => t[0].test(m)); const mine = Lg.jobRows(k.jobs).sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0));
+    const topic = TOPICS.find(t => t[0].test(m)); if (!topic && root.FWBQuery && Object.values(root.FWBQuery.KINDS).some(k => k.re.test(m))) return null;   // "how many tasks are done" is about records, not a Claude request (QA 27 Nov 2026)
+    const mine = Lg.jobRows(k.jobs).sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0));
     const j = mine.find(x => x.status !== 'cancelled' && (!topic || topic[1].test([x.kind, x.label, x.note].join(' ').toLowerCase()))); if (!j) return null;
     const what = short(j.kind === 'chat' ? j.note : j.label, 80), view = topic && topic[0].test('kickoff') ? 'kickoff' : '';
     const done = mine.filter(x => x.kind === j.kind && x.status === 'done' && x.claimedAt && x.finishedAt).map(x => (Date.parse(x.finishedAt) - Date.parse(x.claimedAt)) / 6e4).sort((a, b) => a - b), med = done.length ? done[Math.floor(done.length / 2)] : (j.size === 'heavy' ? 12 : 2);

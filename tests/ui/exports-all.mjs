@@ -75,7 +75,9 @@ await page.waitForTimeout(800);
 // reload so every later export starts from data read back from the server
 await page.reload(); await page.waitForSelector('main.main', { state: 'attached' }); await page.waitForTimeout(1500);
 
-const go = async (v, extra) => { await page.evaluate(() => { document.querySelectorAll('.scrim').forEach(e => e.remove()); if (window.FWBViews.closeDrawer) window.FWBViews.closeDrawer(); }); await page.evaluate(([v, x]) => window.FWBViews.go(v, x), [v, extra || null]); await page.waitForTimeout(900); await page.waitForSelector('#loading', { state: 'detached', timeout: 15000 }).catch(() => { }); };
+const go = async (v, extra) => { await page.evaluate(() => { document.querySelectorAll('.scrim').forEach(e => e.remove()); if (window.FWBViews.closeDrawer) window.FWBViews.closeDrawer(); }); await page.evaluate(([v, x]) => window.FWBViews.go(v, x), [v, extra || null]); await page.waitForTimeout(900); await page.waitForSelector('#loading', { state: 'detached', timeout: 15000 }).catch(() => { });
+  // the daily project check (25 Nov 2026, src/assistant.js) opens the Assistant over the page with the seeded late action; close it as a person would
+  await page.locator('#asst [aria-label="Close the assistant"]').click({ timeout: 1500 }).catch(() => { }); };
 const toasts = () => page.evaluate(() => [...document.querySelectorAll('.toast')].map(t => t.textContent).join(' | '));
 async function dl(name, trigger, timeout) {
   await page.waitForSelector('#loading', { state: 'detached', timeout: 30000 }).catch(() => { }); await page.waitForTimeout(200);
@@ -135,8 +137,10 @@ f = await dl('Dashboard CSV before the page is opened', () => act('drExport', { 
 // ---------- customer introduction, JSON, onboarding, FTR/KPI ----------
 await go('custintro'); f = await dl('Customer introduction HTML', () => act('ciExport')); if (f) { const t = fs.readFileSync(f, 'utf8'); ok('Customer introduction HTML', f, [['HTML', /<html/i.test(t)], ['customer', has(t, CUST)], ['objectives QZCI', has(t, 'QZCI')]]); }
 await go('settings'); for (const k of ['modules', 'stateflows', 'roles']) { f = await dl('JSON export ' + k, () => page.evaluate(k => window.FWBViews.exportsApi.download(k), k)); if (f) { let j = null; try { j = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { } ok('JSON export ' + k, f, [['valid JSON', !!j], ['not empty', j && JSON.stringify(j).length > 200]]); } }
-await go('onboarding'); f = await dl('Data onboarding workbook', () => click('[data-act="onbDownload"]'), 60000); if (f) { const x = await xlsx(f); ok('Data onboarding workbook', f, [['valid sheet XML', x.valid], [x.wb.worksheets.length + ' sheets', x.wb.worksheets.length > 3], ['template sheets have headers', x.wb.worksheets.every(w => rows(w) >= 1)]]); }
-for (const v of ['ftr', 'kpi']) { await go(v); const st = await page.$(`[data-act="${v}Start"]`); if (st) { await st.click(); await page.waitForTimeout(2500); await page.waitForSelector('#loading', { state: 'detached', timeout: 15000 }).catch(() => { }); }
+// the onboarding workbook's Download sits in the page's More menu
+await go('onboarding'); f = await dl('Data onboarding workbook', async () => { await click('details.ob-more > summary'); await click('[data-act="onbDownload"]'); }, 60000); if (f) { const x = await xlsx(f); ok('Data onboarding workbook', f, [['valid sheet XML', x.valid], [x.wb.worksheets.length + ' sheets', x.wb.worksheets.length > 3], ['template sheets have headers', x.wb.worksheets.every(w => rows(w) >= 1)]]); }
+for (const v of ['ftr', 'kpi']) { await go(v, v === 'ftr' ? { ftrTab: 'excel' } : null);   // the FTR page opens on its Report tab (24 Nov 2026, src/uatftr.js); the workbook is the Excel tab
+const st = await page.$(`[data-act="${v}Start"]`); if (st) { await st.click(); await page.waitForTimeout(2500); await page.waitForSelector('#loading', { state: 'detached', timeout: 15000 }).catch(() => { }); }
   f = await dl(v.toUpperCase() + ' workbook', () => click(`[data-act="${v}Dl"]`)); if (f) { const x = await xlsx(f); ok(v.toUpperCase() + ' workbook', f, [['valid sheet XML', x.valid], ['sheets have rows', x.wb.worksheets.every(w => rows(w) >= 1)]]); } }
 
 // ---------- images: swimlane, state flow ----------
@@ -170,19 +174,23 @@ await page.evaluate(() => { window.FWB.S.ui.plEditor = false; });
 const ink = b64 => page.evaluate(async b64 => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 16) if (d[i] < 200) n++; return { w: im.width, h: im.height, n }; }, b64);
 await go('flow'); await click('[data-act="openFlow"]'); await page.waitForTimeout(1500); f = await dl('State flow PNG', () => click('[data-act="dlPng"]')); if (f) { const b = fs.readFileSync(f); const k = await ink(b.toString('base64')); ok('State flow PNG', f, [['PNG', b[0] === 0x89], ['drawn content (' + k.w + 'x' + k.h + ', ink ' + k.n + ')', k.n > 500]]); }
 await go('whiteboard'); await page.evaluate(() => { window.FWBViews.render(); }); await page.waitForTimeout(1500);
-f = await dl('Whiteboard PNG', () => click('.page-header [data-act="wbExport"]')); if (f) { const b = fs.readFileSync(f); const k = await ink(b.toString('base64')); ok('Whiteboard PNG', f, [['PNG', b[0] === 0x89], ['drawn content (' + k.w + 'x' + k.h + ', ink ' + k.n + ')', k.n > 200]]); }
+// the header also has Export JPG and Export PDF now; PNG is the one without data-fmt
+f = await dl('Whiteboard PNG', () => click('.page-header [data-act="wbExport"]:not([data-fmt])')); if (f) { const b = fs.readFileSync(f); const k = await ink(b.toString('base64')); ok('Whiteboard PNG', f, [['PNG', b[0] === 0x89], ['drawn content (' + k.w + 'x' + k.h + ', ink ' + k.n + ')', k.n > 200]]); }
 
 // ---------- print to PDF (overview, admin dashboard): the print frame is rendered to a real PDF, which must show the page content ----------
 async function printCheck(name, file, must) {
-  const printed = await page.evaluate(async () => { let html = ''; const obs = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IFRAME') { try { n.contentWindow.print = () => { html = n.contentDocument.documentElement.outerHTML; }; } catch (e) { } } }))); obs.observe(document.body, { childList: true }); const b = document.querySelector('[data-act="rgPdf"]'); if (b) b.click(); await new Promise(r => setTimeout(r, 2800)); obs.disconnect(); return { found: !!b, html }; });
+  // two print paths: the older hidden frame (V.range.pdf) and printLive (src/rangefilter.js), which prints the live page with window.print (the dashboards and Admin use it);
+  // for printLive the page is captured as it is at print time (only .print-root shows in print media), without its scripts, then afterprint puts the page back
+  const printed = await page.evaluate(async () => { let html = '', title = ''; const obs = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.tagName === 'IFRAME') { try { n.contentWindow.print = () => { html = n.contentDocument.documentElement.outerHTML; title = n.contentDocument.title; }; } catch (e) { } } }))); obs.observe(document.body, { childList: true }); const wp = window.print; window.print = () => { title = document.title; html = document.documentElement.outerHTML.replace(/<script\b[\s\S]*?<\/script>/gi, ''); setTimeout(() => window.dispatchEvent(new Event('afterprint')), 0); }; const b = [...document.querySelectorAll('[data-act="rgPdf"]')].find(x => x.offsetParent); if (b) b.click(); await new Promise(r => setTimeout(r, 2800)); obs.disconnect(); window.print = wp; return { found: !!b, html, title }; });
   if (!printed.html) { ok(name, null, [['print frame captured (button ' + printed.found + ')', false]]); return; }
   const p2 = await ctx.newPage(); await p2.goto(BASE + '/'); await p2.setContent(printed.html, { waitUntil: 'load' }); await p2.waitForTimeout(1500); const pf = path.join(OUT, file); await p2.pdf({ path: pf, format: 'A4', landscape: true, printBackground: true }); await p2.close();
-  const p = await pdf(pf); ok(name, pf, [['pages ' + p.pages, p.pages >= 1]].concat(must.map(m => ['shows "' + m + '"', has(p.text, m)])));
+  const p = await pdf(pf); ok(name, pf, [['pages ' + p.pages, p.pages >= 1]].concat(must.map(m => ['shows "' + m + '"', has(p.text + ' ' + printed.title, m)])));   // the printed title (the PDF's name and print header) counts too
 }
-await page.goto(BASE + `/#/p/${pid}/overview`); await page.reload(); await page.waitForSelector('main.main', { state: 'attached' }); await page.waitForTimeout(2000);
-await printCheck('Overview print to PDF', 'overview-print.pdf', [NAME.slice(0, 20), 'Delivery progress', 'QZSES']);
+// the overview's Export PDF lives on Home > Dashboard (projdash) now; #/overview is the Project cycle hub (stages and Report pack), whose PDF is the Dashboard report PDF above
+await page.goto(BASE + `/#/p/${pid}/projdash`); await page.reload(); await page.waitForSelector('main.main', { state: 'attached' }); await page.waitForTimeout(2000);
+await printCheck('Overview print to PDF', 'overview-print.pdf', [NAME.slice(0, 20), 'Delivery progress', 'Requirements confirmed']);   // the Dashboard shows figures, not the session list (QZSES, dated 2 Nov, is past anyway)
 await page.evaluate(() => window.FWBViews.ACT.openAdmin()); await page.waitForTimeout(2500);
-await printCheck('Admin dashboard print to PDF', 'admin-print.pdf', ['Admin dashboard', NAME.slice(0, 20)]);
+await printCheck('Admin dashboard print to PDF', 'admin-print.pdf', ['Admin dashboard', 'Active projects', 'Needs attention first']);   // the Admin overview ranks projects by need (24 Nov 2026), so one seeded project is not on it when the server holds many
 
 fs.writeFileSync(path.join(OUT, 'exports-all.json'), JSON.stringify({ results, pageErrors: [...new Set(errors)] }, null, 1));
 console.log(`\n${results.filter(r => r.pass).length}/${results.length} exports passed content checks`); if (errors.length) console.log('page errors:', [...new Set(errors)].slice(0, 8));

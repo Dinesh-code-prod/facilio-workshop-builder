@@ -30,8 +30,9 @@ check('an empty project is "Insufficient data", with a reason', P(pq).why.length
 check('no history is invented: snapshots start today', c.trends.snapshots.length <= 1 && c.trends.firstSnapshot === day(0), c.trends.firstSnapshot);
 
 await home();
-check('an admin sees the portfolio strip and My work on the projects home', !!(await p.$('.hm-port')) && !!(await p.$('.hm-mywork')));
-check('My work lists my task with its project', /Confirm approval levels/.test(await p.textContent('.hm-mywork')) && (await p.textContent('.hm-mywork')).includes(BL));
+// the Portfolio health and My work panels were taken off the projects home on 1 Nov 2026 (commit 8959f4a); My work is still served by /api/my/work
+check('the projects home no longer shows the portfolio strip or My work panels', !(await p.$('.hm-port')) && !(await p.$('.hm-mywork')));
+const myw = (await api('GET', '/my/work')).data; check('My work lists my task with its project', (myw.items || []).some(x => /Confirm approval levels/.test(x.title) && x.projectName === BL), JSON.stringify((myw.items || []).map(x => x.title)).slice(0, 120));
 await p.screenshot({ path: OUT + '/command-home.png', fullPage: true });
 
 await admin();
@@ -70,7 +71,7 @@ const r1 = await api('GET', '/admin/command'), r2 = await api('POST', '/admin/ai
 check('a team member gets 403 from the command center and the briefing', r1.status === 403 && r2.status === 403, r1.status + ' ' + r2.status);
 check('an editor cannot change the delivery status', r3.status === 403, String(r3.status));
 const mw = (await api('GET', '/my/work')).data; check('My work for a member lists only their own tasks', mw.items && mw.items.length === 1 && mw.items[0].id === 't1' && mw.items[0].blocked, JSON.stringify((mw.items || []).map(x => x.id)));
-await home(); check('a member sees My work and no portfolio strip', !(await p.$('.hm-port')) && !!(await p.$('.hm-mywork')));
+await home(); check('a member sees no portfolio strip', !(await p.$('.hm-port')));
 
 // access: a sub-admin sees the portfolio but cannot set a status
 await as(null); await p.goto(BASE + '/'); await p.waitForSelector('[data-act]'); await api('POST', '/admin/access', { email: 'cmd.sub@facilio.com', role: 'sub' });

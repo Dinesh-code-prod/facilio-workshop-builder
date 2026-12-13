@@ -1,5 +1,5 @@
-// Contract intake (9 Nov 2026) in a real browser: nothing is analysed until the person presses Analyse contracts (the page shows the four steps and the state), the Questions page groups by module with a Core / Connected
-// switch and shows the quoted contract words, and the Solution page has the same switch. Usage: node tests/ui/contract-intake-check.mjs [baseUrl]   (set PW_CHANNEL=msedge if needed)
+// Contract intake (9 Nov 2026) in a real browser: nothing is analysed until the person presses Analyse contracts (the page shows the four steps and the state), the questions (in the Workshop room since 16 Nov 2026) are
+// grouped by module, and the Solution page has a Core / Connected switch. Usage: node tests/ui/contract-intake-check.mjs [baseUrl]   (set PW_CHANNEL=msedge if needed)
 import { chromium } from 'playwright';
 const BASE = process.argv[2] || 'http://localhost:4173';
 const b = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined }); const p = await (await b.newContext({ viewport: { width: 1400, height: 1000 } })).newPage();
@@ -22,12 +22,12 @@ await p.click('[data-act="mdAnalyse"]'); await p.waitForTimeout(800);
 const dlg = await p.evaluate(() => document.body.innerText); check('pressing it asks first and says what will be read (documents and pages)', /Analyse the contracts/.test(dlg) && /1 document/.test(dlg) && /2 pages/.test(dlg));
 await p.getByRole('button', { name: 'Analyse', exact: true }).last().click().catch(() => { }); await p.waitForTimeout(2500);
 const after = await api('GET', '/docs/msa_text'); check('after "Analyse" the analysis is stamped with who and when, for exactly these documents', after.data && after.data.analysis && after.data.analysis.by && after.data.analysis.fingerprint !== 'an older set of documents', JSON.stringify(after.data && after.data.analysis).slice(0, 100));
-// questions: grouped by module, core / connected switch, the quoted words
-await p.goto(BASE + `/?nointro#/p/${pid}/rsquestions`); await p.reload(); await p.waitForSelector('.qb', { timeout: 25000 }); await p.waitForTimeout(1200);
-const q1 = await p.evaluate(() => ({ seg: [...document.querySelectorAll('.qb-tseg button')].map(x => x.textContent.replace(/\s+/g, ' ').trim()), heads: [...document.querySelectorAll('.qb .card-h b')].map(x => x.textContent), quotes: document.querySelectorAll('.qb-qt').length, trk: document.querySelectorAll('.qb-trk').length }));
-check('the switch counts everything, core and connected', q1.seg.length === 3 && /Everything 3/.test(q1.seg[0]) && /Core 2/.test(q1.seg[1]) && /Connected systems 1/.test(q1.seg[2]), q1.seg.join(' | '));
-check('questions are grouped by module, the contract-wide ones last; the contract words and the Connected tag show', q1.heads.length === 2 && /Contract-wide/.test(q1.heads[1]) && q1.quotes === 2 && q1.trk === 1, JSON.stringify(q1));
-await p.click('.qb-tseg button:nth-child(3)'); await p.waitForTimeout(300); const q2 = await p.evaluate(() => [...document.querySelectorAll('.qb-t')].map(x => x.textContent)); check('Connected shows only the connected question', q2.length === 1 && /SAP/.test(q2[0]), q2.length + '');
+// questions: the Questions tab is part of the Workshop room now (user, 16 Nov 2026, src/shell.js go()): the old link lands there, and the bank's questions are listed by module
+await p.goto(BASE + `/?nointro#/p/${pid}/rsquestions`); await p.reload(); await p.waitForSelector('.ws-side', { timeout: 25000 }); await p.waitForTimeout(1200);
+const q1 = await p.evaluate(() => ({ view: window.FWB.S.ui.view, groups: [...document.querySelectorAll('.ws-side .ws-sg')].map(g => ({ h: (g.querySelector('.ws-sgh b') || {}).textContent || '', qs: [...g.querySelectorAll('.ws-si')].map(x => x.getAttribute('aria-label') || '') })) }));
+const grpOf = re => q1.groups.findIndex(g => g.qs.some(x => re.test(x)));
+check('the old Questions link opens the Workshop room', q1.view === 'workshop', q1.view);
+check('the bank questions are there, grouped by module: the two work order ones together (a planned session shows only its own modules, so the contract-wide one is not asserted)', grpOf(/fourteen towers run two shifts/) >= 0 && grpOf(/fourteen towers run two shifts/) === grpOf(/SAP version receives/) && /Work Order/.test(q1.groups[grpOf(/SAP version receives/)].h), JSON.stringify(q1.groups.map(g => g.h + ' ' + g.qs.length)));
 // solution: the same switch over the list of areas
 await p.goto(BASE + `/?nointro#/p/${pid}/solution`); await p.reload(); await p.waitForSelector('.cs-sol-tseg', { timeout: 25000 }); await p.waitForTimeout(800);
 const s1 = await p.evaluate(() => [...document.querySelectorAll('.cs-sol-g h3')].map(x => x.textContent)); await p.click('.cs-sol-tseg button:nth-child(3)'); await p.waitForTimeout(300); const s2 = await p.evaluate(() => [...document.querySelectorAll('.cs-sol-g h3')].map(x => x.textContent));

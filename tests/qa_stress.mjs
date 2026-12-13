@@ -35,7 +35,8 @@ sec('3. Documents: a section of 3 MB (needs splitting into parts) and the 5 MB l
 const big = n => ({ requirements: Array.from({ length: n }, (_, k) => ({ id: 'r' + k, text: 'Requirement text '.repeat(40) + k, status: 'Draft' })), flows: {} });
 rs = await Promise.all(people.slice(0, 20).map((em, i) => call(em, 'PUT', `/api/projects/${ids[i]}/docs/workshop`, { data: big(4000), baseVersion: 0 }))); must(stat('3 MB document', rs).length === 0, '3 MB documents save and are split under the 128 KB database limit');
 const back = await call(people[0], 'GET', `/api/projects/${ids[0]}/docs/workshop`); must(back.status === 200 && back.data.data.requirements.length === 4000, 'a split document reads back whole (4,000 requirements)');
-const huge = await call(people[30], 'PUT', `/api/projects/${ids[30]}/docs/workshop`, { data: big(9000), baseVersion: 0 }); must(huge.status === 413, 'a document over 5 MB is refused with a clear message: ' + huge.status + ' ' + String((huge.data || {}).error).slice(0, 60));
+// the cap was raised from 5 MB to 40 MB of text on 16 Nov 2026 (big bodies travel gzipped, tests/bigbody.mjs; api.mjs docWrite)
+const huge = await call(people[30], 'PUT', `/api/projects/${ids[30]}/docs/workshop`, { data: { text: 'x'.repeat(40000001) }, baseVersion: 0 }); must(huge.status === 413 && /too large/.test((huge.data || {}).error), 'a document over 40 MB is refused with a clear message: ' + huge.status + ' ' + String((huge.data || {}).error).slice(0, 60));
 const c1 = await call(people[31], 'PUT', `/api/projects/${ids[31]}/docs/workshop`, { data: big(5), baseVersion: 0 }); const c2 = await call(people[31], 'PUT', `/api/projects/${ids[31]}/docs/workshop`, { data: big(6), baseVersion: 0 }); must(c1.status === 200 && c2.status === 409, 'two saves of the same version: the second is reported as a conflict, not overwritten (' + c2.status + ')');
 
 sec('4. Files: a 40 MB upload in parts, and a file type that is not allowed');

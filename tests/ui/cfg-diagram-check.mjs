@@ -2,7 +2,7 @@
 // Configuration Inputs (src/cfginputs.js), roadmap phase 5b, the last two items, in a browser against the local preview:
 // the read-only relationship diagram (empty register, type and status per line, modules not in the module list, incomplete rows,
 // no editing controls, no record changed, usable at phone width), and reuse of the same records outside the AI drafts:
-// the configuration register on Handover & Closure and the module facts, brief and role-based path in the Guides & Video Studio.
+// the configuration register on Handover & Closure.
 // Usage: node tests/ui/cfg-diagram-check.mjs [baseUrl] [outDir]
 import { chromium } from 'playwright'; import fs from 'node:fs';
 const BASE = process.argv[2] || 'http://localhost:4173'; const OUT = process.argv[3] || 'tests/ui/out'; fs.mkdirSync(OUT, { recursive: true });
@@ -58,26 +58,15 @@ await p.screenshot({ path: `${OUT}/cfg-diagram-phone.png`, fullPage: true });
 await p.setViewportSize({ width: 1440, height: 900 });
 check('drawing the diagram changed no record', (await snap()) === before);
 
-// 4. support handover: the configuration register
-await p.goto(BASE + `/#/p/${pid}/handover`); await p.waitForSelector('.ho-cfg', { timeout: 20000 }); await p.waitForFunction(() => /Permit to Work/.test((document.querySelector('.ho-cfg') || {}).textContent || ''), null, { timeout: 15000 });
+// 4. support handover: the configuration register (in the Solution and configuration mini tab of Handover & Closure)
+await p.goto(BASE + `/#/p/${pid}/handover`); await p.click('[data-act="hoTab"][data-v="sol"]', { timeout: 20000 }); await p.waitForSelector('.ho-cfg', { timeout: 20000 }); await p.waitForFunction(() => /Permit to Work/.test((document.querySelector('.ho-cfg') || {}).textContent || ''), null, { timeout: 15000 });
 const ho = await p.textContent('.ho-cfg');
 check('Handover shows the register: custom modules, relationships, apps and tabs', /2 custom modules · 4 relationships · 1 app, 2 tabs/.test(ho) && /Permit to Work/.test(ho) && /Ghost Module/.test(ho) && /Field App/.test(ho) && /Visitors/.test(ho), ho.slice(0, 160));
 check('…with integration behaviour, known limits and open points', /Syncs permits to the SAP gate system/.test(ho) && /No offline mode/.test(ho) && /Open points to confirm/.test(ho));
 check('…and statuses so proposed items are not read as fact', /Manual or imported, not confirmed/.test(ho) && /From package, not confirmed/.test(ho));
 await p.screenshot({ path: `${OUT}/cfg-handover-register.png`, fullPage: true });
 
-// 5. training: Guides & Video Studio (a workshop custom module so the studio has a module to explain)
-await p.goto(BASE + `/#/p/${pid}/vstudio`); await p.waitForSelector('.page-header h1', { timeout: 20000 });
-await p.evaluate(() => { const S = window.FWB.S; S.ws.customModules.push({ name: 'permit_to_work', label: 'Permit to Work', description: '' }); Object.assign(S.ui, { vsTab: 'create', vsMod: 'permit_to_work', vsOut: 'walkthrough', vsBrief: null }); window.FWBViews.render(); });
-await p.waitForSelector('.vs-cfg', { timeout: 15000 });
-const know = await p.textContent('.vs-cfg'); const br = await p.inputValue('#vs_brief');
-check('the studio shows what Configuration Inputs records for the module', /Control hot work/.test(know) && /Field App › Permits/.test(know) && /Permit to Work → Visitor Log/.test(know));
-check('the walkthrough brief carries purpose, usage, where to find it and relationships, proposed ones flagged', /From Configuration Inputs/.test(br) && /Purpose: Control hot work/.test(br) && /Where users find it: Field App › Permits/.test(br) && /Permit to Work → Visitor Log \(Creates a record\), when Permit approved/.test(br) && /\[proposed, to confirm\]/.test(br));
-await p.evaluate(() => { window.FWB.S.ui.vsOut = 'training'; window.FWBViews.render(); }); await p.waitForSelector('.vs-path');
-const path = await p.textContent('.vs-path');
-check('the training option shows the role-based path: tabs per role, and tabs with no role', /Technician/.test(path) && /Supervisor/.test(path) && /Field App › Permits: Raise and close permits/.test(path) && /Role not recorded/.test(path));
-check('the training option still uses the existing AI task, no new one', !!(await p.$('[data-act="aiRun"][data-task="training"]')));
-await p.screenshot({ path: `${OUT}/cfg-studio-training.png`, fullPage: true });
+// 5. (removed) the Guides & Video Studio page that showed these records for training was deleted on 7 Nov 2026 (commit 11d49a7, src/studio.js)
 check('nothing above changed a record', (await snap()) === before);
 check('no page errors', !errs.length, errs.slice(0, 2).join(' | '));
 console.log(`${res.filter(Boolean).length}/${res.length} checks passed`); await b.close(); process.exit(res.every(Boolean) ? 0 : 1);
