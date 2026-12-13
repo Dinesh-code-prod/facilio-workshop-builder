@@ -19,7 +19,7 @@ const more = async act => { await p.evaluate(() => document.querySelectorAll('.p
 await open();
 
 check('Tasks is back in the project menu, without Customer mail and Support Desk', await p.evaluate(() => { const v = window.FWBViews; const ids = v.navFor().flatMap(g => g.items.map(i => i[0])); return ids.includes('tasks') && !ids.includes('mailtab') && !ids.includes('supportdesk'); }));
-check('the page says it is an optional quick list next to Jira, and Otto tells the assignee', /optional quick list/i.test(await p.textContent('.page-header')) && /Otto/.test(await p.textContent('.page-header')) && /Jira/.test(await p.textContent('.page-header')));
+check('the page says it holds Jira import and export, Otto tells the owner at once, and the charts are on the Dashboard (13 Dec 2026)', /Tasks & risks/.test(await p.textContent('.page-header')) && /Otto/.test(await p.textContent('.page-header')) && /Jira/.test(await p.textContent('.page-header')));
 
 // Jira link: no link yet, so Open in Jira asks for it; a non-https address is refused; then it opens the saved link in a new tab
 await p.click('.page-header [data-act="tkJira"]'); await p.waitForSelector('#tkJiraU');

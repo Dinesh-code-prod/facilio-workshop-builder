@@ -3,7 +3,7 @@
 import './_tasks_on.mjs';   // Tasks and the mail search are switched off for now; this tests them as they work when switched on
 import assert from 'node:assert/strict';
 import handler from '../work/server/api.mjs';
-import { pendingFor, digestMessage, digestKey, assignKey, assignGate, assignmentNotice, dueOf } from '../work/server/_taskwatch.mjs';
+import { pendingFor, digestMessage, digestKey, assignKey, assignGate, assignmentNotice, reassignedNotice, dueOf } from '../work/server/_taskwatch.mjs';
 
 let n = 0; const t = async (name, fn) => { await fn(); n++; { const m = assignmentNotice({ owner: '' }, { owner: 'kim@facilio.com', title: 'Send data', n: 12, status: 'To Do' }, 'lead@facilio.com', 'Alpha', { project: 'p1', id: 't_a' });
   assert.deepEqual(m.actions[0], { title: 'Done: T-12', fn: 'api', data: { tool: 'task_reply', project: 'p1', taskId: 't_a', via: 'teams', status: 'Done', text: 'Marked done by the owner from the Teams message.' } }); assert.ok(m.actions.some(a => a.title === 'My tasks'));
@@ -54,6 +54,16 @@ await t('assignmentNotice only fires for a new owner who is somebody else and th
   assert.equal(assignmentNotice({}, next, 'KIM@facilio.com', 'Alpha'), null, 'assigned to themselves');
   assert.equal(assignmentNotice({}, Object.assign({}, next, { status: 'Done' }), 'sam@facilio.com', 'Alpha'), null, 'done task');
   assert.equal(assignmentNotice({ owner: 'kim@facilio.com' }, Object.assign({}, next, { owner: '' }), 'sam@facilio.com', 'Alpha'), null, 'owner removed');
+});
+
+await t('reassignedNotice tells the earlier owner when a task goes to someone else or loses its owner', () => {
+  const next = { title: 'Do it', status: 'To Do', owner: 'lee@facilio.com', n: 7 };
+  const r = reassignedNotice({ owner: 'Kim@facilio.com' }, next, 'sam@facilio.com', 'Alpha', { project: 'p1' }); assert.equal(r.to, 'kim@facilio.com'); assert.match(r.title + ' ' + JSON.stringify(r), /T-7/);
+  assert.equal(reassignedNotice({ owner: 'kim@facilio.com' }, Object.assign({}, next, { owner: '' }), 'sam@facilio.com', 'Alpha').to, 'kim@facilio.com', 'owner removed');
+  assert.equal(reassignedNotice({ owner: '' }, next, 'sam@facilio.com', 'Alpha'), null, 'no earlier owner');
+  assert.equal(reassignedNotice({ owner: 'lee@facilio.com' }, next, 'sam@facilio.com', 'Alpha'), null, 'same owner');
+  assert.equal(reassignedNotice({ owner: 'kim@facilio.com' }, next, 'kim@facilio.com', 'Alpha'), null, 'gave it away themselves');
+  assert.equal(reassignedNotice({ owner: 'kim@facilio.com' }, Object.assign({}, next, { status: 'Done' }), 'sam@facilio.com', 'Alpha'), null, 'done task');
 });
 
 // ---------- connector tools on a stand-in platform ----------
@@ -153,9 +163,11 @@ await t('look-ups are cached: the same question on unchanged records is not sent
   await ask('Who owns what?'); assert.equal(llmN, n0 + 2); await put(SAM, pid, 'cache1', { title: 'A new task changes the records', status: 'To Do' }); await ask('What is overdue?'); assert.ok(llmN >= n0 + 3, 'changed records ask again');
   const u = await as(SAM, 'GET', '/api/jobs/usage'); assert.equal(u.status, 200); assert.ok(typeof u.data.total === 'number' && u.data.byKind && u.data.byDay);
 });
-await t('a bulk owner change sends at most three messages to that person', async () => {
+await t('every assignment is sent at once, with no daily count (user, 13 Dec 2026), and the earlier owner hears when a task moves away', async () => {
   teamsOn = true; sent = []; for (let i = 0; i < 5; i++) assert.equal((await put(SAM, pid, 'b' + i, { title: 'Bulk ' + i, status: 'To Do', owner: VIC })).status, 200);
-  assert.equal(sent.filter(x => x.to[0] === VIC).length, 3, 'the other two are left for the digest');
+  assert.equal(sent.filter(x => x.to[0] === VIC).length, 5, 'one message per assignment');
+  sent = []; assert.equal((await put(SAM, pid, 'b0', { title: 'Bulk 0', status: 'To Do', owner: KIM })).status, 200);
+  assert.equal(sent.filter(x => x.to[0] === KIM).length, 1, 'the new owner'); assert.equal(sent.filter(x => x.to[0] === VIC).length, 1, 'the earlier owner');
 });
 await t('a Teams failure never stops the task from being saved', async () => {
   teamsOn = true; teamsReply = () => { throw new Error('Teams is down'); }; const r = await put(SAM, pid, 't8', { title: 'Saved anyway', status: 'To Do', owner: KIM }); assert.equal(r.status, 200); teamsReply = () => ({ delivered: 1, muted: 0, failed: 0 });
